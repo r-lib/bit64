@@ -2024,3 +2024,22 @@ test_that("back-compatible keep.names=TRUE is supported for limited input classe
 test_that("bitstring class meshes with R's own (from 4.6.0)", {
   expect_output(print(as.bitstring(lim.integer64())), '0000')
 })
+
+test_that("as.integer64 does not copy integer64 object if not necessary", {
+  x = as.integer64(1:3)
+  tm_x = tracemem(x)
+  y = as.integer64(x)
+  tm_y = tracemem(y)
+  expect_equal(tm_x, tm_y)
+  untracemem(x)
+  untracemem(y)
+
+  x = as.integer64(1:3)
+  names(x) = letters[seq_along(x)]
+  tm_x = tracemem(x)
+  y = as.integer64(x, keep.names=TRUE)
+  tm_y = tracemem(y)
+  expect_equal(tm_x, tm_y)
+  untracemem(x)
+  untracemem(y)
+})
