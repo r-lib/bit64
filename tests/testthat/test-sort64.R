@@ -11,7 +11,7 @@ test_that("order basics work", {
 })
 
 test_that("order indices keep their values after serialization", {
-  x <- as.integer64(c(3, 1, 2))
+  x <- as.integer64(c(3L, 1L, 2L))
   expected <- c(2L, 3L, 1L)
   roundtrip <- function(x) unserialize(serialize(x, NULL))
 
