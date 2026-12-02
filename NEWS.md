@@ -12,6 +12,10 @@
 
 1. `bitwNot`, `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL` and `bitwShiftR` get an overload to work correctly with `integer64` (#33).
 
+## BUG FIXES
+
+1. `order()` on an integer64 vector preserves the permutation when saved or sent to another R process, including when using an order cache (#392).
+
 ## NOTES
 
 1. The R version dependency has been bumped from 3.5.0 (2018) to 3.6.0 (2019).

@@ -142,7 +142,8 @@ or decreasing}
 
 \item{i}{integer positions to be modified by \code{\link[=ramorder.integer64]{ramorder.integer64()}} and
 \code{\link[=ramsortorder.integer64]{ramsortorder.integer64()}}, default is 1:n, in this case the output is
-similar to \code{\link[=order.integer64]{order.integer64()}}}
+similar to \code{\link[=order.integer64]{order.integer64()}}. Use \code{bit::clone(seq_along(x))} to
+create a writable index.}
 
 \item{restlevel}{number of remaining recursionlevels before \code{quicksort}
 switches from recursing to \code{shellsort}}
@@ -185,14 +186,14 @@ change \code{i}, and the \code{sortoder}-methods change both \code{x} and \code{
   s
   message("ramorder example")
   s <- bit::clone(x)
-  o <- seq_along(s)
+  o <- bit::clone(seq_along(s))
   bit::ramorder(s, o)
   message("o has been changed in-place - s remains unchanged")
   s
   o
   s[o]
   message("ramsortorder example")
-  o <- seq_along(s)
+  o <- bit::clone(seq_along(s))
   bit::ramsortorder(s, o)
   message("s and o have both been changed in-place - this is much faster")
   s

@@ -10,6 +10,22 @@ test_that("order basics work", {
   expect_identical(order(x, na.last=FALSE, decreasing=TRUE), c(4L, 2L, 3L, 1L))
 })
 
+test_that("order indices keep their values after serialization", {
+  x <- as.integer64(c(3, 1, 2))
+  expected <- c(2L, 3L, 1L)
+  roundtrip <- function(x) unserialize(serialize(x, NULL))
+
+  expect_identical(roundtrip(order(x)), expected)
+  expect_identical(roundtrip(order(x, optimize = "memory")), expected)
+  expect_true(is.unsorted(order(x)))
+
+  for (cache_fun in list(ordercache, sortordercache)) {
+    cache_fun(x)
+    expect_identical(roundtrip(cache(x)$order), expected)
+    expect_identical(roundtrip(order(x, na.last = FALSE)), expected)
+  }
+})
+
 # adapted from old if(FALSE) region which used 10000000L to benchmark
 local({
   withr::local_seed(348594L)
