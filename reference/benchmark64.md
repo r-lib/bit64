@@ -155,7 +155,7 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> out of curiosity: how well rank-correlated are fact and parallel fact table?
 #> coerce to factor
 #>         32-bit 64-bit hashcache sortordercache ordercache allcache
-#> seconds  0.007      0         0              0          0        0
+#> seconds  0.011      0         0              0          0        0
 #> factor   1.000    Inf       Inf            Inf        Inf      Inf
 #> 
 #> === 64-bit ===
@@ -174,8 +174,8 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> out of curiosity: how well rank-correlated are fact and parallel fact table?
 #> coerce to factor
 #>         32-bit 64-bit hashcache sortordercache ordercache allcache
-#> seconds  0.007  0.009         0              0          0        0
-#> factor   1.000  0.778       Inf            Inf        Inf      Inf
+#> seconds  0.011  0.006         0              0          0        0
+#> factor   1.000  1.833       Inf            Inf        Inf      Inf
 #> 
 #> === hashcache ===
 #> check data range, mean etc.
@@ -193,8 +193,8 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> out of curiosity: how well rank-correlated are fact and parallel fact table?
 #> coerce to factor
 #>         32-bit 64-bit hashcache sortordercache ordercache allcache
-#> seconds  0.007  0.009     0.006              0          0        0
-#> factor   1.000  0.778     1.167            Inf        Inf      Inf
+#> seconds  0.011  0.006     0.006              0          0        0
+#> factor   1.000  1.833     1.833            Inf        Inf      Inf
 #> 
 #> === sortordercache ===
 #> check data range, mean etc.
@@ -212,8 +212,8 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> out of curiosity: how well rank-correlated are fact and parallel fact table?
 #> coerce to factor
 #>         32-bit 64-bit hashcache sortordercache ordercache allcache
-#> seconds  0.007  0.009     0.006          0.004          0        0
-#> factor   1.000  0.778     1.167          1.750        Inf      Inf
+#> seconds  0.011  0.006     0.006          0.004          0        0
+#> factor   1.000  1.833     1.833          2.750        Inf      Inf
 #> 
 #> === ordercache ===
 #> check data range, mean etc.
@@ -231,8 +231,8 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> out of curiosity: how well rank-correlated are fact and parallel fact table?
 #> coerce to factor
 #>         32-bit 64-bit hashcache sortordercache ordercache allcache
-#> seconds  0.007  0.009     0.006          0.004      0.004        0
-#> factor   1.000  0.778     1.167          1.750      1.750      Inf
+#> seconds  0.011  0.006     0.006          0.004      0.007        0
+#> factor   1.000  1.833     1.833          2.750      1.571      Inf
 #> 
 #> === allcache ===
 #> check data range, mean etc.
@@ -250,8 +250,8 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> out of curiosity: how well rank-correlated are fact and parallel fact table?
 #> coerce to factor
 #>         32-bit 64-bit hashcache sortordercache ordercache allcache
-#> seconds  0.007  0.009     0.006          0.004      0.004    0.004
-#> factor   1.000  0.778     1.167          1.750      1.750    1.750
+#> seconds  0.011  0.006     0.006          0.004      0.007    0.006
+#> factor   1.000  1.833     1.833          2.750      1.571    1.833
 #> 
 #> now let's look more systematically at the components involved
 #> 32-bit match(s, b)
@@ -275,18 +275,18 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> s %in% b       0.000  0.000     0.000          0.000      0.000
 #> match(b, s)    0.000  0.000     0.000          0.000      0.000
 #> b %in% s       0.000  0.000     0.000          0.000      0.000
-#> match(b, b)    0.000  0.000     0.000          0.000      0.000
-#> b %in% b       0.001  0.000     0.000          0.000      0.000
-#> duplicated(b)  0.000  0.000     0.000          0.000      0.000
+#> match(b, b)    0.001  0.000     0.000          0.000      0.000
+#> b %in% b       0.000  0.000     0.000          0.000      0.000
+#> duplicated(b)  0.001  0.000     0.000          0.000      0.000
 #> unique(b)      0.000  0.000     0.000          0.000      0.000
 #> table(b)       0.002  0.000     0.000          0.000      0.000
 #> sort(b)        0.000  0.000     0.000          0.000      0.000
 #> order(b)       0.000  0.000     0.000          0.000      0.000
-#> rank(b)        0.000  0.000     0.000          0.000      0.000
-#> quantile(b)    0.000  0.000     0.000          0.000      0.000
+#> rank(b)        0.001  0.000     0.000          0.000      0.000
+#> quantile(b)    0.001  0.000     0.000          0.000      0.000
 #> summary(b)     0.000  0.000     0.000          0.000      0.000
 #> factor(b)      0.002  0.000     0.000          0.000      0.000
-#> SESSION        0.007  0.009     0.006          0.004      0.004
+#> SESSION        0.011  0.006     0.006          0.004      0.007
 #>               allcache
 #> cache            0.000
 #> match(s, b)      0.000
@@ -304,43 +304,43 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> quantile(b)      0.000
 #> summary(b)       0.000
 #> factor(b)        0.000
-#> SESSION          0.004
+#> SESSION          0.006
 #> factor              32-bit 64-bit hashcache sortordercache ordercache
 #> cache            NaN    NaN       NaN            NaN        NaN
 #> match(s, b)      NaN    NaN       NaN            NaN        NaN
 #> s %in% b         NaN    NaN       NaN            NaN        NaN
 #> match(b, s)      NaN    NaN       NaN            NaN        NaN
 #> b %in% s         NaN    NaN       NaN            NaN        NaN
-#> match(b, b)      NaN    NaN       NaN            NaN        NaN
-#> b %in% b           1    Inf       Inf            Inf        Inf
-#> duplicated(b)    NaN    NaN       NaN            NaN        NaN
+#> match(b, b)        1    Inf       Inf            Inf        Inf
+#> b %in% b         NaN    NaN       NaN            NaN        NaN
+#> duplicated(b)      1    Inf       Inf            Inf        Inf
 #> unique(b)        NaN    NaN       NaN            NaN        NaN
 #> table(b)           1    Inf       Inf            Inf        Inf
 #> sort(b)          NaN    NaN       NaN            NaN        NaN
 #> order(b)         NaN    NaN       NaN            NaN        NaN
-#> rank(b)          NaN    NaN       NaN            NaN        NaN
-#> quantile(b)      NaN    NaN       NaN            NaN        NaN
+#> rank(b)            1    Inf       Inf            Inf        Inf
+#> quantile(b)        1    Inf       Inf            Inf        Inf
 #> summary(b)       NaN    NaN       NaN            NaN        NaN
 #> factor(b)          1    Inf       Inf            Inf        Inf
-#> SESSION            1  0.778     1.167           1.75       1.75
+#> SESSION            1  1.833     1.833           2.75      1.571
 #>               allcache
 #> cache              NaN
 #> match(s, b)        NaN
 #> s %in% b           NaN
 #> match(b, s)        NaN
 #> b %in% s           NaN
-#> match(b, b)        NaN
-#> b %in% b           Inf
-#> duplicated(b)      NaN
+#> match(b, b)        Inf
+#> b %in% b           NaN
+#> duplicated(b)      Inf
 #> unique(b)          NaN
 #> table(b)           Inf
 #> sort(b)            NaN
 #> order(b)           NaN
-#> rank(b)            NaN
-#> quantile(b)        NaN
+#> rank(b)            Inf
+#> quantile(b)        Inf
 #> summary(b)         NaN
 #> factor(b)          Inf
-#> SESSION           1.75
+#> SESSION          1.833
 #> 64-bit match(s, b)
 #> 64-bit s %in% b
 #> 64-bit match(b, s)
@@ -362,18 +362,18 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> s %in% b       0.000  0.000     0.000          0.000      0.000
 #> match(b, s)    0.000  0.000     0.000          0.000      0.000
 #> b %in% s       0.000  0.000     0.000          0.000      0.000
-#> match(b, b)    0.000  0.001     0.000          0.000      0.000
-#> b %in% b       0.001  0.000     0.000          0.000      0.000
-#> duplicated(b)  0.000  0.000     0.000          0.000      0.000
+#> match(b, b)    0.001  0.001     0.000          0.000      0.000
+#> b %in% b       0.000  0.000     0.000          0.000      0.000
+#> duplicated(b)  0.001  0.001     0.000          0.000      0.000
 #> unique(b)      0.000  0.000     0.000          0.000      0.000
-#> table(b)       0.002  0.000     0.000          0.000      0.000
+#> table(b)       0.002  0.001     0.000          0.000      0.000
 #> sort(b)        0.000  0.000     0.000          0.000      0.000
-#> order(b)       0.000  0.001     0.000          0.000      0.000
-#> rank(b)        0.000  0.000     0.000          0.000      0.000
-#> quantile(b)    0.000  0.000     0.000          0.000      0.000
+#> order(b)       0.000  0.000     0.000          0.000      0.000
+#> rank(b)        0.001  0.000     0.000          0.000      0.000
+#> quantile(b)    0.001  0.000     0.000          0.000      0.000
 #> summary(b)     0.000  0.000     0.000          0.000      0.000
 #> factor(b)      0.002  0.001     0.000          0.000      0.000
-#> SESSION        0.007  0.009     0.006          0.004      0.004
+#> SESSION        0.011  0.006     0.006          0.004      0.007
 #>               allcache
 #> cache            0.000
 #> match(s, b)      0.000
@@ -391,43 +391,43 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> quantile(b)      0.000
 #> summary(b)       0.000
 #> factor(b)        0.000
-#> SESSION          0.004
+#> SESSION          0.006
 #> factor              32-bit 64-bit hashcache sortordercache ordercache
 #> cache            NaN    NaN       NaN            NaN        NaN
 #> match(s, b)      NaN    NaN       NaN            NaN        NaN
 #> s %in% b         NaN    NaN       NaN            NaN        NaN
 #> match(b, s)      NaN    NaN       NaN            NaN        NaN
 #> b %in% s         NaN    NaN       NaN            NaN        NaN
-#> match(b, b)      NaN  0.000       NaN            NaN        NaN
-#> b %in% b           1    Inf       Inf            Inf        Inf
-#> duplicated(b)    NaN    NaN       NaN            NaN        NaN
+#> match(b, b)        1  1.000       Inf            Inf        Inf
+#> b %in% b         NaN    NaN       NaN            NaN        NaN
+#> duplicated(b)      1  1.000       Inf            Inf        Inf
 #> unique(b)        NaN    NaN       NaN            NaN        NaN
-#> table(b)           1    Inf       Inf            Inf        Inf
+#> table(b)           1  2.000       Inf            Inf        Inf
 #> sort(b)          NaN    NaN       NaN            NaN        NaN
-#> order(b)         NaN  0.000       NaN            NaN        NaN
-#> rank(b)          NaN    NaN       NaN            NaN        NaN
-#> quantile(b)      NaN    NaN       NaN            NaN        NaN
+#> order(b)         NaN    NaN       NaN            NaN        NaN
+#> rank(b)            1    Inf       Inf            Inf        Inf
+#> quantile(b)        1    Inf       Inf            Inf        Inf
 #> summary(b)       NaN    NaN       NaN            NaN        NaN
 #> factor(b)          1  2.000       Inf            Inf        Inf
-#> SESSION            1  0.778     1.167           1.75       1.75
+#> SESSION            1  1.833     1.833           2.75      1.571
 #>               allcache
 #> cache              NaN
 #> match(s, b)        NaN
 #> s %in% b           NaN
 #> match(b, s)        NaN
 #> b %in% s           NaN
-#> match(b, b)        NaN
-#> b %in% b           Inf
-#> duplicated(b)      NaN
+#> match(b, b)        Inf
+#> b %in% b           NaN
+#> duplicated(b)      Inf
 #> unique(b)          NaN
 #> table(b)           Inf
 #> sort(b)            NaN
 #> order(b)           NaN
-#> rank(b)            NaN
-#> quantile(b)        NaN
+#> rank(b)            Inf
+#> quantile(b)        Inf
 #> summary(b)         NaN
 #> factor(b)          Inf
-#> SESSION           1.75
+#> SESSION          1.833
 #> hashcache cache
 #> hashcache match(s, b)
 #> hashcache s %in% b
@@ -445,23 +445,23 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> hashcache summary(b)
 #> hashcache factor(b)
 #> seconds              32-bit 64-bit hashcache sortordercache ordercache
-#> cache          0.000  0.000     0.001          0.000      0.000
+#> cache          0.000  0.000     0.000          0.000      0.000
 #> match(s, b)    0.000  0.000     0.000          0.000      0.000
 #> s %in% b       0.000  0.000     0.000          0.000      0.000
 #> match(b, s)    0.000  0.000     0.000          0.000      0.000
-#> b %in% s       0.000  0.000     0.001          0.000      0.000
-#> match(b, b)    0.000  0.001     0.000          0.000      0.000
-#> b %in% b       0.001  0.000     0.000          0.000      0.000
-#> duplicated(b)  0.000  0.000     0.000          0.000      0.000
+#> b %in% s       0.000  0.000     0.000          0.000      0.000
+#> match(b, b)    0.001  0.001     0.000          0.000      0.000
+#> b %in% b       0.000  0.000     0.000          0.000      0.000
+#> duplicated(b)  0.001  0.001     0.000          0.000      0.000
 #> unique(b)      0.000  0.000     0.000          0.000      0.000
-#> table(b)       0.002  0.000     0.000          0.000      0.000
+#> table(b)       0.002  0.001     0.001          0.000      0.000
 #> sort(b)        0.000  0.000     0.000          0.000      0.000
-#> order(b)       0.000  0.001     0.000          0.000      0.000
-#> rank(b)        0.000  0.000     0.000          0.000      0.000
-#> quantile(b)    0.000  0.000     0.001          0.000      0.000
+#> order(b)       0.000  0.000     0.000          0.000      0.000
+#> rank(b)        0.001  0.000     0.000          0.000      0.000
+#> quantile(b)    0.001  0.000     0.000          0.000      0.000
 #> summary(b)     0.000  0.000     0.000          0.000      0.000
 #> factor(b)      0.002  0.001     0.001          0.000      0.000
-#> SESSION        0.007  0.009     0.006          0.004      0.004
+#> SESSION        0.011  0.006     0.006          0.004      0.007
 #>               allcache
 #> cache            0.000
 #> match(s, b)      0.000
@@ -479,43 +479,43 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> quantile(b)      0.000
 #> summary(b)       0.000
 #> factor(b)        0.000
-#> SESSION          0.004
+#> SESSION          0.006
 #> factor              32-bit 64-bit hashcache sortordercache ordercache
-#> cache            NaN    NaN     0.000            NaN        NaN
+#> cache            NaN    NaN       NaN            NaN        NaN
 #> match(s, b)      NaN    NaN       NaN            NaN        NaN
 #> s %in% b         NaN    NaN       NaN            NaN        NaN
 #> match(b, s)      NaN    NaN       NaN            NaN        NaN
-#> b %in% s         NaN    NaN     0.000            NaN        NaN
-#> match(b, b)      NaN  0.000       NaN            NaN        NaN
-#> b %in% b           1    Inf       Inf            Inf        Inf
-#> duplicated(b)    NaN    NaN       NaN            NaN        NaN
+#> b %in% s         NaN    NaN       NaN            NaN        NaN
+#> match(b, b)        1  1.000       Inf            Inf        Inf
+#> b %in% b         NaN    NaN       NaN            NaN        NaN
+#> duplicated(b)      1  1.000       Inf            Inf        Inf
 #> unique(b)        NaN    NaN       NaN            NaN        NaN
-#> table(b)           1    Inf       Inf            Inf        Inf
+#> table(b)           1  2.000     2.000            Inf        Inf
 #> sort(b)          NaN    NaN       NaN            NaN        NaN
-#> order(b)         NaN  0.000       NaN            NaN        NaN
-#> rank(b)          NaN    NaN       NaN            NaN        NaN
-#> quantile(b)      NaN    NaN     0.000            NaN        NaN
+#> order(b)         NaN    NaN       NaN            NaN        NaN
+#> rank(b)            1    Inf       Inf            Inf        Inf
+#> quantile(b)        1    Inf       Inf            Inf        Inf
 #> summary(b)       NaN    NaN       NaN            NaN        NaN
 #> factor(b)          1  2.000     2.000            Inf        Inf
-#> SESSION            1  0.778     1.167           1.75       1.75
+#> SESSION            1  1.833     1.833           2.75      1.571
 #>               allcache
 #> cache              NaN
 #> match(s, b)        NaN
 #> s %in% b           NaN
 #> match(b, s)        NaN
 #> b %in% s           NaN
-#> match(b, b)        NaN
-#> b %in% b           Inf
-#> duplicated(b)      NaN
+#> match(b, b)        Inf
+#> b %in% b           NaN
+#> duplicated(b)      Inf
 #> unique(b)          NaN
 #> table(b)           Inf
 #> sort(b)            NaN
 #> order(b)           NaN
-#> rank(b)            NaN
-#> quantile(b)        NaN
+#> rank(b)            Inf
+#> quantile(b)        Inf
 #> summary(b)         NaN
 #> factor(b)          Inf
-#> SESSION           1.75
+#> SESSION          1.833
 #> sortordercache cache
 #> sortordercache match(s, b)
 #> sortordercache s %in% b
@@ -533,23 +533,23 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> sortordercache summary(b)
 #> sortordercache factor(b)
 #> seconds              32-bit 64-bit hashcache sortordercache ordercache
-#> cache          0.000  0.000     0.001          0.000      0.000
+#> cache          0.000  0.000     0.000          0.001      0.000
 #> match(s, b)    0.000  0.000     0.000          0.000      0.000
 #> s %in% b       0.000  0.000     0.000          0.000      0.000
 #> match(b, s)    0.000  0.000     0.000          0.001      0.000
-#> b %in% s       0.000  0.000     0.001          0.000      0.000
-#> match(b, b)    0.000  0.001     0.000          0.000      0.000
-#> b %in% b       0.001  0.000     0.000          0.001      0.000
-#> duplicated(b)  0.000  0.000     0.000          0.000      0.000
+#> b %in% s       0.000  0.000     0.000          0.000      0.000
+#> match(b, b)    0.001  0.001     0.000          0.001      0.000
+#> b %in% b       0.000  0.000     0.000          0.000      0.000
+#> duplicated(b)  0.001  0.001     0.000          0.000      0.000
 #> unique(b)      0.000  0.000     0.000          0.000      0.000
-#> table(b)       0.002  0.000     0.000          0.001      0.000
+#> table(b)       0.002  0.001     0.001          0.000      0.000
 #> sort(b)        0.000  0.000     0.000          0.000      0.000
-#> order(b)       0.000  0.001     0.000          0.000      0.000
-#> rank(b)        0.000  0.000     0.000          0.000      0.000
-#> quantile(b)    0.000  0.000     0.001          0.001      0.000
+#> order(b)       0.000  0.000     0.000          0.000      0.000
+#> rank(b)        0.001  0.000     0.000          0.000      0.000
+#> quantile(b)    0.001  0.000     0.000          0.001      0.000
 #> summary(b)     0.000  0.000     0.000          0.000      0.000
 #> factor(b)      0.002  0.001     0.001          0.001      0.000
-#> SESSION        0.007  0.009     0.006          0.004      0.004
+#> SESSION        0.011  0.006     0.006          0.004      0.007
 #>               allcache
 #> cache            0.000
 #> match(s, b)      0.000
@@ -567,43 +567,43 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> quantile(b)      0.000
 #> summary(b)       0.000
 #> factor(b)        0.000
-#> SESSION          0.004
+#> SESSION          0.006
 #> factor              32-bit 64-bit hashcache sortordercache ordercache
-#> cache            NaN    NaN     0.000            NaN        NaN
+#> cache            NaN    NaN       NaN           0.00        NaN
 #> match(s, b)      NaN    NaN       NaN            NaN        NaN
 #> s %in% b         NaN    NaN       NaN            NaN        NaN
 #> match(b, s)      NaN    NaN       NaN           0.00        NaN
-#> b %in% s         NaN    NaN     0.000            NaN        NaN
-#> match(b, b)      NaN  0.000       NaN            NaN        NaN
-#> b %in% b           1    Inf       Inf           1.00        Inf
-#> duplicated(b)    NaN    NaN       NaN            NaN        NaN
+#> b %in% s         NaN    NaN       NaN            NaN        NaN
+#> match(b, b)        1  1.000       Inf           1.00        Inf
+#> b %in% b         NaN    NaN       NaN            NaN        NaN
+#> duplicated(b)      1  1.000       Inf            Inf        Inf
 #> unique(b)        NaN    NaN       NaN            NaN        NaN
-#> table(b)           1    Inf       Inf           2.00        Inf
+#> table(b)           1  2.000     2.000            Inf        Inf
 #> sort(b)          NaN    NaN       NaN            NaN        NaN
-#> order(b)         NaN  0.000       NaN            NaN        NaN
-#> rank(b)          NaN    NaN       NaN            NaN        NaN
-#> quantile(b)      NaN    NaN     0.000           0.00        NaN
+#> order(b)         NaN    NaN       NaN            NaN        NaN
+#> rank(b)            1    Inf       Inf            Inf        Inf
+#> quantile(b)        1    Inf       Inf           1.00        Inf
 #> summary(b)       NaN    NaN       NaN            NaN        NaN
 #> factor(b)          1  2.000     2.000           2.00        Inf
-#> SESSION            1  0.778     1.167           1.75       1.75
+#> SESSION            1  1.833     1.833           2.75      1.571
 #>               allcache
 #> cache              NaN
 #> match(s, b)        NaN
 #> s %in% b           NaN
 #> match(b, s)        NaN
 #> b %in% s           NaN
-#> match(b, b)        NaN
-#> b %in% b           Inf
-#> duplicated(b)      NaN
+#> match(b, b)        Inf
+#> b %in% b           NaN
+#> duplicated(b)      Inf
 #> unique(b)          NaN
 #> table(b)           Inf
 #> sort(b)            NaN
 #> order(b)           NaN
-#> rank(b)            NaN
-#> quantile(b)        NaN
+#> rank(b)            Inf
+#> quantile(b)        Inf
 #> summary(b)         NaN
 #> factor(b)          Inf
-#> SESSION           1.75
+#> SESSION          1.833
 #> ordercache cache
 #> ordercache match(s, b)
 #> ordercache s %in% b
@@ -621,23 +621,23 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> ordercache summary(b)
 #> ordercache factor(b)
 #> seconds              32-bit 64-bit hashcache sortordercache ordercache
-#> cache          0.000  0.000     0.001          0.000      0.001
+#> cache          0.000  0.000     0.000          0.001      0.001
 #> match(s, b)    0.000  0.000     0.000          0.000      0.000
 #> s %in% b       0.000  0.000     0.000          0.000      0.000
-#> match(b, s)    0.000  0.000     0.000          0.001      0.000
-#> b %in% s       0.000  0.000     0.001          0.000      0.000
-#> match(b, b)    0.000  0.001     0.000          0.000      0.000
-#> b %in% b       0.001  0.000     0.000          0.001      0.001
-#> duplicated(b)  0.000  0.000     0.000          0.000      0.000
-#> unique(b)      0.000  0.000     0.000          0.000      0.000
-#> table(b)       0.002  0.000     0.000          0.001      0.001
+#> match(b, s)    0.000  0.000     0.000          0.001      0.001
+#> b %in% s       0.000  0.000     0.000          0.000      0.000
+#> match(b, b)    0.001  0.001     0.000          0.001      0.000
+#> b %in% b       0.000  0.000     0.000          0.000      0.000
+#> duplicated(b)  0.001  0.001     0.000          0.000      0.000
+#> unique(b)      0.000  0.000     0.000          0.000      0.001
+#> table(b)       0.002  0.001     0.001          0.000      0.000
 #> sort(b)        0.000  0.000     0.000          0.000      0.000
-#> order(b)       0.000  0.001     0.000          0.000      0.000
-#> rank(b)        0.000  0.000     0.000          0.000      0.000
-#> quantile(b)    0.000  0.000     0.001          0.001      0.001
+#> order(b)       0.000  0.000     0.000          0.000      0.000
+#> rank(b)        0.001  0.000     0.000          0.000      0.000
+#> quantile(b)    0.001  0.000     0.000          0.001      0.000
 #> summary(b)     0.000  0.000     0.000          0.000      0.000
 #> factor(b)      0.002  0.001     0.001          0.001      0.001
-#> SESSION        0.007  0.009     0.006          0.004      0.004
+#> SESSION        0.011  0.006     0.006          0.004      0.007
 #>               allcache
 #> cache            0.000
 #> match(s, b)      0.000
@@ -655,43 +655,43 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> quantile(b)      0.000
 #> summary(b)       0.000
 #> factor(b)        0.000
-#> SESSION          0.004
+#> SESSION          0.006
 #> factor              32-bit 64-bit hashcache sortordercache ordercache
-#> cache            NaN    NaN     0.000            NaN       0.00
+#> cache            NaN    NaN       NaN           0.00      0.000
 #> match(s, b)      NaN    NaN       NaN            NaN        NaN
 #> s %in% b         NaN    NaN       NaN            NaN        NaN
-#> match(b, s)      NaN    NaN       NaN           0.00        NaN
-#> b %in% s         NaN    NaN     0.000            NaN        NaN
-#> match(b, b)      NaN  0.000       NaN            NaN        NaN
-#> b %in% b           1    Inf       Inf           1.00       1.00
-#> duplicated(b)    NaN    NaN       NaN            NaN        NaN
-#> unique(b)        NaN    NaN       NaN            NaN        NaN
-#> table(b)           1    Inf       Inf           2.00       2.00
+#> match(b, s)      NaN    NaN       NaN           0.00      0.000
+#> b %in% s         NaN    NaN       NaN            NaN        NaN
+#> match(b, b)        1  1.000       Inf           1.00        Inf
+#> b %in% b         NaN    NaN       NaN            NaN        NaN
+#> duplicated(b)      1  1.000       Inf            Inf        Inf
+#> unique(b)        NaN    NaN       NaN            NaN      0.000
+#> table(b)           1  2.000     2.000            Inf        Inf
 #> sort(b)          NaN    NaN       NaN            NaN        NaN
-#> order(b)         NaN  0.000       NaN            NaN        NaN
-#> rank(b)          NaN    NaN       NaN            NaN        NaN
-#> quantile(b)      NaN    NaN     0.000           0.00       0.00
+#> order(b)         NaN    NaN       NaN            NaN        NaN
+#> rank(b)            1    Inf       Inf            Inf        Inf
+#> quantile(b)        1    Inf       Inf           1.00        Inf
 #> summary(b)       NaN    NaN       NaN            NaN        NaN
-#> factor(b)          1  2.000     2.000           2.00       2.00
-#> SESSION            1  0.778     1.167           1.75       1.75
+#> factor(b)          1  2.000     2.000           2.00      2.000
+#> SESSION            1  1.833     1.833           2.75      1.571
 #>               allcache
 #> cache              NaN
 #> match(s, b)        NaN
 #> s %in% b           NaN
 #> match(b, s)        NaN
 #> b %in% s           NaN
-#> match(b, b)        NaN
-#> b %in% b           Inf
-#> duplicated(b)      NaN
+#> match(b, b)        Inf
+#> b %in% b           NaN
+#> duplicated(b)      Inf
 #> unique(b)          NaN
 #> table(b)           Inf
 #> sort(b)            NaN
 #> order(b)           NaN
-#> rank(b)            NaN
-#> quantile(b)        NaN
+#> rank(b)            Inf
+#> quantile(b)        Inf
 #> summary(b)         NaN
 #> factor(b)          Inf
-#> SESSION           1.75
+#> SESSION          1.833
 #> allcache cache
 #> allcache match(s, b)
 #> allcache s %in% b
@@ -709,113 +709,113 @@ benchmark64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 #> allcache summary(b)
 #> allcache factor(b)
 #> seconds              32-bit 64-bit hashcache sortordercache ordercache
-#> cache          0.000  0.000     0.001          0.000      0.001
+#> cache          0.000  0.000     0.000          0.001      0.001
 #> match(s, b)    0.000  0.000     0.000          0.000      0.000
 #> s %in% b       0.000  0.000     0.000          0.000      0.000
-#> match(b, s)    0.000  0.000     0.000          0.001      0.000
-#> b %in% s       0.000  0.000     0.001          0.000      0.000
-#> match(b, b)    0.000  0.001     0.000          0.000      0.000
-#> b %in% b       0.001  0.000     0.000          0.001      0.001
-#> duplicated(b)  0.000  0.000     0.000          0.000      0.000
-#> unique(b)      0.000  0.000     0.000          0.000      0.000
-#> table(b)       0.002  0.000     0.000          0.001      0.001
+#> match(b, s)    0.000  0.000     0.000          0.001      0.001
+#> b %in% s       0.000  0.000     0.000          0.000      0.000
+#> match(b, b)    0.001  0.001     0.000          0.001      0.000
+#> b %in% b       0.000  0.000     0.000          0.000      0.000
+#> duplicated(b)  0.001  0.001     0.000          0.000      0.000
+#> unique(b)      0.000  0.000     0.000          0.000      0.001
+#> table(b)       0.002  0.001     0.001          0.000      0.000
 #> sort(b)        0.000  0.000     0.000          0.000      0.000
-#> order(b)       0.000  0.001     0.000          0.000      0.000
-#> rank(b)        0.000  0.000     0.000          0.000      0.000
-#> quantile(b)    0.000  0.000     0.001          0.001      0.001
+#> order(b)       0.000  0.000     0.000          0.000      0.000
+#> rank(b)        0.001  0.000     0.000          0.000      0.000
+#> quantile(b)    0.001  0.000     0.000          0.001      0.000
 #> summary(b)     0.000  0.000     0.000          0.000      0.000
 #> factor(b)      0.002  0.001     0.001          0.001      0.001
-#> SESSION        0.007  0.009     0.006          0.004      0.004
+#> SESSION        0.011  0.006     0.006          0.004      0.007
 #>               allcache
 #> cache            0.001
 #> match(s, b)      0.000
-#> s %in% b         0.000
+#> s %in% b         0.001
 #> match(b, s)      0.000
 #> b %in% s         0.000
 #> match(b, b)      0.001
 #> b %in% b         0.000
 #> duplicated(b)    0.000
 #> unique(b)        0.000
-#> table(b)         0.001
+#> table(b)         0.099
 #> sort(b)          0.000
-#> order(b)         0.000
+#> order(b)         0.001
 #> rank(b)          0.000
 #> quantile(b)      0.000
-#> summary(b)       0.000
+#> summary(b)       0.001
 #> factor(b)        0.001
-#> SESSION          0.004
+#> SESSION          0.006
 #> factor              32-bit 64-bit hashcache sortordercache ordercache
-#> cache            NaN    NaN     0.000            NaN       0.00
+#> cache            NaN    NaN       NaN           0.00      0.000
 #> match(s, b)      NaN    NaN       NaN            NaN        NaN
 #> s %in% b         NaN    NaN       NaN            NaN        NaN
-#> match(b, s)      NaN    NaN       NaN           0.00        NaN
-#> b %in% s         NaN    NaN     0.000            NaN        NaN
-#> match(b, b)      NaN  0.000       NaN            NaN        NaN
-#> b %in% b           1    Inf       Inf           1.00       1.00
-#> duplicated(b)    NaN    NaN       NaN            NaN        NaN
-#> unique(b)        NaN    NaN       NaN            NaN        NaN
-#> table(b)           1    Inf       Inf           2.00       2.00
+#> match(b, s)      NaN    NaN       NaN           0.00      0.000
+#> b %in% s         NaN    NaN       NaN            NaN        NaN
+#> match(b, b)        1  1.000       Inf           1.00        Inf
+#> b %in% b         NaN    NaN       NaN            NaN        NaN
+#> duplicated(b)      1  1.000       Inf            Inf        Inf
+#> unique(b)        NaN    NaN       NaN            NaN      0.000
+#> table(b)           1  2.000     2.000            Inf        Inf
 #> sort(b)          NaN    NaN       NaN            NaN        NaN
-#> order(b)         NaN  0.000       NaN            NaN        NaN
-#> rank(b)          NaN    NaN       NaN            NaN        NaN
-#> quantile(b)      NaN    NaN     0.000           0.00       0.00
+#> order(b)         NaN    NaN       NaN            NaN        NaN
+#> rank(b)            1    Inf       Inf            Inf        Inf
+#> quantile(b)        1    Inf       Inf           1.00        Inf
 #> summary(b)       NaN    NaN       NaN            NaN        NaN
-#> factor(b)          1  2.000     2.000           2.00       2.00
-#> SESSION            1  0.778     1.167           1.75       1.75
+#> factor(b)          1  2.000     2.000           2.00      2.000
+#> SESSION            1  1.833     1.833           2.75      1.571
 #>               allcache
-#> cache             0.00
+#> cache            0.000
 #> match(s, b)        NaN
-#> s %in% b           NaN
+#> s %in% b         0.000
 #> match(b, s)        NaN
 #> b %in% s           NaN
-#> match(b, b)       0.00
-#> b %in% b           Inf
-#> duplicated(b)      NaN
+#> match(b, b)      1.000
+#> b %in% b           NaN
+#> duplicated(b)      Inf
 #> unique(b)          NaN
-#> table(b)          2.00
+#> table(b)         0.020
 #> sort(b)            NaN
-#> order(b)           NaN
-#> rank(b)            NaN
-#> quantile(b)        NaN
-#> summary(b)         NaN
-#> factor(b)         2.00
-#> SESSION           1.75
+#> order(b)         0.000
+#> rank(b)            Inf
+#> quantile(b)        Inf
+#> summary(b)       0.000
+#> factor(b)        2.000
+#> SESSION          1.833
 #>               32-bit 64-bit hashcache sortordercache ordercache
-#> cache          0.000  0.000     0.001          0.000      0.001
+#> cache          0.000  0.000     0.000          0.001      0.001
 #> match(s, b)    0.000  0.000     0.000          0.000      0.000
 #> s %in% b       0.000  0.000     0.000          0.000      0.000
-#> match(b, s)    0.000  0.000     0.000          0.001      0.000
-#> b %in% s       0.000  0.000     0.001          0.000      0.000
-#> match(b, b)    0.000  0.001     0.000          0.000      0.000
-#> b %in% b       0.001  0.000     0.000          0.001      0.001
-#> duplicated(b)  0.000  0.000     0.000          0.000      0.000
-#> unique(b)      0.000  0.000     0.000          0.000      0.000
-#> table(b)       0.002  0.000     0.000          0.001      0.001
+#> match(b, s)    0.000  0.000     0.000          0.001      0.001
+#> b %in% s       0.000  0.000     0.000          0.000      0.000
+#> match(b, b)    0.001  0.001     0.000          0.001      0.000
+#> b %in% b       0.000  0.000     0.000          0.000      0.000
+#> duplicated(b)  0.001  0.001     0.000          0.000      0.000
+#> unique(b)      0.000  0.000     0.000          0.000      0.001
+#> table(b)       0.002  0.001     0.001          0.000      0.000
 #> sort(b)        0.000  0.000     0.000          0.000      0.000
-#> order(b)       0.000  0.001     0.000          0.000      0.000
-#> rank(b)        0.000  0.000     0.000          0.000      0.000
-#> quantile(b)    0.000  0.000     0.001          0.001      0.001
+#> order(b)       0.000  0.000     0.000          0.000      0.000
+#> rank(b)        0.001  0.000     0.000          0.000      0.000
+#> quantile(b)    0.001  0.000     0.000          0.001      0.000
 #> summary(b)     0.000  0.000     0.000          0.000      0.000
 #> factor(b)      0.002  0.001     0.001          0.001      0.001
-#> SESSION        0.007  0.009     0.006          0.004      0.004
+#> SESSION        0.011  0.006     0.006          0.004      0.007
 #>               allcache
 #> cache            0.001
 #> match(s, b)      0.000
-#> s %in% b         0.000
+#> s %in% b         0.001
 #> match(b, s)      0.000
 #> b %in% s         0.000
 #> match(b, b)      0.001
 #> b %in% b         0.000
 #> duplicated(b)    0.000
 #> unique(b)        0.000
-#> table(b)         0.001
+#> table(b)         0.099
 #> sort(b)          0.000
-#> order(b)         0.000
+#> order(b)         0.001
 #> rank(b)          0.000
 #> quantile(b)      0.000
-#> summary(b)       0.000
+#> summary(b)       0.001
 #> factor(b)        0.001
-#> SESSION          0.004
+#> SESSION          0.006
 optimizer64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFirst=FALSE)
 , plot=FALSE
 )
