@@ -34,11 +34,12 @@ local({
 with_parameters_test_that(
   "sorting methods for integer64 work",
   {
+    sort_fn = getExportedValue("bit", sort_function)
     x = as.integer64(1:10)
 
     na_entries = rep(NA_integer64_, n_missing)
     y = sample(c(x, if (duplicates) x[1L], na_entries))
-    expect_identical(sort_function(y, decreasing=decreasing, na.last=na.last), n_missing)
+    expect_identical(sort_fn(y, decreasing=decreasing, na.last=na.last), n_missing)
     expected_value = c(
       if (na.last) integer64() else na_entries,
       if (duplicates && !decreasing) x[1L],
@@ -49,29 +50,31 @@ with_parameters_test_that(
     expect_identical(y, expected_value)
   },
   .cases = expand.grid(
-    sort_function = list(
-      bit::mergesort,
-      bit::quicksort,
-      bit::radixsort,
-      bit::ramsort,
-      bit::shellsort
+    sort_function = c(
+      "mergesort",
+      "quicksort",
+      "radixsort",
+      "ramsort",
+      "shellsort"
     ),
     na.last = c(FALSE, TRUE),
     decreasing = c(FALSE, TRUE),
     duplicates = c(FALSE, TRUE),
-    n_missing = 0:2
+    n_missing = 0:2,
+    stringsAsFactors = FALSE
   )
 )
 
 with_parameters_test_that(
   "order methods for integer64 work",
   {
+    order_fn = getExportedValue("bit", order_function)
     x = as.integer64(1:10)
 
     na_entries = rep(NA_integer64_, n_missing)
     y = sample(c(x, if (duplicates) x[1L], na_entries))
     i = seq_along(y)
-    expect_identical(order_function(y, i, decreasing=decreasing, na.last=na.last), n_missing)
+    expect_identical(order_fn(y, i, decreasing=decreasing, na.last=na.last), n_missing)
     expected_value = c(
       if (na.last) integer64() else na_entries,
       if (duplicates && !decreasing) x[1L],
@@ -82,30 +85,32 @@ with_parameters_test_that(
     expect_identical(y[i], expected_value)
   },
   .cases = expand.grid(
-    order_function = list(
-      bit::mergeorder,
-      bit::quickorder,
-      bit::radixorder,
-      bit::ramorder,
-      bit::shellorder
+    order_function = c(
+      "mergeorder",
+      "quickorder",
+      "radixorder",
+      "ramorder",
+      "shellorder"
     ),
     na.last = c(FALSE, TRUE),
     decreasing = c(FALSE, TRUE),
     duplicates = c(FALSE, TRUE),
-    n_missing = 0:2
+    n_missing = 0:2,
+    stringsAsFactors = FALSE
   )
 )
 
 with_parameters_test_that(
   "sortorder methods for integer64 work",
   {
+    sortorder_fn = getExportedValue("bit", sortorder_function)
     x = as.integer64(1:10)
 
     na_entries = rep(NA_integer64_, n_missing)
     y = sample(c(x, if (duplicates) x[1L], na_entries))
     y_orig = bit::clone(y)
     i = seq_along(y)
-    expect_identical(sortorder_function(y, i, decreasing=decreasing, na.last=na.last), n_missing)
+    expect_identical(sortorder_fn(y, i, decreasing=decreasing, na.last=na.last), n_missing)
     expected_value = c(
       if (na.last) integer64() else na_entries,
       if (duplicates && !decreasing) x[1L],
@@ -121,17 +126,18 @@ with_parameters_test_that(
     expect_identical(y_orig[i], expected_value, info=info)
   },
   .cases = expand.grid(
-    sortorder_function = list(
-      bit::mergesortorder,
-      bit::quicksortorder,
-      bit::radixsortorder,
-      bit::ramsortorder,
-      bit::shellsortorder
+    sortorder_function = c(
+      "mergesortorder",
+      "quicksortorder",
+      "radixsortorder",
+      "ramsortorder",
+      "shellsortorder"
     ),
     na.last = c(FALSE, TRUE),
     decreasing = c(FALSE, TRUE),
     duplicates = c(FALSE, TRUE),
-    n_missing = 0:2
+    n_missing = 0:2,
+    stringsAsFactors = FALSE
   )
 )
 
