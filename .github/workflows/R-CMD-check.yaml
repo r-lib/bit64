@@ -97,7 +97,8 @@ jobs:
           R CMD check bit64_*.tar.gz --as-cran --no-manual --no-vignettes
 
   test-ancient:
-    runs-on: ubuntu-latest
+    # R < 4.0.3 binaries are unavailable on ubuntu-26.04 (ubuntu-latest)
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
