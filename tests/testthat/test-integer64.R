@@ -1,4 +1,4 @@
-test_that("integer64 coercion to/from other types work for atomic vectors", {
+that("integer64 coercion to/from other types work for atomic vectors", {
   # from integer64
   i32 = 1:10
   i64 = as.integer64(i32)
@@ -347,17 +347,17 @@ test_that("arithmetic & basic math works", {
   expect_identical(sqrt(as.integer64(c(0L, 1L, 4L, 9L))), as.numeric(0:3))
   # Use a tight tolerance: earlier, this used tolerance=0, but e.g. on valgrind
   #   or other libm implementations, it might (validly!) differ very slightly (#395).
-  expect_equal(log(x), log(as.numeric(x)), tolerance=1e-15)
+  expect_identical(log(x), log(as.numeric(x)), tolerance=1e-15)
   expect_false(is.integer64(log(x)))
   expect_identical(log(as.integer64(c(1L, 2L, 4L, 8L)), base=2L), as.numeric(0:3))
   expect_identical(log(as.integer64(c(1L, 2L, 4L, 8L)), base=c(2L, 2L, 2L, 2L)), as.numeric(0:3))
   expect_identical(log(as.integer64(c(8L, 1000L)), base=c(2L, 10L)), c(3.0, 3.0))
-  expect_equal(
+  expect_identical(
     log(as.integer64(c(8L, 27L, 1000L, 25L)), base=c(2L, 3L, 10L, 5L)),
     c(3.0, 3.0, 3.0, 2.0),
     tolerance=1e-15
   )
-  expect_equal(
+  expect_identical(
     log(as.integer64(c(1L, 3L, 9L, 27L)), base=3L),
     as.numeric(0:3),
     tolerance=1e-15
