@@ -8,6 +8,12 @@
 # Last changed:  2011-12-11
 # */
 
+# In-place sorting needs an ordinary integer vector. A compact sequence
+# still serializes as 1:n after its expanded values have been permuted.
+new_order_index <- function(x) {
+  clone(seq_along(x))
+}
+
 #' Low-level intger64 methods for in-RAM sorting and ordering
 #'
 #' Fast low-level methods for sorting and ordering. The `..sortorder`
@@ -24,7 +30,8 @@
 #'   [ramsortorder.integer64()], i.e. the output of  [sort.integer64()]
 #' @param i integer positions to be modified by [ramorder.integer64()] and
 #'   [ramsortorder.integer64()], default is 1:n, in this case the output is
-#'   similar to [order.integer64()]
+#'   similar to [order.integer64()]. Use `bit::clone(seq_along(x))` to
+#'   create a writable index.
 #' @param has.na boolean scalar defining whether the input vector might contain
 #'   `NA`s. If we know we don't have NAs, this may speed-up. _Note_ that you
 #'   risk a crash if there are unexpected `NA`s with `has.na=FALSE`
@@ -60,14 +67,14 @@
 #'   s
 #'   message("ramorder example")
 #'   s <- bit::clone(x)
-#'   o <- seq_along(s)
+#'   o <- bit::clone(seq_along(s))
 #'   bit::ramorder(s, o)
 #'   message("o has been changed in-place - s remains unchanged")
 #'   s
 #'   o
 #'   s[o]
 #'   message("ramsortorder example")
-#'   o <- seq_along(s)
+#'   o <- bit::clone(seq_along(s))
 #'   bit::ramsortorder(s, o)
 #'   message("s and o have both been changed in-place - this is much faster")
 #'   s
@@ -326,7 +333,7 @@ ramsort.integer64 <- function(x,
     }
   } else {
     if (stable || optimize == "time") {
-      i <- seq_along(x)
+      i <- new_order_index(x)
       if (length(x) < 2048L) {
         if (VERBOSE) cat("ramsortorder selected mergesortorder\n")
         ret <- mergesortorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
@@ -339,7 +346,7 @@ ramsort.integer64 <- function(x,
       }
     } else {
       if (VERBOSE) cat("ramsort selected quicksortorder\n")
-      i <- seq_along(x)
+      i <- new_order_index(x)
       ret <- quicksortorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
     }
     setattr(x, "names", names(x)[i])
@@ -550,7 +557,7 @@ order.integer64 <- function(...,
     if (identical(cache_env$na.count, 0L))
       has.na <- FALSE
     optimize <- match.arg(optimize)
-    o <- seq_along(x)
+    o <- new_order_index(x)
     if (optimize == "time") {
         s <- clone(x)
         na.count <- ramsortorder(s, o

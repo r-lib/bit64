@@ -471,7 +471,7 @@ optimizer64 = function(nsmall=2L^16L,
 
       tim["sortorderpos", "prep"] = system.time({
         s2 = clone(x2)
-        o2 = seq_along(x2)
+        o2 = new_order_index(x2)
         ramsortorder(s2, o2, na.last=FALSE)
       })[3L]
       tim["sortorderpos", "use"] = timefun({
@@ -480,7 +480,7 @@ optimizer64 = function(nsmall=2L^16L,
       stopifnot(identical(p2, p))
 
       tim["orderpos", "prep"] = timefun({
-        o2 = seq_along(x2)
+        o2 = new_order_index(x2)
         ramorder(x2, o2, na.last=FALSE)
       })[3L]
       tim["orderpos", "use"] = timefun({
@@ -576,7 +576,7 @@ optimizer64 = function(nsmall=2L^16L,
       stopifnot(identical(p2, p))
 
       tim["orderfin", "prep"] = timefun({
-        o2 = seq_along(x2)
+        o2 = new_order_index(x2)
         ramorder(x2, o2, na.last=FALSE)
       })[3L]
       tim["orderfin", "use"] = timefun({
@@ -646,7 +646,7 @@ optimizer64 = function(nsmall=2L^16L,
 
       tim["sortorderdup1", "prep"] = timefun({
         s = clone(x)
-        o = seq_along(x)
+        o = new_order_index(x)
         ramsortorder(s, o, na.last=FALSE)
         nunique = sortnut(s)[1L]
       })[3L]
@@ -662,7 +662,7 @@ optimizer64 = function(nsmall=2L^16L,
       stopifnot(identical(p2, p))
 
       tim["orderdup1", "prep"] = timefun({
-        o = seq_along(x)
+        o = new_order_index(x)
         ramorder(x, o, na.last=FALSE)
         nunique = ordernut(x, o)[1L]
       })[3L]
@@ -768,7 +768,7 @@ optimizer64 = function(nsmall=2L^16L,
 
       tim["sortunikeep", "prep"] = timefun({
         s = clone(x)
-        o = seq_along(x)
+        o = new_order_index(x)
         ramsortorder(s, o, na.last=FALSE)
         nunique = sortnut(s)[1L]
       })[3L]
@@ -779,7 +779,7 @@ optimizer64 = function(nsmall=2L^16L,
         stopifnot(identical.integer64(p2, p))
 
       tim["orderuni", "prep"] = timefun({
-        o = seq_along(x)
+        o = new_order_index(x)
         ramorder(x, o, na.last=FALSE)
         nunique = ordernut(x, o)[1L]
       })[3L]
@@ -898,7 +898,7 @@ optimizer64 = function(nsmall=2L^16L,
 
       tim["sortorderupo", "prep"] = timefun({
         s = clone(x)
-        o = seq_along(x)
+        o = new_order_index(x)
         ramsortorder(s, o, na.last=FALSE)
         nunique = sortnut(s)[1L]
       })[3L]
@@ -910,7 +910,7 @@ optimizer64 = function(nsmall=2L^16L,
 
       tim["sortorderupokeep", "prep"] = timefun({
         s = clone(x)
-        o = seq_along(x)
+        o = new_order_index(x)
         ramsortorder(s, o, na.last=FALSE)
         nunique = sortnut(s)[1L]
       })[3L]
@@ -921,7 +921,7 @@ optimizer64 = function(nsmall=2L^16L,
         stopifnot(identical(p2, p))
 
       tim["orderupo", "prep"] = timefun({
-        o = seq_along(x)
+        o = new_order_index(x)
         ramorder(x, o, na.last=FALSE)
         nunique = ordernut(x, o)[1L]
       })[3L]
@@ -1033,7 +1033,7 @@ optimizer64 = function(nsmall=2L^16L,
 
       sortp = function(p) {
         s = p$values
-        o = seq_along(s)
+        o = new_order_index(s)
         ramsortorder(s, o, na.last=FALSE)
         list(values=s, counts=p$counts[o])
       }
@@ -1053,7 +1053,7 @@ optimizer64 = function(nsmall=2L^16L,
 
       tim["sortordertab", "prep"] = timefun({
         s = clone(x)
-        o = seq_along(x)
+        o = new_order_index(x)
         ramsortorder(s, o, na.last=FALSE)
         nunique = sortnut(s)[1L]
       })[3L]
@@ -1064,7 +1064,7 @@ optimizer64 = function(nsmall=2L^16L,
       stopifnot(identical(p2, p))
 
       tim["ordertab", "prep"] = timefun({
-        o = seq_along(x)
+        o = new_order_index(x)
         ramorder(x, o, na.last=FALSE)
         nunique = ordernut(x, o)[1L]
       })[3L]
@@ -1137,7 +1137,7 @@ optimizer64 = function(nsmall=2L^16L,
 
       tim["sortorderrnk", "prep"] = timefun({
         s = clone(x)
-        o = seq_along(x)
+        o = new_order_index(x)
         na.count = ramsortorder(s, o, na.last=FALSE)
       })[3L]
       tim["sortorderrnk", "use"] = timefun({
@@ -1146,7 +1146,7 @@ optimizer64 = function(nsmall=2L^16L,
       stopifnot(identical(p2, p))
 
       tim["orderrnk", "prep"] = timefun({
-        o = seq_along(x)
+        o = new_order_index(x)
         na.count = ramorder(x, o, na.last=FALSE)
       })[3L]
       tim["orderrnk", "use"] = timefun({
@@ -1212,7 +1212,7 @@ optimizer64 = function(nsmall=2L^16L,
       stopifnot(identical(unname(p2), unname(p)))
 
       tim["orderqtl", "prep"] = timefun({
-        o = seq_along(x)
+        o = new_order_index(x)
         na.count = ramorder(x, o, na.last=FALSE)
       })[3L]
       tim["orderqtl", "use"] = timefun({
@@ -1401,7 +1401,7 @@ optimizer64 = function(nsmall=2L^16L,
 #'       x2 <- as.integer64(c(sample(n2, n2-1, TRUE), NA))
 #'       tim[i1, i2, 1] <- repeat.time({h <- hashmap(x2);hashpos(h, x1);rm(h)})[3]
 #'       tim[i1, i2, 2] <- repeat.time({h <- hashmap(x1);hashrev(h, x2);rm(h)})[3]
-#'       s <- clone(x2); o <- seq_along(s); ramsortorder(s, o)
+#'       s <- clone(x2); o <- bit::clone(seq_along(s)); ramsortorder(s, o)
 #'       tim[i1, i2, 3] <- repeat.time(sortorderpos(s, o, x1, method=1))[3]
 #'       tim[i1, i2, 4] <- repeat.time(sortorderpos(s, o, x1, method=2))[3]
 #'       tim[i1, i2, 5] <- repeat.time(sortorderpos(s, o, x1, method=3))[3]
@@ -1490,7 +1490,7 @@ match.integer64 = function(x, table, nomatch = NA_integer_, nunique=NULL, method
     sortorderpos={
       if (is.null(cache_env) || !exists("sort", cache_env) || !exists("order", cache_env)) {
         s <- clone(table)
-        o <- seq_along(s)
+        o <- new_order_index(s)
         ramsortorder(s, o, na.last=FALSE)
       } else {
         s <- get("sort", cache_env)
@@ -1500,7 +1500,7 @@ match.integer64 = function(x, table, nomatch = NA_integer_, nunique=NULL, method
     },
     orderpos={
       if (is.null(cache_env) || !exists("order", cache_env)) {
-        o <- seq_along(table)
+        o <- new_order_index(table)
         ramorder(table, o, na.last=FALSE)
       } else {
         o <- get("order", cache_env)
@@ -1596,7 +1596,7 @@ match.integer64 = function(x, table, nomatch = NA_integer_, nunique=NULL, method
     },
     orderfin={
       if (is.null(cache_env) || !exists("order", cache_env)) {
-        o = seq_along(s)
+        o = new_order_index(s)
         ramorder(table, o, na.last=FALSE)
       } else {
         o = get("order", cache_env)
@@ -1677,7 +1677,7 @@ duplicated.integer64 = function(x, incomparables = FALSE, nunique = NULL, method
     sortorderdup={
       if (is.null(cache_env) || is.null(cache_env$sort) || is.null(cache_env$order)) {
         s <- clone(x)
-        o <- seq_along(s)
+        o <- new_order_index(s)
         ramsortorder(s, o, na.last=FALSE)
       } else {
         s <- get("sort", cache_env, inherits=FALSE)
@@ -1687,7 +1687,7 @@ duplicated.integer64 = function(x, incomparables = FALSE, nunique = NULL, method
     },
     orderdup={
       if (is.null(cache_env) || is.null(cache_env$order)) {
-        o <- seq_along(x)
+        o <- new_order_index(x)
         ramorder(x, o, na.last=FALSE)
       } else {
         o <- get("order", cache_env, inherits=FALSE)
@@ -1836,7 +1836,7 @@ unique.integer64 = function(x,
     sortorderuni={
       if (is.null(cache_env) || is.null(cache_env$sort) || is.null(cache_env$order)) {
         s <- clone(x)
-        o <- seq_along(x)
+        o <- new_order_index(x)
         ramsortorder(s, o, na.last=FALSE)
       } else {
         s <- get("sort", cache_env, inherits=FALSE)
@@ -1848,7 +1848,7 @@ unique.integer64 = function(x,
     },
     orderuni={
       if (is.null(cache_env) || is.null(cache_env$order)) {
-        o <- seq_along(x)
+        o <- new_order_index(x)
         ramorder(x, o, na.last=FALSE)
       } else {
         o <- get("order", cache_env, inherits=FALSE)
@@ -1986,7 +1986,7 @@ unipos.integer64 = function(x,
     sortorderupo={
       if (is.null(cache_env) || is.null(cache_env$sort) || is.null(cache_env$order)) {
         s <- clone(x)
-        o <- seq_along(x)
+        o <- new_order_index(x)
         ramsortorder(s, o, na.last=FALSE)
       } else {
         s <- get("sort", cache_env, inherits=FALSE)
@@ -1998,7 +1998,7 @@ unipos.integer64 = function(x,
     },
     orderupo={
       if (is.null(cache_env) || is.null(cache_env$order)) {
-        o <- seq_along(x)
+        o <- new_order_index(x)
         ramorder(x, o, na.last=FALSE)
       } else {
         o <- get("order", cache_env, inherits=FALSE)
@@ -2247,7 +2247,7 @@ table.integer64 = function(...,
       cache_env = cache(a)
       if (is.null(cache_env$order)) {
         s = clone(a)
-        o = seq_along(s)
+        o = new_order_index(s)
         ramsortorder(s, o, na.last=TRUE)
         nu[[i]] = sortnut(s)[["nunique"]]
       } else if (is.null(cache_env$sort)) {
@@ -2334,7 +2334,7 @@ table.integer64 = function(...,
     },
     ordertab={
       if (is.null(cache_env) || is.null(cache_env$order)) {
-        o = seq_along(x)
+        o = new_order_index(x)
         ramorder(x, o, na.last=TRUE)
       } else {
         o = get("order", cache_env, inherits=FALSE)
@@ -2348,7 +2348,7 @@ table.integer64 = function(...,
   )
   if (order == "values") {
     if (startsWith(method, "hash")) {
-      o = seq_along(val)
+      o = new_order_index(val)
       ramsortorder(val, o, na.last=TRUE)
       cnt = cnt[o]
     }
@@ -2466,7 +2466,7 @@ keypos.integer64 = function(x, method = NULL, ...) {
     sortorderkey={
       if (is.null(cache_env) || is.null(cache_env$sort) || is.null(cache_env$order)) {
         s <- clone(x)
-        o <- seq_along(x)
+        o <- new_order_index(x)
         ramsortorder(s, o, na.last=FALSE)
       } else {
         s <- get("sort", cache_env, inherits=FALSE)
@@ -2476,7 +2476,7 @@ keypos.integer64 = function(x, method = NULL, ...) {
     },
     orderkey={
       if (is.null(cache_env) || is.null(cache_env$order)) {
-        o <- seq_along(x)
+        o <- new_order_index(x)
         ramorder(x, o, na.last=FALSE)
       } else {
         o <- get("order", cache_env, inherits=FALSE)
@@ -2543,7 +2543,7 @@ tiepos.integer64 = function(x, nties = NULL, method = NULL, ...) {
     sortordertie={
       if (is.null(cache_env) || is.null(cache_env$sort) || is.null(cache_env$order)) {
         s <- clone(x)
-        o <- seq_along(x)
+        o <- new_order_index(x)
         ramsortorder(s, o, na.last=FALSE)
       } else {
         s <- get("sort", cache_env, inherits=FALSE)
@@ -2555,7 +2555,7 @@ tiepos.integer64 = function(x, nties = NULL, method = NULL, ...) {
     },
     ordertie={
       if (is.null(cache_env) || is.null(cache_env$order)) {
-        o <- seq_along(x)
+        o <- new_order_index(x)
         ramorder(x, o, na.last=FALSE)
       } else {
         o <- get("order", cache_env, inherits=FALSE)
@@ -2612,7 +2612,7 @@ rank.integer64 = function(x, method = NULL, ...) {
     sortorderrnk={
       if (is.null(cache_env) || is.null(cache_env$sort) || is.null(cache_env$order)) {
         s <- clone(x)
-        o <- seq_along(x)
+        o <- new_order_index(x)
         na.count <- ramsortorder(s, o, na.last=FALSE)
       } else {
         s <- get("sort", cache_env, inherits=FALSE)
@@ -2623,7 +2623,7 @@ rank.integer64 = function(x, method = NULL, ...) {
     },
     orderrnk={
       if (is.null(cache_env) || is.null(cache_env$order)) {
-        o <- seq_along(x)
+        o <- new_order_index(x)
         na.count <- ramorder(x, o, na.last=FALSE)
       } else {
         o <- get("order", cache_env, inherits=FALSE)
@@ -2751,7 +2751,7 @@ qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method 
     },
     orderqtl={
       if (is.null(cache_env) || is.null(cache_env$order)) {
-        o <- seq_along(x)
+        o <- new_order_index(x)
         na.count <- ramorder(x, o, na.last=FALSE)
       } else {
         o <- get("order", cache_env, inherits=FALSE)

@@ -236,7 +236,7 @@ sortordercache = function(x, has.na=NULL, stable=NULL, na.last=FALSE) {
       stable = nunique < length(x)
   }
   s = clone(x)
-  o = seq_along(x)
+  o = new_order_index(x)
   na.count = ramsortorder(s, o, has.na=has.na, na.last=na.last, decreasing=FALSE, stable=stable, optimize="time")
   nut = .Call(C_r_ram_integer64_sortnut, x=s)
   setcache(x, "sort", s)
@@ -266,7 +266,7 @@ ordercache = function(x, has.na=NULL, stable=NULL, optimize="time", na.last=FALS
     else
       stable = nunique < length(x)
   }
-  o = seq_along(x)
+  o = new_order_index(x)
   na.count = ramorder(x, o, has.na=has.na, na.last=na.last, decreasing=FALSE, stable=stable, optimize=optimize)
   nut = .Call(C_r_ram_integer64_ordernut, table=x, order=o)
   setcache(x, "order", o)
