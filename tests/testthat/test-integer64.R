@@ -1,4 +1,4 @@
-that("integer64 coercion to/from other types work for atomic vectors", {
+test_that("integer64 coercion to/from other types work for atomic vectors", {
   # from integer64
   i32 = 1:10
   i64 = as.integer64(i32)
