@@ -1173,7 +1173,8 @@ test_that("seq validates vector and non-finite arguments", {
   )
   expect_identical(
     tryCatch(seq(i64_1, length.out=integer()), error=conditionMessage),
-    tryCatch(seq(1L, length.out=integer()), error=conditionMessage)
+    # Older R versions prefix this error with "argument ".
+    sub("^argument ", "", tryCatch(seq(1L, length.out=integer()), error=conditionMessage))
   )
   expect_identical(
     tryCatch(seq(i64_1, length.out=c(3L, 4L)), warning=conditionMessage),
