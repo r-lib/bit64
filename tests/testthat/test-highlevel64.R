@@ -725,6 +725,10 @@ test_that("table NA handling with mixed types matches base::table", {
     table(x=x_i64, y=y, exclude=1L),
     base::table(x=x_int, y=y, exclude=1L)
   )
+  expect_identical(
+    table(x=x_i64, y=y, useNA="always", exclude=1L),
+    base::table(x=x_int, y=y, useNA="always", exclude=1L)
+  )
 })
 
 test_that("table evaluates arguments once with mixed types", {
