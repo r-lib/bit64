@@ -1325,7 +1325,7 @@ rep.integer64 = function(x, ...) {
 
 #' @export
 `:.integer64` <- function(from, to) {
-  if (!length(from) || !length(to)) 
+  if (!length(from) || !length(to))
     stop("argument of length 0", domain="R")
   from = as.integer64(from)[1L]
   to = as.integer64(to)[1L]
@@ -1334,7 +1334,10 @@ rep.integer64 = function(x, ...) {
   delta = suppressWarnings(to - from)
   if (!is.finite(delta) || abs(delta) >= .Machine$integer.max)
     stop("sequence generation would be too long")
-  ret = .Call(C_seq_integer64, from, if (delta < 0) as.integer64(-1L) else as.integer64(1L), double(as.integer(abs(delta) + 1L)))
+  ret = .Call(
+    C_seq_integer64, from, if (delta < 0L) as.integer64(-1L) else as.integer64(1L),
+    double(as.integer(abs(delta) + 1L))
+  )
   oldClass(ret) = "integer64"
   ret
 }
@@ -1368,20 +1371,22 @@ rep.integer64 = function(x, ...) {
 #' seq(as.integer64(1), 10, length.out=5)
 #' @export
 seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL, ...) {
-
   return_value = function(from, by, len) {
     ret = .Call(C_seq_integer64, as.integer64(from), as.integer64(by), double(as.integer(len)))
     oldClass(ret) = "integer64"
     ret
   }
-  
+
   n_args = 4L - missing(from) - missing(to) - missing(by) - (if (missing(length.out) && missing(along.with)) 1L else 0L)
-  
+
   if (n_args == 4L)
     stop("too many arguments", domain="R-base")
-  
+
   # warn only for explicitly provided arguments
-  specific_warn_check = function(arg) !(is.integer(arg) || is.integer64(arg) || is.double(arg) && (arg%%1 == 0) && arg <= .Machine$integer.max && arg >= -.Machine$integer.max)
+  specific_warn_check = function(arg) {
+    !(is.integer(arg) || is.integer64(arg) || is.double(arg) &&
+      (arg %% 1.0 == 0.0) && arg <= .Machine$integer.max && arg >= -.Machine$integer.max)
+  }
   if (!missing(from)) {
     if (specific_warn_check(from))
       warning(gettextf("argument '%s' is coerced to integer64", "from"))
@@ -1393,28 +1398,28 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
     to = as.integer64(to)
   }
   if (!missing(by)) {
-    if (length(by) != 1L) 
+    if (length(by) != 1L)
       stop(gettextf("'%s' must be of length 1", "by", domain="R"), domain = NA)
     if (specific_warn_check(by))
       warning(gettextf("argument '%s' is coerced to integer64", "by"))
     by = as.integer64(by)
-    if (!is.numeric(by) && !is.finite(by)) 
+    if (!is.numeric(by) && !is.finite(by))
       stop("'by' must be a finite number", domain="R-base")
   }
   if (!missing(along.with)) {
     length.out = length(along.with)
   } else if (!missing(length.out)) {
     len = length(length.out)
-    if (!len) 
+    if (!len)
       stop(gettextf("'%s' must be of length 1", "length.out", domain="R"), domain=NA)
     if (len > 1L)
       warning("first element used of 'length.out' argument", domain="R-base")
     length.out = as.integer(ceiling(length.out[1L]))
     if (!is.finite(length.out) || length.out < 0L)
       stop("'length.out' must be a non-negative number", domain="R-base")
-  }  
+  }
   chkDots(...)
-  
+
   if (n_args == 0L)
     return(as.integer64(1L))
   # special behavior if only from is given
@@ -1431,17 +1436,17 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
     }
   }
   if (!missing(from)) {
-    if (length(from) != 1L) 
+    if (length(from) != 1L)
       stop(gettextf("'%s' must be of length 1", "from", domain="R"), domain=NA)
-    if (!is.finite(from)) 
+    if (!is.finite(from))
       stop("'from' must be a finite number", domain="R-base")
-  } 
+  }
   if (!missing(to)) {
-    if (length(to) != 1L) 
+    if (length(to) != 1L)
       stop(gettextf("'%s' must be of length 1", "to", domain="R"), domain=NA)
-    if (!is.finite(to)) 
+    if (!is.finite(to))
       stop("'to' must be a finite number", domain="R-base")
-  } 
+  }
 
   if (is.null(length.out)) {
     if (from == to) {
@@ -1452,9 +1457,9 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
     len_out = suppressWarnings(to/by - from/by)
     if (!is.finite(len_out))
       stop("invalid '(to - from)/by'", domain="R-base")
-    if (len_out < 0L) 
+    if (len_out < 0L)
       stop("wrong sign in 'by' argument", domain="R-base")
-    if (len_out >= .Machine$integer.max) 
+    if (len_out >= .Machine$integer.max)
       stop("'by' argument is much too small", domain="R-base")
     if (missing(from))
       from = 1L
@@ -1462,26 +1467,24 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
   }
   if (length.out == 0L)
     return(integer64())
-  if (n_args == 3L && missing(by)) {
-    if (length.out > 1L) {
-      len_out = length.out - 1L
-      diff = to - from
-      by = abs(diff)%/%len_out*sign(diff)
-      if (from%%len_out != to%%len_out)
-        warning("the resulting 'by' is truncated to integer64")
-    }
+  if (n_args == 3L && missing(by) && length.out > 1L) {
+    len_out = length.out - 1L
+    delta = to - from
+    by = abs(delta)%/%len_out*sign(delta)
+    if (from%%len_out != to%%len_out)
+      warning("the resulting 'by' is truncated to integer64")
   }
   if (missing(to)) {
-    to = suppressWarnings(from + by*(length.out - 1L))
+    to = suppressWarnings(from + by * (length.out - 1L))
     if (!is.finite(to))
       stop("resulting sequence does not fit in integer64")
   }
   if (missing(from)) {
-    from = suppressWarnings(to - by*(length.out - 1L))
+    from = suppressWarnings(to - by * (length.out - 1L))
     if (!is.finite(from))
       stop("resulting sequence does not fit in integer64")
   }
-  
+
   return_value(from=from, by=by, len=length.out)
 }
 

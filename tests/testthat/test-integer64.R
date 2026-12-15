@@ -792,27 +792,48 @@ with_parameters_test_that(
         expect_identical(seq(n1_64, n2_64, by=n3_64), as.integer64(seq(n1_32, n2_32, by=n3_32)))
       } else if (n2 %% 1.0 == 0.0) {
         # coerce by
-        expect_warning(expect_identical(seq(n1_64, n2, by=n3), as.integer64(seq(n1_32, n2, by=n3_32))), "argument 'by' is coerced to integer64", fixed=TRUE)
-        expect_warning(expect_identical(seq(n1_64, n2_64, by=n3), as.integer64(seq(n1_32, n2_32, by=n3_32))), "argument 'by' is coerced to integer64", fixed=TRUE)
+        expect_warning(
+          expect_identical(seq(n1_64, n2, by=n3), as.integer64(seq(n1_32, n2, by=n3_32))),
+          "argument 'by' is coerced to integer64", fixed=TRUE
+        )
+        expect_warning(
+          expect_identical(seq(n1_64, n2_64, by=n3), as.integer64(seq(n1_32, n2_32, by=n3_32))),
+          "argument 'by' is coerced to integer64", fixed=TRUE
+        )
         expect_identical(seq(n1_64, n2, by=n3_64), as.integer64(seq(n1_32, n2, by=n3_32)))
         expect_identical(seq(n1_64, n2_64, by=n3_64), as.integer64(seq(n1_32, n2_32, by=n3_32)))
       } else if (n3 %% 1.0 == 0.0) {
         # coerce to
-        expect_warning(expect_identical(seq(n1_64, n2, by=n3), as.integer64(seq(n1_32, n2_32, by=n3))), "argument 'to' is coerced to integer64", fixed=TRUE)
+        expect_warning(
+          expect_identical(seq(n1_64, n2, by=n3), as.integer64(seq(n1_32, n2_32, by=n3))),
+          "argument 'to' is coerced to integer64", fixed=TRUE
+        )
         expect_identical(seq(n1_64, n2_64, by=n3), as.integer64(seq(n1_32, n2_32, by=n3)))
-        expect_warning(expect_identical(seq(n1_64, n2, by=n3_64), as.integer64(seq(n1_32, n2_32, by=n3_32))), "argument 'to' is coerced to integer64", fixed=TRUE)
+        expect_warning(
+          expect_identical(seq(n1_64, n2, by=n3_64), as.integer64(seq(n1_32, n2_32, by=n3_32))),
+          "argument 'to' is coerced to integer64", fixed=TRUE
+        )
         expect_identical(seq(n1_64, n2_64, by=n3_64), as.integer64(seq(n1_32, n2_32, by=n3_32)))
       } else {
         # coerce by and to
         if (getRversion() >= "4.0.0") {
           # not all warnings are emitted in R < 4.0.0
           expect_warning(
-            expect_warning(expect_identical(seq(n1_64, n2, by=n3), as.integer64(seq(n1_32, n2_32, by=n3_32))), "argument 'by' is coerced to integer64", fixed=TRUE),
+            expect_warning(
+              expect_identical(seq(n1_64, n2, by=n3), as.integer64(seq(n1_32, n2_32, by=n3_32))),
+              "argument 'by' is coerced to integer64", fixed=TRUE
+            ),
             "argument 'to' is coerced to integer64", fixed=TRUE
           )
         }
-        expect_warning(expect_identical(seq(n1_64, n2_64, by=n3), as.integer64(seq(n1_32, n2_32, by=n3_32))), "argument 'by' is coerced to integer64", fixed=TRUE)
-        expect_warning(expect_identical(seq(n1_64, n2, by=n3_64), as.integer64(seq(n1_32, n2_32, by=n3_32))), "argument 'to' is coerced to integer64", fixed=TRUE)
+        expect_warning(
+          expect_identical(seq(n1_64, n2_64, by=n3), as.integer64(seq(n1_32, n2_32, by=n3_32))),
+          "argument 'by' is coerced to integer64", fixed=TRUE
+        )
+        expect_warning(
+          expect_identical(seq(n1_64, n2, by=n3_64), as.integer64(seq(n1_32, n2_32, by=n3_32))),
+          "argument 'to' is coerced to integer64", fixed=TRUE
+        )
         expect_identical(seq(n1_64, n2_64, by=n3_64), as.integer64(seq(n1_32, n2_32, by=n3_32)))
       }
     } else {
@@ -845,20 +866,54 @@ with_parameters_test_that(
           expect_identical(seq(n1_64, n2, length.out=n3_64), as.integer64(seq(n1_32, n2, length.out=n3_32)))
           expect_identical(seq(n1_64, n2_64, length.out=n3_64), as.integer64(seq(n1_32, n2_32, length.out=n3_32)))
         } else {
-          expect_warning(expect_identical(seq(n1_64, n2, length.out=n3), as.integer64(seq(n1_32, n2_32, length.out=n3))), "argument 'to' is coerced to integer64", fixed=TRUE)
+          expect_warning(
+            expect_identical(
+              seq(n1_64, n2, length.out=n3),
+              as.integer64(seq(n1_32, n2_32, length.out=n3))
+            ),
+            "argument 'to' is coerced to integer64", fixed=TRUE
+          )
           expect_identical(seq(n1_64, n2_64, length.out=n3), as.integer64(seq(n1_32, n2_32, length.out=n3)))
-          expect_warning(expect_identical(seq(n1_64, n2, length.out=n3_64), as.integer64(seq(n1_32, n2_32, length.out=n3_32))), "argument 'to' is coerced to integer64", fixed=TRUE)
+          expect_warning(
+            expect_identical(
+              seq(n1_64, n2, length.out=n3_64),
+              as.integer64(seq(n1_32, n2_32, length.out=n3_32))
+            ),
+            "argument 'to' is coerced to integer64", fixed=TRUE
+          )
           expect_identical(seq(n1_64, n2_64, length.out=n3_64), as.integer64(seq(n1_32, n2_32, length.out=n3_32)))
         }
-      } else {
+      } else if (n2 %% 1.0 == 0.0) {
         # truncate by warning
-        if (n2 %% 1.0 == 0.0) {
-          by = as.integer(((n2 - n1) / (n3 - 1.0)))
-          expect_warning(expect_identical(seq(n1_64, n2, length.out=n3), as.integer64(seq(n1_32, by=by, length.out=n3))), "the resulting 'by' is truncated to integer64", fixed=TRUE)
-          expect_warning(expect_identical(seq(n1_64, n2_64, length.out=n3), as.integer64(seq(n1_32, by=by, length.out=n3))), "the resulting 'by' is truncated to integer64", fixed=TRUE)
-          expect_warning(expect_identical(seq(n1_64, n2, length.out=n3_64), as.integer64(seq(n1_32, by=by, length.out=n3_32))), "the resulting 'by' is truncated to integer64", fixed=TRUE)
-          expect_warning(expect_identical(seq(n1_64, n2_64, length.out=n3_64), as.integer64(seq(n1_32, by=by, length.out=n3_32))), "the resulting 'by' is truncated to integer64", fixed=TRUE)
-        }
+        by = as.integer(((n2 - n1) / (n3 - 1.0)))
+        expect_warning(
+          expect_identical(
+            seq(n1_64, n2, length.out=n3),
+            as.integer64(seq(n1_32, by=by, length.out=n3))
+          ),
+          "the resulting 'by' is truncated to integer64", fixed=TRUE
+        )
+        expect_warning(
+          expect_identical(
+            seq(n1_64, n2_64, length.out=n3),
+            as.integer64(seq(n1_32, by=by, length.out=n3))
+          ),
+          "the resulting 'by' is truncated to integer64", fixed=TRUE
+        )
+        expect_warning(
+          expect_identical(
+            seq(n1_64, n2, length.out=n3_64),
+            as.integer64(seq(n1_32, by=by, length.out=n3_32))
+          ),
+          "the resulting 'by' is truncated to integer64", fixed=TRUE
+        )
+        expect_warning(
+          expect_identical(
+            seq(n1_64, n2_64, length.out=n3_64),
+            as.integer64(seq(n1_32, by=by, length.out=n3_32))
+          ),
+          "the resulting 'by' is truncated to integer64", fixed=TRUE
+        )
       }
 
       # TODO(#211): restore parity to seq() here
@@ -899,9 +954,12 @@ test_that("seq method works analogously to integer: 3 arguments with integer64 c
   # not all warnings are emitted in R < 4.0.0
   expect_warning(
     expect_warning(
-      expect_identical(seq(as.integer64(5L), 1.5, length.out=3.5), as.integer64(seq(5L, by=-1, length.out=3.5))),
+      expect_identical(
+        seq(as.integer64(5L), 1.5, length.out=3.5),
+        as.integer64(seq(5L, by=-1L, length.out=3.5))
+      ),
       "argument 'to' is coerced to integer64", fixed=TRUE
-    ), 
+    ),
     "the resulting 'by' is truncated to integer64", fixed=TRUE
   )
 })
@@ -922,31 +980,55 @@ test_that("seq method works analogously to integer: 4 arguments", {
 
 test_that("seq() works back-compatibly w.r.t. mixed integer+double inputs", {
   one = as.integer64(1L)
-  expect_warning(expect_identical(seq(one, 10L, by=1.5), as.integer64(1:10)), "argument 'by' is coerced to integer64", fixed=TRUE)
-  expect_warning(expect_identical(seq(to=one, from=10L, by=-1.5), as.integer64(10:1)), "argument 'by' is coerced to integer64", fixed=TRUE)
-
-  expect_warning(expect_identical(seq(one, 10L, by=10.0/3.0), as.integer64(c(1L, 4L, 7L, 10L))), "argument 'by' is coerced to integer64", fixed=TRUE)
-  expect_warning(expect_identical(seq(to=one, from=10L, by=-10.0/3.0), as.integer64(c(10L, 7L, 4L, 1L))), "argument 'by' is coerced to integer64", fixed=TRUE)
-
-  expect_error(
-    expect_warning(seq(one, 10L, by=0.1), "argument 'by' is coerced to integer64", fixed=TRUE), 
-    "invalid '(to - from)/by'", fixed=TRUE
-  )
-  expect_error(
-    expect_warning(seq(to=one, from=10L, by=-0.1), "argument 'by' is coerced to integer64", fixed=TRUE), 
-    "invalid '(to - from)/by'", fixed=TRUE
-  )
-  expect_warning(expect_identical(seq(one, 2.5), as.integer64(1:2)), "argument 'to' is coerced to integer64", fixed=TRUE)
-  expect_warning(expect_identical(seq(to=one, from=2.5), as.integer64(2:1)), "argument 'from' is coerced to integer64", fixed=TRUE)
-
-  skip_unless_r(">= 4.0.0")
-  # not all warnings are emitted in R < 4.0.0  
   expect_warning(
-    expect_warning(expect_identical(seq(one, 5.5, by=1.5), as.integer64(1:5)), "argument 'to' is coerced to integer64", fixed=TRUE),
+    expect_identical(seq(one, 10L, by=1.5), as.integer64(1:10)),
     "argument 'by' is coerced to integer64", fixed=TRUE
   )
   expect_warning(
-    expect_warning(expect_identical(seq(to=one, from=5.5, by=-1.5), as.integer64(5:1)), "argument 'from' is coerced to integer64", fixed=TRUE),
+    expect_identical(seq(to=one, from=10L, by=-1.5), as.integer64(10:1)),
+    "argument 'by' is coerced to integer64", fixed=TRUE
+  )
+
+  expect_warning(
+    expect_identical(seq(one, 10L, by=10.0/3.0), as.integer64(c(1L, 4L, 7L, 10L))),
+    "argument 'by' is coerced to integer64", fixed=TRUE
+  )
+  expect_warning(
+    expect_identical(seq(to=one, from=10L, by=-10.0/3.0), as.integer64(c(10L, 7L, 4L, 1L))),
+    "argument 'by' is coerced to integer64", fixed=TRUE
+  )
+
+  expect_error(
+    expect_warning(seq(one, 10L, by=0.1), "argument 'by' is coerced to integer64", fixed=TRUE),
+    "invalid '(to - from)/by'", fixed=TRUE
+  )
+  expect_error(
+    expect_warning(seq(to=one, from=10L, by=-0.1), "argument 'by' is coerced to integer64", fixed=TRUE),
+    "invalid '(to - from)/by'", fixed=TRUE
+  )
+  expect_warning(
+    expect_identical(seq(one, 2.5), as.integer64(1:2)),
+    "argument 'to' is coerced to integer64", fixed=TRUE
+  )
+  expect_warning(
+    expect_identical(seq(to=one, from=2.5), as.integer64(2:1)),
+    "argument 'from' is coerced to integer64", fixed=TRUE
+  )
+
+  skip_unless_r(">= 4.0.0")
+  # not all warnings are emitted in R < 4.0.0
+  expect_warning(
+    expect_warning(
+      expect_identical(seq(one, 5.5, by=1.5), as.integer64(1:5)),
+      "argument 'to' is coerced to integer64", fixed=TRUE
+    ),
+    "argument 'by' is coerced to integer64", fixed=TRUE
+  )
+  expect_warning(
+    expect_warning(
+      expect_identical(seq(to=one, from=5.5, by=-1.5), as.integer64(5:1)),
+      "argument 'from' is coerced to integer64", fixed=TRUE
+    ),
     "argument 'by' is coerced to integer64", fixed=TRUE
   )
 })
@@ -961,7 +1043,7 @@ test_that("seq method works analogously to integer: further tests", {
   expect_identical(seq(along.with=n_64), as.integer64(seq(along.with=n_32)))
 
   expect_identical(seq(NA_integer64_), as.integer64(seq(NA)))
-  expect_identical(seq(rep(NA_integer64_, 2)), as.integer64(seq(rep(NA, 2))))
+  expect_identical(seq(rep(NA_integer64_, 2L)), as.integer64(seq(rep(NA, 2L))))
   expect_identical(
     tryCatch(seq(NA_integer64_, 2L), error=conditionMessage),
     tryCatch(seq(NA, 2L), error=conditionMessage)
@@ -974,89 +1056,119 @@ test_that("seq method works analogously to integer: further tests", {
     tryCatch(seq(length.out=NA_integer64_, 2L), error=conditionMessage),
     tryCatch(seq(length.out=NA, 2L), error=conditionMessage)
   )
-  
+
   expect_identical(seq(as.integer64(0L)), as.integer64(seq(0L)))
 
   expect_identical(seq(integer64()), as.integer64(seq(integer())))
-  
+
   expect_identical(
     tryCatch(seq(as.integer64(1:2), 10L), error=conditionMessage),
     tryCatch(seq(1:2, 10L), error=conditionMessage)
   )
-  
+
   expect_warning(
     # by = as.integer(((10 - 1) / (5 - 1)))
-    expect_identical(seq(as.integer64(1L), 10L, along.with=1:5), as.integer64(seq(1L, by=2L, along.with=1:5))),
+    expect_identical(
+      seq(as.integer64(1L), 10L, along.with=1:5),
+      as.integer64(seq(1L, by=2L, along.with=1:5))
+    ),
     "the resulting 'by' is truncated to integer64", fixed=TRUE
   )
 
   expect_identical(seq(as.integer64(1L), 10L, along.with=1:10), as.integer64(seq(1L, 10L, along.with=1:10)))
-  
-  expect_identical(seq(as.integer64(1L), 10L, along.with=NULL), as.integer64(seq(1L, 10L, along.with=NULL))) 
-  
+
+  expect_identical(
+    seq(as.integer64(1L), 10L, along.with=NULL),
+    as.integer64(seq(1L, 10L, along.with=NULL))
+  )
+
   expect_identical(
     tryCatch(seq(as.integer64(1L), 10L, by=NULL), error=conditionMessage),
     tryCatch(seq(1L, 10L, by=NULL), error=conditionMessage)
   )
-  
+
   expect_identical(
     # for ubuntu-latest requires removing of "argument "
     tryCatch(seq(as.integer64(1L), 10L, length.out=NULL), error=conditionMessage),
     gsub("^argument (.*)", "\\1", tryCatch(seq(1L, 10L, length.out=NULL), error=conditionMessage))
   )
 
-  expect_identical(seq(as.integer64(1L), 10L, length.out=0L), as.integer64(seq(1L, 10L, length.out=0L)))
-  
-  expect_identical(seq(as.integer64(1L), 10L, length.out=10L), as.integer64(seq(1L, 10L, length.out=10L)))
+  expect_identical(
+    seq(as.integer64(1L), 10L, length.out=0L),
+    as.integer64(seq(1L, 10L, length.out=0L))
+  )
+
+  expect_identical(
+    seq(as.integer64(1L), 10L, length.out=10L),
+    as.integer64(seq(1L, 10L, length.out=10L))
+  )
 
   expect_warning(
     # by = as.integer(((10 - 1) / (3 - 1)))
-    expect_identical(seq(as.integer64(1L), 10L, length.out=3L), as.integer64(seq(1L, by=4L, length.out=3L))),
+    expect_identical(
+      seq(as.integer64(1L), 10L, length.out=3L),
+      as.integer64(seq(1L, by=4L, length.out=3L))
+    ),
     "the resulting 'by' is truncated to integer64", fixed=TRUE
   )
 
   expect_identical(seq(as.integer64(1L), along.with=1:5), as.integer64(seq(1L, along.with=1:5)))
-  
+
   expect_identical(seq(as.integer64(1L), length.out=2L), as.integer64(seq(1L, length.out=2L)))
 
   expect_warning(
     # by = as.integer(((10 - 1) / (5 - 1)))
-    expect_identical(seq(as.integer64(1L), 10L, along.with=1:5, length.out=2), as.integer64(seq(1L, by=2L, along.with=1:5, length.out=2))),
+    expect_identical(
+      seq(as.integer64(1L), 10L, along.with=1:5, length.out=2L),
+      as.integer64(seq(1L, by=2L, along.with=1:5, length.out=2L))
+    ),
     "the resulting 'by' is truncated to integer64", fixed=TRUE
   )
 
-  expect_identical(seq(as.integer64(1L), along.with=1:5, by=2L), as.integer64(seq(1L, along.with=1:5, by=2L)))
+  expect_identical(
+    seq(as.integer64(1L), along.with=1:5, by=2L),
+    as.integer64(seq(1L, along.with=1:5, by=2L))
+  )
 
   expect_identical(seq(length.out=as.integer64(2L)), as.integer64(seq(length.out=2L)))
-    
+
   expect_identical(seq(as.integer64(10L), 1L, along.with=1:10), as.integer64(seq(10L, 1L, along.with=1:10)))
 
   expect_identical(seq(as.integer64(10L), 10L, length.out=3L), as.integer64(seq(10L, 10L, length.out=3L)))
-  
+
   expect_warning(
     # by = as.integer(((20 - 10) / (4 - 1)))
     expect_identical(seq(as.integer64(10L), 20L, length.out=4L), as.integer64(seq(10L, by=3L, length.out=4L))),
     "the resulting 'by' is truncated to integer64", fixed=TRUE
   )
-  
+
   expect_identical(seq(as.integer64(10L), 20L, length.out=3L), as.integer64(seq(10L, 20L, length.out=3L)))
-  
+
   expect_identical(seq(to=as.integer64(20L), length.out=4L), as.integer64(seq(to=20L, length.out=4L)))
-  
+
   expect_identical(seq(from=as.integer64(20L), length.out=4L), as.integer64(seq(from=20L, length.out=4L)))
 
-  expect_identical(seq(from=as.integer64(1L), to=-1L), as.integer64(seq(from=1L, to=-1L)))
+  expect_identical(
+    seq(from=as.integer64(1L), to=-1L),
+    as.integer64(seq(from=1L, to=-1L))
+  )
 })
 
 test_that("seq error if result does not fit in integer64", {
-  expect_identical(seq(as.integer64(2^30), by=as.integer(2^30), length.out=2L), as.integer64(seq(as.integer(2^30), by=2^30, length.out=2L)))
-  expect_error(seq(as.integer64(2^62), by=as.integer64(2^62), length.out=2L), "resulting sequence does not fit in integer64")
+  expect_identical(
+    seq(as.integer64(2.0^30.0), by=as.integer(2.0^30.0), length.out=2L),
+    as.integer64(seq(as.integer(2.0^30.0), by=2.0^30.0, length.out=2L))
+  )
+  expect_error(
+    seq(as.integer64(2.0^62.0), by=as.integer64(2.0^62.0), length.out=2L),
+    "resulting sequence does not fit in integer64"
+  )
 })
 
 test_that(":.integer64 works analogously to integer", {
   i64_1 = as.integer64(1L)
   i64_10 = as.integer64(10L)
-  
+
   expect_identical(i64_1:i64_10, as.integer64(1:10))
   expect_identical(i64_1:10, as.integer64(1:10))
   expect_identical(i64_1:"10", as.integer64(1:10))
@@ -1090,8 +1202,10 @@ test_that(":.integer64 works analogously to integer", {
 })
 
 test_that(":.integer64 some integer64 specific behavior", {
-  
-  expect_error(lim.integer64()[1]:lim.integer64()[2], "sequence generation would be too long")
+  expect_error(
+    lim.integer64()[1L]:lim.integer64()[2L],
+    "sequence generation would be too long"
+  )
 
 })
 
