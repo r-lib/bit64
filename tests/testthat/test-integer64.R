@@ -623,7 +623,7 @@ test_that("vector builders of integer64 work", {
 })
 
 test_that("seq method works analogously to integer: 0 argument", {
-  expect_identical(seq.integer64(), as.integer64(seq()))
+  expect_identical(getS3method("seq", "integer64")(), as.integer64(seq()))
 })
 
 test_that("seq method works analogously to integer: warning for unused arguments", {
