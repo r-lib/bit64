@@ -1384,8 +1384,8 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
 
   # warn only for explicitly provided arguments
   specific_warn_check = function(arg) {
-    !(is.integer(arg) || is.integer64(arg) || is.double(arg) &&
-      (arg %% 1.0 == 0.0) && arg <= .Machine$integer.max && arg >= -.Machine$integer.max)
+    !(is.integer(arg) || is.integer64(arg) || is.double(arg) && length(arg) == 1L &&
+      is.finite(arg) && (arg %% 1.0 == 0.0) && arg <= .Machine$integer.max && arg >= -.Machine$integer.max)
   }
   if (!missing(from)) {
     if (specific_warn_check(from))
@@ -1403,7 +1403,7 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
     if (specific_warn_check(by))
       warning(gettextf("argument '%s' is coerced to integer64", "by"))
     by = as.integer64(by)
-    if (!is.numeric(by) && !is.finite(by))
+    if (!is.finite(by))
       stop("'by' must be a finite number", domain="R-base")
   }
   if (!missing(along.with)) {

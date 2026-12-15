@@ -1165,6 +1165,43 @@ test_that("seq error if result does not fit in integer64", {
   )
 })
 
+test_that("seq validates vector and non-finite arguments", {
+  i64_1 = as.integer64(1L)
+  expect_identical(
+    tryCatch(seq(i64_1, 5L, by=c(1L, 2L)), error=conditionMessage),
+    tryCatch(seq(1L, 5L, by=c(1L, 2L)), error=conditionMessage)
+  )
+  expect_identical(
+    tryCatch(seq(i64_1, length.out=integer()), error=conditionMessage),
+    tryCatch(seq(1L, length.out=integer()), error=conditionMessage)
+  )
+  expect_identical(
+    tryCatch(seq(i64_1, length.out=c(3L, 4L)), warning=conditionMessage),
+    tryCatch(seq(1L, length.out=c(3L, 4L)), warning=conditionMessage)
+  )
+  expect_identical(
+    tryCatch(suppressWarnings(seq(as.integer64(Inf), to=2L)), error=conditionMessage),
+    tryCatch(suppressWarnings(seq(Inf, to=2L)), error=conditionMessage)
+  )
+  expect_identical(
+    tryCatch(suppressWarnings(seq(i64_1, to=Inf)), error=conditionMessage),
+    tryCatch(suppressWarnings(seq(1L, to=Inf)), error=conditionMessage)
+  )
+  expect_identical(
+    tryCatch(suppressWarnings(seq(i64_1, to=NaN)), error=conditionMessage),
+    tryCatch(suppressWarnings(seq(1L, to=NaN)), error=conditionMessage)
+  )
+  # base seq() does not reject non-finite 'by' here, so no parity to check
+  expect_error(
+    suppressWarnings(seq(as.integer64(1L), by=Inf, length.out=2L)),
+    "'by' must be a finite number", fixed=TRUE
+  )
+  expect_error(
+    suppressWarnings(seq(as.integer64(1L), by=NaN, length.out=2L)),
+    "'by' must be a finite number", fixed=TRUE
+  )
+})
+
 test_that(":.integer64 works analogously to integer", {
   i64_1 = as.integer64(1L)
   i64_10 = as.integer64(10L)
@@ -1202,6 +1239,10 @@ test_that(":.integer64 works analogously to integer", {
 })
 
 test_that(":.integer64 some integer64 specific behavior", {
+  expect_identical(
+    suppressWarnings(as.integer64(c(1L, 99L)):as.integer64(c(3L, 88L))),
+    as.integer64(suppressWarnings(c(1L, 99L):c(3L, 88L)))
+  )
   expect_error(
     lim.integer64()[1L]:lim.integer64()[2L],
     "sequence generation would be too long"
