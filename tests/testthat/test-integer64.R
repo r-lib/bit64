@@ -1186,11 +1186,11 @@ test_that("seq validates vector and non-finite arguments", {
   )
   expect_identical(
     tryCatch(suppressWarnings(seq(i64_1, to=Inf)), error=conditionMessage),
-    tryCatch(suppressWarnings(seq(1L, to=Inf)), error=conditionMessage)
+    tryCatch(suppressWarnings(seq(1L, to=Inf)), error=conditionMessage) # nolint: seq_linter
   )
   expect_identical(
     tryCatch(suppressWarnings(seq(i64_1, to=NaN)), error=conditionMessage),
-    tryCatch(suppressWarnings(seq(1L, to=NaN)), error=conditionMessage)
+    tryCatch(suppressWarnings(seq(1L, to=NaN)), error=conditionMessage) # nolint: seq_linter
   )
   # base seq() does not reject non-finite 'by' here, so no parity to check
   expect_error(
