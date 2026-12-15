@@ -8,9 +8,19 @@
 
 1. Supplying `keep.names=` to `as.integer64()` now emits a warning, which will become an error in the next release.
 
+## NEW FEATURES
+
+1. `bitwNot`, `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL` and `bitwShiftR` get an overload to work correctly with `integer64` (#33).
+
 ## NOTES
 
 1. The R version dependency has been bumped from 3.5.0 (2018) to 3.6.0 (2019).
+
+# bit64 4.8.6 (2026-08-31)
+
+## BUG FIXES
+
+1. Fixed handling of `__has_builtin` preprocessor macro where it's absent (e.g. GCC < 10; #388).
 
 # bit64 4.8.4 (2026-08-19)
 
