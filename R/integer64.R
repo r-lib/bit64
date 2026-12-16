@@ -559,7 +559,8 @@ as.integer64.integer64 = function(x, ...) {
   # keep the valid cache if it exists (attr and attributes copy the object)
   the_cache = cache(x)
   # keep names for back-compatibility, e.g. {nanotime}
-  # remove all attributes except for 'class', 'cache' and 'names' (if keep.names), to avoid copying of x in case of existing attributes that should be kept
+  # remove all attributes except for 'class', 'cache' and 'names' (if keep.names),
+  # to avoid copying of x in case of existing attributes that should be kept
   for (n in setdiff(names(attributes(x)), c("class", "cache", if (isTRUE(list(...)$keep.names)) "names")))
     attr(x, n) = NULL
   if (!is.null(the_cache))
