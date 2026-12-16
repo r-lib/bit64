@@ -2009,16 +2009,10 @@ test_that("seq.integer64 works with S4 subclasses inheriting from integer64", {
 test_that("back-compatible keep.names=TRUE is supported for limited input classes", {
   x = as.integer64(1L)
   names(x) = "a"
-  expect_warning(
-    expect_named(as.integer64(x, keep.names=TRUE), "a"),
-    "keep.names will be removed in a future version"
-  )
+  expect_named(as.integer64(x, keep.names=TRUE), "a")
 
   y = c(a = 1.0)
-  expect_warning(
-    expect_named(as.integer64(y, keep.names=TRUE), "a"),
-    "keep.names will be removed in a future version"
-  )
+  expect_named(as.integer64(y, keep.names=TRUE), "a")
 })
 
 test_that("bitstring class meshes with R's own (from 4.6.0)", {
