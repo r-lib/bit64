@@ -18,6 +18,18 @@ test_that("integer64 coercion to/from other types work for atomic vectors", {
   expect_identical(as.integer64(i64), i64)
 })
 
+# NB: assumes the session has default --max-ppsize (50000), but there's no way to query that
+test_that("as.list() does not overflow the protection stack", {
+  n = 60000L
+  x = as.integer64(seq_len(n))
+  # This used to throw a protection stack overflow
+  l = as.list(x)
+  expect_length(l, n)
+  expect_s3_class(l[[1L]], "integer64")
+  expect_identical(l[[1L]], as.integer64(1L))
+  expect_identical(l[[n]], as.integer64(n))
+})
+
 test_that("integer64 coercion to/from other types works via S4 coercion", {
   expect_identical(methods::as(as.character(1:10), "integer64"), as.integer64(1:10))
   expect_identical(methods::as(as.factor(11:20), "integer64"), as.integer64(1:10))
@@ -47,6 +59,17 @@ test_that("integer64 coercion to/from other types works for NA", {
   expect_identical(as.integer64(NA_integer_), NA_integer64_)
   expect_identical(as.integer64(NA_real_), NA_integer64_)
   expect_identical(as.integer64(NA_character_), NA_integer64_)
+
+  # Boundary and warning conditions for conversions
+  expect_warning(
+    expect_identical(as.double(as.integer64("18014398509481984")), 18014398509481984.0),
+    "integer precision lost while converting to double"
+  )
+  expect_warning(
+    expect_identical(as.integer(as.integer64(2L)^33.0), NA_integer_),
+    "NAs produced by integer overflow"
+  )
+  expect_identical(mean(as.integer64(1:5), na.rm = FALSE), as.integer64(3L))
 })
 
 test_that("integer64 coercion to/from factor types works", {
@@ -320,10 +343,26 @@ test_that("arithmetic & basic math works", {
   expect_identical(abs(x - 6.0), as.integer64(c(5:0, 1:4)))
 
   expect_identical(sqrt(as.integer64(c(0L, 1L, 4L, 9L))), as.numeric(0:3))
-  expect_identical(log(x), log(as.numeric(x)))
+  # Use a tight tolerance: earlier, this used tolerance=0, but e.g. on valgrind
+  #   or other libm implementations, it might (validly!) differ very slightly (#395).
+  expect_identical(log(x), log(as.numeric(x)), tolerance=1e-15)
+  expect_false(is.integer64(log(x)))
   expect_identical(log(as.integer64(c(1L, 2L, 4L, 8L)), base=2L), as.numeric(0:3))
+  expect_identical(log(as.integer64(c(1L, 2L, 4L, 8L)), base=c(2L, 2L, 2L, 2L)), as.numeric(0:3))
+  expect_identical(log(as.integer64(c(8L, 1000L)), base=c(2L, 10L)), c(3.0, 3.0))
+  expect_identical(
+    log(as.integer64(c(8L, 27L, 1000L, 25L)), base=c(2L, 3L, 10L, 5L)),
+    c(3.0, 3.0, 3.0, 2.0),
+    tolerance=1e-15
+  )
+  expect_identical(
+    log(as.integer64(c(1L, 3L, 9L, 27L)), base=3L),
+    as.numeric(0:3),
+    tolerance=1e-15
+  )
   expect_identical(log2(as.integer64(c(1L, 2L, 4L, 8L))), as.numeric(0:3))
-  expect_identical(log10(as.integer64(c(1L, 10L, 100L, 1000L))), as.numeric(0:3), tolerance=1e-7)
+  expect_identical(log10(as.integer64(c(1L, 10L, 100L, 1000L))), as.numeric(0:3))
+  expect_identical(log(as.integer64(c(1L, 10L, 100L, 1000L)), base=10L), as.numeric(0:3))
 
   expect_identical(trunc(x), x)
   expect_identical(floor(x), x)
@@ -332,6 +371,19 @@ test_that("arithmetic & basic math works", {
   expect_identical(round(x), x)
 
   expect_identical(round(x, -1L), as.integer64(rep(c(0L, 10L), each=5L)))
+  # Halfway round-to-even tests
+  expect_identical(
+    round(as.integer64(c(-25L, -15L, -5L, 5L, 15L, 25L)), -1L),
+    as.integer64(c(-20L, -20L, 0L, 0L, 20L, 20L))
+  )
+  expect_identical(
+    round(as.integer64(c(-250L, -150L, -50L, 50L, 150L, 250L)), -2L),
+    as.integer64(c(-200L, -200L, 0L, 0L, 200L, 200L))
+  )
+  expect_identical(
+    round(as.integer64(c(-2500L, -1500L, -500L, 500L, 1500L, 2500L)), -3L),
+    as.integer64(c(-2000L, -2000L, 0L, 0L, 2000L, 2000L))
+  )
 })
 
 test_that("basic statistics work", {
@@ -743,6 +795,9 @@ local({
   with_parameters_test_that(
     "Old \\dontshow{} tests in ?format.integer64 continue working",
     {
+      # base::round() for negative digits uses floating-point approximations in fround.c
+      # which can fail round-half-to-even on platforms with x87 FPUs (e.g. i686) (#180).
+      skip_if(s < 0L && round(5.0 * 10.0^(-s - 1L), s) != 0.0, "base::round() does not round to even on this platform")
       r <- as.integer64(round(as.integer(i), s))
       r64 <- round(as.integer64(i), s)
       expect_identical(r, r64)
