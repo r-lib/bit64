@@ -156,3 +156,10 @@ test_that("S3 methods with sorted x", {
   expect_identical(getcache(x, "nunique"), 3L)
   expect_identical(getcache(x, "nties"), 2L)
 })
+
+test_that("cache is preserved when converting to integer64", {
+  x = as.integer64(1:3)
+  sortcache(x, na.last=FALSE)
+  x_converted = as.integer64(x)
+  expect_identical(cache(x_converted), cache(x))
+})
