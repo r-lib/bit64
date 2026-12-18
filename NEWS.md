@@ -14,7 +14,7 @@
 
 ## BUG FIXES
 
-1. `order()` on an integer64 vector preserves the permutation when saved or sent to another R process, including when using an order cache (#392).
+1. `order()` on an integer64 vector preserves the permutation when saved or sent to another R process, including when using an order cache (#392). `ramorder()` and `ramsortorder()` now warn when given an ALTREP index such as `seq_along(x)`, whose in-place changes may be lost during serialization.
 
 ## NOTES
 

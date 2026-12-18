@@ -10,8 +10,18 @@
 
 # In-place sorting needs an ordinary integer vector. A compact sequence
 # still serializes as 1:n after its expanded values have been permuted.
-new_order_index <- function(x) {
-  clone(seq_along(x))
+init_order_index <- function(x) {
+  seq_along(x)[]
+}
+
+warn_if_altrep_index <- function(i) {
+  if (.Call(C_r_is_altrep, i)) {
+    warning(
+      "In-place changes to an ALTREP index may be lost when it is serialized. ",
+      "Use `seq_along(x)[]` for a new index or `i <- i[]` for an existing index.",
+      call. = FALSE
+    )
+  }
 }
 
 #' Low-level intger64 methods for in-RAM sorting and ordering
@@ -30,8 +40,9 @@ new_order_index <- function(x) {
 #'   [ramsortorder.integer64()], i.e. the output of  [sort.integer64()]
 #' @param i integer positions to be modified by [ramorder.integer64()] and
 #'   [ramsortorder.integer64()], default is 1:n, in this case the output is
-#'   similar to [order.integer64()]. Use `bit::clone(seq_along(x))` to
-#'   create a writable index.
+#'   similar to [order.integer64()]. An ALTREP index such as `seq_along(x)`
+#'   triggers a warning because [serialize()] may discard the in-place changes.
+#'   Use `seq_along(x)[]` to create a regular integer index.
 #' @param has.na boolean scalar defining whether the input vector might contain
 #'   `NA`s. If we know we don't have NAs, this may speed-up. _Note_ that you
 #'   risk a crash if there are unexpected `NA`s with `has.na=FALSE`
@@ -67,14 +78,14 @@ new_order_index <- function(x) {
 #'   s
 #'   message("ramorder example")
 #'   s <- bit::clone(x)
-#'   o <- bit::clone(seq_along(s))
+#'   o <- seq_along(s)[]
 #'   bit::ramorder(s, o)
 #'   message("o has been changed in-place - s remains unchanged")
 #'   s
 #'   o
 #'   s[o]
 #'   message("ramsortorder example")
-#'   o <- bit::clone(seq_along(s))
+#'   o <- seq_along(s)[]
 #'   bit::ramsortorder(s, o)
 #'   message("s and o have both been changed in-place - this is much faster")
 #'   s
@@ -333,7 +344,7 @@ ramsort.integer64 <- function(x,
     }
   } else {
     if (stable || optimize == "time") {
-      i <- new_order_index(x)
+      i <- init_order_index(x)
       if (length(x) < 2048L) {
         if (VERBOSE) cat("ramsortorder selected mergesortorder\n")
         ret <- mergesortorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
@@ -346,7 +357,7 @@ ramsort.integer64 <- function(x,
       }
     } else {
       if (VERBOSE) cat("ramsort selected quicksortorder\n")
-      i <- new_order_index(x)
+      i <- init_order_index(x)
       ret <- quicksortorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
     }
     setattr(x, "names", names(x)[i])
@@ -366,6 +377,7 @@ ramsortorder.integer64 <- function(x, i,
                                    ...) {
   optimize <- match.arg(optimize)
   if (!is.null(names(x)) && !is.null(names(i))) stop("names not supported")
+  warn_if_altrep_index(i)
   if (stable || optimize == "time") {
     if (length(x) < 2048L) {
       if (VERBOSE) cat("ramsortorder selected mergesortorder\n")
@@ -395,6 +407,7 @@ ramorder.integer64 <- function(x, i,
                                ...) {
   optimize <- match.arg(optimize)
   if (!is.null(names(x)) || !is.null(names(i))) stop("names not supported")
+  warn_if_altrep_index(i)
   if (stable) {
     if (VERBOSE) cat("ramorder selected mergeorder\n")
     mergeorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
@@ -557,7 +570,7 @@ order.integer64 <- function(...,
     if (identical(cache_env$na.count, 0L))
       has.na <- FALSE
     optimize <- match.arg(optimize)
-    o <- new_order_index(x)
+    o <- init_order_index(x)
     if (optimize == "time") {
         s <- clone(x)
         na.count <- ramsortorder(s, o

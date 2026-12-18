@@ -18,6 +18,10 @@
 #include "sort64.h"
 #include "sortuse64.h"
 
+SEXP r_is_altrep(SEXP x) {
+  return ScalarLogical(ALTREP(x));
+}
+
 static inline ValueT *bitflags_alloc(IndexT n) {
   IndexT nbitflags = n / 64 + (n % 64 ? 1 : 0);
   ValueT *bitflags = (ValueT *) R_alloc(nbitflags, sizeof(ValueT));

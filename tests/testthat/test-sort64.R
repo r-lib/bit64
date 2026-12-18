@@ -10,22 +10,6 @@ test_that("order basics work", {
   expect_identical(order(x, na.last=FALSE, decreasing=TRUE), c(4L, 2L, 3L, 1L))
 })
 
-test_that("order indices keep their values after serialization", {
-  x <- as.integer64(c(3L, 1L, 2L))
-  expected <- c(2L, 3L, 1L)
-  roundtrip <- function(x) unserialize(serialize(x, NULL))
-
-  expect_identical(roundtrip(order(x)), expected)
-  expect_identical(roundtrip(order(x, optimize = "memory")), expected)
-  expect_true(is.unsorted(order(x)))
-
-  for (cache_fun in list(ordercache, sortordercache)) {
-    cache_fun(x)
-    expect_identical(roundtrip(cache(x)$order), expected)
-    expect_identical(roundtrip(order(x, na.last = FALSE)), expected)
-  }
-})
-
 # adapted from old if(FALSE) region which used 10000000L to benchmark
 local({
   withr::local_seed(348594L)
@@ -38,7 +22,7 @@ local({
     expect_identical(
       order(x, na.last=na.last, decreasing=decreasing),
       {
-        xo = seq_along(x)
+        xo = seq_along(x)[]
         bit::ramorder(x, xo, na.last=na.last, decreasing=decreasing)
         xo
       }
@@ -89,7 +73,7 @@ with_parameters_test_that(
 
     na_entries = rep(NA_integer64_, n_missing)
     y = sample(c(x, if (duplicates) x[1L], na_entries))
-    i = seq_along(y)
+    i = seq_along(y)[]
     expect_identical(order_fn(y, i, decreasing=decreasing, na.last=na.last), n_missing)
     expected_value = c(
       if (na.last) integer64() else na_entries,
@@ -125,7 +109,7 @@ with_parameters_test_that(
     na_entries = rep(NA_integer64_, n_missing)
     y = sample(c(x, if (duplicates) x[1L], na_entries))
     y_orig = bit::clone(y)
-    i = seq_along(y)
+    i = seq_along(y)[]
     expect_identical(sortorder_fn(y, i, decreasing=decreasing, na.last=na.last), n_missing)
     expected_value = c(
       if (na.last) integer64() else na_entries,
@@ -182,13 +166,13 @@ test_that("Explicit algorithm dispatch hits C-level fallbacks and edge cases", {
 
   # Verify mergesortorder and mergeorder descending paths
   x = bit::clone(x_base)
-  i = seq_along(x)
+  i = seq_along(x)[]
   bit::mergesortorder(x, i, decreasing=TRUE)
   expect_identical(x, as.integer64(sort(as.integer(x_base), decreasing=TRUE)))
   expect_identical(x_base[i], as.integer64(sort(as.integer(x_base), decreasing=TRUE)))
 
   x = bit::clone(x_base)
-  i = seq_along(x)
+  i = seq_along(x)[]
   bit::mergeorder(x, i, decreasing=TRUE)
   expect_identical(x[i], as.integer64(sort(as.integer(x_base), decreasing=TRUE)))
 
@@ -242,14 +226,14 @@ test_that("Specific sortorder/order variants for Quicksort coverage", {
 
   # quicksortorder descending
   x = bit::clone(x_base)
-  i = seq_along(x)
+  i = seq_along(x)[]
   bit::quicksortorder(x, i, decreasing=TRUE)
   expect_identical(x, as.integer64(sort(as.integer(x_base), decreasing=TRUE)))
   expect_identical(x_base[i], as.integer64(sort(as.integer(x_base), decreasing=TRUE)))
 
   # quickorder descending (modifies i, not x)
   x = bit::clone(x_base)
-  i = seq_along(x)
+  i = seq_along(x)[]
   bit::quickorder(x, i, decreasing=TRUE)
   expect_identical(x[i], as.integer64(sort(as.integer(x_base), decreasing=TRUE)))
 })
@@ -264,18 +248,18 @@ test_that("Shellsort direct invocation", {
   expect_identical(x, as.integer64(sort(as.integer(x_base), decreasing=TRUE)))
 
   x = bit::clone(x_base)
-  i = seq_along(x)
+  i = seq_along(x)[]
   bit::shellorder(x, i, decreasing=FALSE)
   expect_identical(x[i], as.integer64(sort(as.integer(x_base))))
 
   x = bit::clone(x_base)
-  i = seq_along(x)
+  i = seq_along(x)[]
   bit::shellsortorder(x, i, decreasing=FALSE)
   expect_identical(x, as.integer64(sort(as.integer(x_base))))
   expect_identical(x_base[i], as.integer64(sort(as.integer(x_base))))
 
   x = bit::clone(x_base)
-  i = seq_along(x)
+  i = seq_along(x)[]
   bit::shellsortorder(x, i, decreasing=TRUE)
   expect_identical(x, as.integer64(sort(as.integer(x_base), decreasing=TRUE)))
   expect_identical(x_base[i], as.integer64(sort(as.integer(x_base), decreasing=TRUE)))
@@ -333,7 +317,7 @@ local({
     "{fun_name} works with radixbits={radixbits}",
     {
       x = bit::clone(x_base)
-      i = seq_along(x)
+      i = seq_along(x)[]
       getExportedValue(fun_name, ns="bit")(x, i, radixbits = radixbits)
 
       # Check x (sortorder modifies x, order does not)
@@ -385,7 +369,7 @@ local({
       sorted_target = as.integer64(sort(target_x, decreasing = decreasing))
 
       x = bit::clone(target_x)
-      i = seq_along(x)
+      i = seq_along(x)[]
 
       args = list(x = x, i = i, decreasing = decreasing)
       if (!is.na(restlevel)) args$restlevel = restlevel
@@ -417,7 +401,7 @@ with_parameters_test_that(
   {
     x_base = as.integer64(perm)
     x = bit::clone(x_base)
-    i = seq_along(x)
+    i = seq_along(x)[]
     bit::quickorder(x, i)
     expect_identical(x[i], as.integer64(1:3))
   },
@@ -449,7 +433,7 @@ local({
         expected = as.integer64(sort(val, decreasing = decreasing))
         expect_identical(x, expected)
       } else {
-        i = seq_along(x)
+        i = seq_along(x)[]
         bit::quicksortorder(x, i, decreasing = decreasing)
         expected = as.integer64(sort(val, decreasing = decreasing))
         expect_identical(x, expected)
@@ -497,7 +481,7 @@ test_that("ramsort/ramsortorder/ramorder dispatch and VERBOSE", {
 
   # ramsortorder stable=FALSE, optimize="memory" (dispatches to quicksortorder)
   x4 = bit::clone(x)
-  i4 = seq_along(x4)
+  i4 = seq_along(x4)[]
   expect_output(
     bit::ramsortorder(x4, i4, stable=FALSE, optimize="memory", VERBOSE=TRUE),
     "ramsortorder selected quicksortorder"
@@ -505,7 +489,7 @@ test_that("ramsort/ramsortorder/ramorder dispatch and VERBOSE", {
 
   # ramorder stable=FALSE (dispatches to quickorder)
   x5 = bit::clone(x)
-  i5 = seq_along(x5)
+  i5 = seq_along(x5)[]
   expect_output(
     bit::ramorder(x5, i5, stable=FALSE, VERBOSE=TRUE),
     "ramorder selected quickorder"
@@ -559,14 +543,14 @@ with_parameters_test_that(
 
     # 2. ramsortorder
     x = bit::clone(x_base)
-    i = seq_along(x)
+    i = seq_along(x)[]
     bit::ramsortorder(x, i, stable=stable, optimize=optimize)
     expect_true(bit::is.sorted(x))
     expect_identical(x_base[i], x)
 
     # 3. ramorder
     x = bit::clone(x_base)
-    i = seq_along(x)
+    i = seq_along(x)[]
     bit::ramorder(x, i, stable=stable, optimize=optimize)
     expect_true(bit::is.sorted(x_base[i]))
   },
@@ -626,7 +610,7 @@ test_that("ramsort and ramsortorder radix4 dispatch (large vector)", {
 
   # 2. ramsortorder (should trigger radix4sortorder)
   x = bit::clone(x_base)
-  i = seq_along(x)
+  i = seq_along(x)[]
   expect_output(
     bit::ramsortorder(x, i, stable=TRUE, optimize="time", VERBOSE=TRUE),
     "ramsortorder selected radix4sortorder"
@@ -685,10 +669,49 @@ test_that("ramsortorder and ramorder throw error on unsupported names", {
   x = as.integer64(1:3)
   x_names = x
   names(x_names) = c("a", "b", "c")
-  i_names = seq_along(x)
+  i_names = seq_along(x)[]
   names(i_names) = c("a", "b", "c")
 
   expect_error(bit::ramsortorder(x_names, i_names), "names not supported")
   expect_error(bit::ramorder(x_names, seq_along(x)), "names not supported")
   expect_error(bit::ramorder(x, i_names), "names not supported")
+})
+
+test_that("in-place ordering warns for ALTREP indices", {
+  x <- as.integer64(c(3L, 1L, 2L))
+  for (order_fun in list(bit::ramorder, bit::ramsortorder)) {
+    expect_warning(order_fun(bit::clone(x), seq_along(x)), "ALTREP index")
+    expect_no_warning(order_fun(bit::clone(x), seq_along(x)[]))
+  }
+})
+
+test_that("order indices keep their values after serialization", {
+  x <- as.integer64(c(3L, 1L, 2L))
+  expected <- c(2L, 3L, 1L)
+  roundtrip <- function(x) unserialize(serialize(x, NULL))
+
+  expect_identical(roundtrip(order(x)), expected)
+  expect_identical(roundtrip(order(x, optimize = "memory")), expected)
+  expect_true(is.unsorted(order(x)))
+
+  for (cache_fun in list(ordercache, sortordercache)) {
+    cache_fun(x)
+    expect_identical(roundtrip(order(x)), expected)
+    expect_identical(roundtrip(cache(x)$order), expected)
+    expect_identical(roundtrip(order(x, na.last = FALSE)), expected)
+  }
+})
+
+test_that("R still serializes a reordered compact sequence as its original sequence", {
+  skip_if(Sys.getenv("NOT_CRAN") != "true", "On CRAN")
+  x <- as.integer64(c(3L, 1L, 2L))
+  i <- seq_along(x)
+  suppressWarnings(bit::ramorder(x, i))
+  expect_identical(i, c(2L, 3L, 1L))
+  # Revisit the ALTREP warning and index allocation if R starts preserving this order.
+  expect_identical(unserialize(serialize(i, NULL)), 1:3)
+
+  regular <- bit64:::init_order_index(x) # nolint: undesirable_operator_linter. Test the internal allocator.
+  bit::ramorder(x, regular)
+  expect_identical(unserialize(serialize(regular, NULL)), c(2L, 3L, 1L))
 })
