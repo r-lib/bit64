@@ -680,9 +680,26 @@ test_that("ramsortorder and ramorder throw error on unsupported names", {
 test_that("in-place ordering warns for ALTREP indices", {
   x <- as.integer64(c(3L, 1L, 2L))
   for (order_fun in list(bit::ramorder, bit::ramsortorder)) {
-    expect_warning(order_fun(bit::clone(x), seq_along(x)), "ALTREP index")
+    expect_warning(order_fun(bit::clone(x), seq_along(x)), "seq_along(x)[]", fixed = TRUE)
     expect_no_warning(order_fun(bit::clone(x), seq_along(x)[]))
   }
+})
+
+test_that("the ALTREP warning names the index and shows how to copy it", {
+  x <- as.integer64(c(3L, 1L, 2L))
+  for (order_fun in list(bit::ramorder, bit::ramsortorder)) {
+    oo <- seq_along(x)
+    expect_warning(order_fun(bit::clone(x), oo), "`oo` is an ALTREP object", fixed = TRUE)
+    idx <- seq_along(x)
+    expect_warning(order_fun(bit::clone(x), idx), "Use 'idx <- idx[]' to create a regular vector.", fixed = TRUE)
+    idx <- seq_along(x)
+    idx <- idx[]
+    expect_no_warning(order_fun(bit::clone(x), idx))
+    expect_identical(idx, c(2L, 3L, 1L))
+  }
+
+  `my index` <- seq_along(x)
+  expect_warning(bit::ramorder(x, `my index`), "^`my index` is an ALTREP object")
 })
 
 test_that("order indices keep their values after serialization", {

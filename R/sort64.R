@@ -14,14 +14,27 @@ init_order_index <- function(x) {
   seq_along(x)[]
 }
 
-warn_if_altrep_index <- function(i) {
-  if (.Call(C_r_is_altrep, i)) {
+warn_if_altrep_index <- function(i, i_expr = substitute(i)) {
+  if (!.Call(C_r_is_altrep, i)) return(invisible(NULL))
+
+  # Only suggest assigning back to the index when the caller supplied a name.
+  if (is.symbol(i_expr)) {
+    index <- deparse(i_expr, backtick = TRUE)
+    label <- if (startsWith(index, "`")) index else paste0("`", index, "`")
+    warning(
+      label, " is an ALTREP object (e.g. from seq_along()) that is modified in-place. ",
+      "These changes may be lost during serialization. ",
+      "Use '", index, " <- ", index, "[]' to create a regular vector.",
+      call. = FALSE
+    )
+  } else {
     warning(
       "In-place changes to an ALTREP index may be lost when it is serialized. ",
       "Use `seq_along(x)[]` for a new index or `i <- i[]` for an existing index.",
       call. = FALSE
     )
   }
+  invisible(NULL)
 }
 
 #' Low-level intger64 methods for in-RAM sorting and ordering
@@ -377,7 +390,7 @@ ramsortorder.integer64 <- function(x, i,
                                    ...) {
   optimize <- match.arg(optimize)
   if (!is.null(names(x)) && !is.null(names(i))) stop("names not supported")
-  warn_if_altrep_index(i)
+  warn_if_altrep_index(i, substitute(i))
   if (stable || optimize == "time") {
     if (length(x) < 2048L) {
       if (VERBOSE) cat("ramsortorder selected mergesortorder\n")
@@ -407,7 +420,7 @@ ramorder.integer64 <- function(x, i,
                                ...) {
   optimize <- match.arg(optimize)
   if (!is.null(names(x)) || !is.null(names(i))) stop("names not supported")
-  warn_if_altrep_index(i)
+  warn_if_altrep_index(i, substitute(i))
   if (stable) {
     if (VERBOSE) cat("ramorder selected mergeorder\n")
     mergeorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
