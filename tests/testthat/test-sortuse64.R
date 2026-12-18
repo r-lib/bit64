@@ -15,7 +15,7 @@ with_parameters_test_that("sortfin works", method=1:3, {
 
 with_parameters_test_that("orderfin and orderpos work", method=1:3, {
   x = as.integer64(1:10)
-  idx = seq_along(x)
+  idx = seq_along(x)[]
 
   expect_identical(orderfin(x, idx, 0:1, method=method), c(FALSE, TRUE))
   expect_identical(orderfin(x, idx, as.integer64(0:1), method=method), c(FALSE, TRUE))
@@ -84,7 +84,7 @@ test_that("sortorderdup works with both methods", {
   # sortorderdup requires a sorted vector and an order vector
   # Case 1: Simple duplicates
   x = as.integer64(c(1L, 1L, 2L, 3L, 3L, 3L))
-  o = seq_along(x)
+  o = seq_along(x)[]
 
   # FALSE for the first occurrence, TRUE for subsequent
   expected = c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE)
@@ -97,19 +97,19 @@ test_that("sortorderdup works with both methods", {
 
   # Case 2: All duplicates
   x_all = as.integer64(c(1L, 1L, 1L))
-  o_all = seq_along(x_all)
+  o_all = seq_along(x_all)[]
   expect_identical(sortorderdup(x_all, o_all, method=2L), c(FALSE, TRUE, TRUE))
 
   # Case 3: No duplicates
   x_none = as.integer64(c(1L, 2L, 3L))
-  o_none = seq_along(x_none)
+  o_none = seq_along(x_none)[]
   expect_identical(sortorderdup(x_none, o_none, method=2L), c(FALSE, FALSE, FALSE))
 })
 
 test_that("sortordertab works with normalization options", {
   # sortordertab calculates frequencies based on a sorted vector
   x = as.integer64(c(1L, 1L, 2L, 3L, 3L, 3L))
-  o = seq_along(x)
+  o = seq_along(x)[]
 
   # denormalize = FALSE: Returns counts for unique values
   # Unique values are 1, 2, 3. Counts are 2, 1, 3.
@@ -160,14 +160,14 @@ test_that("sortorderuni and sortorderupo work", {
 test_that("sortorderkey works", {
   # This targets r_ram_integer64_sortorderkey_asc
   x = as.integer64(c(10L, 10L, 20L, 30L, 30L))
-  o = seq_along(x)
+  o = seq_along(x)[]
 
   # Keys should be assigned sequentially: 1, 1, 2, 3, 3
   expect_identical(sortorderkey(x, o), c(1L, 1L, 2L, 3L, 3L))
 
   # With NA skipping (na.skip.num)
   x_na = as.integer64(c(NA, NA, 10L, 20L))
-  o_na = seq_along(x_na)
+  o_na = seq_along(x_na)[]
 
   # If we skip 2 NAs: NA, NA, 1, 2
   # Note: NA_integer_ is used for NAs in the key vector
@@ -177,7 +177,7 @@ test_that("sortorderkey works", {
 with_parameters_test_that("sortorderpos works", method=1:3, {
   table = as.integer64(c(10L, 20L, 30L, 5L, 15L, 25L))
   sorted = bit::clone(table)
-  order = seq_along(sorted)
+  order = seq_along(sorted)[]
   bit::ramsortorder(sorted, order, na.last=FALSE)
 
   x_search = as.integer64(c(5L, 10L, 15L, 20L, 25L, 30L, 99L))

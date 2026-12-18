@@ -3,6 +3,7 @@
 
 #include <Rinternals.h>
 
+SEXP r_is_altrep(SEXP x);
 SEXP r_ram_integer64_all_na(SEXP x_);
 SEXP r_ram_integer64_any_na(SEXP x_);
 SEXP r_ram_integer64_issorted_asc(SEXP x_);

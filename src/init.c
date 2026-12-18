@@ -78,6 +78,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"prod_integer64",                   (DL_FUNC) &prod_integer64,                   3},
     {"range_integer64",                  (DL_FUNC) &range_integer64,                  3},
     {"runif_integer64",                  (DL_FUNC) &runif_integer64,                  3},
+    {"r_is_altrep",                      (DL_FUNC) &r_is_altrep,                      1},
     {"r_ram_integer64_issorted_asc",     (DL_FUNC) &r_ram_integer64_issorted_asc,     1},
     {"r_ram_integer64_mergeorder",       (DL_FUNC) &r_ram_integer64_mergeorder,       5},
     {"r_ram_integer64_mergesort",        (DL_FUNC) &r_ram_integer64_mergesort,        4},
