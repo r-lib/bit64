@@ -12,6 +12,10 @@
 
 1. `bitwNot`, `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL` and `bitwShiftR` get an overload to work correctly with `integer64` (#33).
 
+## BUG FIXES
+
+1. `bit::clone()` on a cached `integer64` vector removes the invalidated cache from the copy instead of leaving an outdated cache that warns on next access.
+
 ## NOTES
 
 1. The R version dependency has been bumped from 3.5.0 (2018) to 3.6.0 (2019).
