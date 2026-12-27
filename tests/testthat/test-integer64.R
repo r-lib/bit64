@@ -2009,31 +2009,52 @@ test_that("seq.integer64 works with S4 subclasses inheriting from integer64", {
 test_that("back-compatible keep.names=TRUE is supported for limited input classes", {
   x = as.integer64(1L)
   names(x) = "a"
-  expect_named(as.integer64(x, keep.names=TRUE), "a")
+  expect_warning(
+    expect_named(as.integer64(x, keep.names=TRUE), "a"),
+    "keep.names will be removed in a future version",
+    fixed = TRUE
+  )
+
+  # Extra attributes are still stripped even when keep.names=TRUE
+  attr(x, "extra") = 1L
+  expect_warning({
+    x_kept = as.integer64(x, keep.names=TRUE)
+  }, "keep.names will be removed in a future version", fixed = TRUE)
+  expect_named(x_kept, "a")
+  expect_null(attr(x_kept, "extra"))
 
   y = c(a = 1.0)
-  expect_named(as.integer64(y, keep.names=TRUE), "a")
+  expect_warning(
+    expect_named(as.integer64(y, keep.names=TRUE), "a"),
+    "keep.names will be removed in a future version",
+    fixed = TRUE
+  )
 })
 
 test_that("bitstring class meshes with R's own (from 4.6.0)", {
   expect_output(print(as.bitstring(lim.integer64())), '0000')
 })
 
-test_that("as.integer64 does not copy integer64 object if not necessary", {
+test_that("as.integer64 avoids copying plain integer64 objects", {
   x = as.integer64(1:3)
-  tm_x = tracemem(x)
   y = as.integer64(x)
-  tm_y = tracemem(y)
-  expect_identical(tm_x, tm_y)
-  untracemem(x)
-  untracemem(y)
+  expect_true(bit::still.identical(x, y))
 
-  x = as.integer64(1:3)
-  names(x) = letters[seq_along(x)]
-  tm_x = tracemem(x)
-  y = as.integer64(x, keep.names=TRUE)
-  tm_y = tracemem(y)
-  expect_identical(tm_x, tm_y)
-  untracemem(x)
-  untracemem(y)
+  x_named = as.integer64(1:3)
+  names(x_named) = letters[seq_along(x_named)]
+  expect_warning({
+    y_named = as.integer64(x_named, keep.names=TRUE)
+  }, "keep.names will be removed in a future version", fixed = TRUE)
+  expect_true(bit::still.identical(x_named, y_named))
+
+  # S4 subclasses are always demoted to plain integer64
+  className = "TestI64CoerceSubclass"
+  if (!methods::isClass(className)) {
+    methods::setClass(className, contains = "integer64")
+    withr::defer(methods::removeClass(className))
+  }
+  s4 = methods::new(className, as.integer64(1:3))
+  s4_plain = as.integer64(s4)
+  expect_false(isS4(s4_plain))
+  expect_s3_class(s4_plain, "integer64", exact = TRUE)
 })
