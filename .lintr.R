@@ -15,6 +15,7 @@ linters = all_linters(
   condition_call_linter = NULL,
   cyclocomp_linter = NULL,
   function_argument_linter = NULL,
+  implicit_coercion_linter = NULL,
   indentation_linter = NULL,
   infix_spaces_linter = NULL,
   library_call_linter = NULL,
