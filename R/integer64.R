@@ -1333,8 +1333,9 @@ is_lossless_seq_arg = function(arg, allow_char=TRUE) {
     return(arg %% 1.0 == 0.0 && abs(arg) <= 2.0^53.0)
   }
   if (allow_char && is.character(arg)) {
+    arg = trimws(arg)
     val64 = suppressWarnings(as.integer64(arg))
-    return(!is.na(val64) && as.character(val64) == trimws(arg))
+    return(isTRUE(val64 == arg))
   }
   FALSE
 }
