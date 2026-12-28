@@ -3,6 +3,11 @@
 
 #include <Rinternals.h>
 
+// Allocate a fresh, regular (non-ALTREP) integer vector 1:LENGTH(x_) for
+// in-place ordering routines.
+SEXP r_init_order_index(SEXP x_);
+// Return TRUE if x is an ALTREP object, FALSE otherwise.
+SEXP r_is_altrep(SEXP x);
 SEXP r_ram_integer64_all_na(SEXP x_);
 SEXP r_ram_integer64_any_na(SEXP x_);
 SEXP r_ram_integer64_issorted_asc(SEXP x_);

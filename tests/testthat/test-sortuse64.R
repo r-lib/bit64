@@ -177,7 +177,7 @@ test_that("sortorderkey works", {
 with_parameters_test_that("sortorderpos works", method=1:3, {
   table = as.integer64(c(10L, 20L, 30L, 5L, 15L, 25L))
   sorted = bit::clone(table)
-  order = seq_along(sorted)
+  order = seq_along(sorted)[]
   bit::ramsortorder(sorted, order, na.last=FALSE)
 
   x_search = as.integer64(c(5L, 10L, 15L, 20L, 25L, 30L, 99L))

@@ -18,6 +18,21 @@
 #include "sort64.h"
 #include "sortuse64.h"
 
+SEXP r_init_order_index(SEXP x_) {
+  int n = LENGTH(x_);
+  SEXP ret_ = PROTECT(allocVector(INTSXP, n));
+  int *ret = INTEGER(ret_);
+  for (int i = 0; i < n; i++) {
+    ret[i] = i + 1;
+  }
+  UNPROTECT(1);
+  return ret_;
+}
+
+SEXP r_is_altrep(SEXP x) {
+  return ScalarLogical(ALTREP(x));
+}
+
 static inline ValueT *bitflags_alloc(IndexT n) {
   IndexT nbitflags = n / 64 + (n % 64 ? 1 : 0);
   ValueT *bitflags = (ValueT *) R_alloc(nbitflags, sizeof(ValueT));

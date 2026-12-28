@@ -8,6 +8,109 @@
 # Last changed:  2011-12-11
 # */
 
+# In-place sorting needs an ordinary integer vector. A compact sequence
+# still serializes as 1:n after its expanded values have been permuted.
+init_order_index <- function(x) {
+  .Call(C_r_init_order_index, x)
+}
+
+warn_if_altrep_index <- function(i, i_expr = substitute(i)) {
+  if (!.Call(C_r_is_altrep, i)) return(invisible(NULL))
+
+  # Only suggest assigning back to the index when the caller supplied a name.
+  if (is.symbol(i_expr)) {
+    index <- deparse(i_expr, backtick = TRUE)
+    label <- if (startsWith(index, "`")) index else paste0("`", index, "`")
+    warning(
+      label, " is an ALTREP object (e.g. from `seq_along()`) that is modified in-place; ",
+      "these changes may be lost during serialization or other operations. ",
+      "Materialize a regular integer vector first, e.g. `", index, " <- ", index, "[]` ",
+      "(faster for compact sequences) or `", index, " <- c(", index, ")` ",
+      "(also unwraps other ALTREPs); see `?ramsort.integer64`.",
+      call. = FALSE
+    )
+  } else {
+    warning(
+      "In-place changes to an ALTREP index may be lost during serialization or other operations. ",
+      "Materialize a regular integer vector first, e.g. `seq_along(x)[]` ",
+      "(faster for compact sequences) or `c(i)` ",
+      "(also unwraps other ALTREPs); see `?ramsort.integer64`.",
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
+}
+
+validate_order_index <- function(x, i, i_expr = substitute(i)) {
+  force(x)
+  force(i)
+  if (!is.integer(i))
+    stop("i must be integer")
+  if (length(i) != length(x))
+    stop("lengths of x and i don't match")
+  warn_if_altrep_index(i, i_expr)
+  invisible(NULL)
+}
+
+mergeorder_int64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasing=FALSE) {
+  .Call(C_r_ram_integer64_mergeorder
+  , x = x
+  , i = i
+  , has_na     = as.logical(has.na)
+  , na_last    = as.logical(na.last)
+  , decreasing = as.logical(decreasing)
+  )
+}
+
+mergesortorder_int64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasing=FALSE) {
+  .Call(C_r_ram_integer64_mergesortorder
+  , x = x
+  , i = i
+  , has_na     = as.logical(has.na)
+  , na_last    = as.logical(na.last)
+  , decreasing = as.logical(decreasing)
+  )
+}
+
+quicksortorder_int64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasing=FALSE,
+                                 restlevel=floor(1.5 * log2(length(x)))) {
+  if (restlevel < 0L)
+    restlevel = 0L
+  .Call(C_r_ram_integer64_quicksortorder
+  , x = x
+  , i = i
+  , has_na     = as.logical(has.na)
+  , na_last    = as.logical(na.last)
+  , decreasing = as.logical(decreasing)
+  , restlevel = as.integer(restlevel)
+  )
+}
+
+quickorder_int64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasing=FALSE,
+                             restlevel=floor(1.5 * log2(length(x)))) {
+  if (restlevel < 0L)
+    restlevel = 0L
+  .Call(C_r_ram_integer64_quickorder
+  , x = x
+  , i = i
+  , has_na     = as.logical(has.na)
+  , na_last    = as.logical(na.last)
+  , decreasing = as.logical(decreasing)
+  , restlevel = as.integer(restlevel)
+  )
+}
+
+radixsortorder_int64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasing=FALSE, radixbits=8L) {
+  .Call(C_r_ram_integer64_radixsortorder
+  , x = x
+  , i = i
+  , has_na     = as.logical(has.na)
+  , na_last    = as.logical(na.last)
+  , decreasing = as.logical(decreasing)
+  , radixbits = as.integer(radixbits)
+  )
+}
+
 #' Low-level intger64 methods for in-RAM sorting and ordering
 #'
 #' Fast low-level methods for sorting and ordering. The `..sortorder`
@@ -22,9 +125,10 @@
 #'
 #' @param x a vector to be sorted by [ramsort.integer64()] and
 #'   [ramsortorder.integer64()], i.e. the output of  [sort.integer64()]
-#' @param i integer positions to be modified by [ramorder.integer64()] and
-#'   [ramsortorder.integer64()], default is 1:n, in this case the output is
-#'   similar to [order.integer64()]
+#' @param i integer positions to be modified in-place by [ramorder.integer64()],
+#'   [ramsortorder.integer64()], and the algorithm-specific `*order()` /
+#'   `*sortorder()` methods; default is `1:n`, matching [order.integer64()].
+#'   Must be a regular (non-ALTREP) integer vector; see Details.
 #' @param has.na boolean scalar defining whether the input vector might contain
 #'   `NA`s. If we know we don't have NAs, this may speed-up. _Note_ that you
 #'   risk a crash if there are unexpected `NA`s with `has.na=FALSE`
@@ -43,7 +147,26 @@
 #' @param VERBOSE cat some info about chosen method
 #' @param ... further arguments, passed from generics, ignored in methods
 #'
-#' @details See [bit::ramsort()]
+#' @details
+#' See [bit::ramsort()].
+#'
+#' ### ALTREP index vectors
+#'
+#' R represents sequences such as `seq_along(x)` and `1:n` as compact ALTREP
+#' vectors that are designed to be immutable, and functions such as [sort()]
+#' return wrapper ALTREPs. Because our `*order()` and `*sortorder()` methods
+#' write directly into `i`'s memory in-place, passing an immutable ALTREP breaks
+#' R's assumptions: R continues to treat `i` as the original compact sequence,
+#' so operations such as [serialize()] or [is.unsorted()] silently ignore the
+#' in-place updates. Passing any ALTREP `i` therefore emits a warning.
+#'
+#' R does not offer a guaranteed way to materialize a regular integer vector
+#' from R code, and custom or future ALTREP classes may behave differently, but
+#' as of R 4.7.0 these approaches work:
+#' - `seq_along(x)[]` (or `i <- i[]`) is fastest for compact sequences, but does
+#'   not unwrap wrapper ALTREPs (e.g. from [sort()]).
+#' - `c(i)` (or `i <- i + 0L` on a bound variable) is slower on very large
+#'   vectors, but unwraps both compact sequences and wrapper ALTREPs.
 #' @return These functions return the number of `NAs` found or assumed
 #'   during sorting
 #' @keywords programming manip
@@ -60,14 +183,14 @@
 #'   s
 #'   message("ramorder example")
 #'   s <- bit::clone(x)
-#'   o <- seq_along(s)
+#'   o <- seq_along(s)[]
 #'   bit::ramorder(s, o)
 #'   message("o has been changed in-place - s remains unchanged")
 #'   s
 #'   o
 #'   s[o]
 #'   message("ramsortorder example")
-#'   o <- seq_along(s)
+#'   o <- seq_along(s)[]
 #'   bit::ramsortorder(s, o)
 #'   message("s and o have both been changed in-place - this is much faster")
 #'   s
@@ -90,12 +213,7 @@ shellsort.integer64 <- function(x, has.na=TRUE, na.last=FALSE, decreasing=FALSE,
 #' @rdname ramsort.integer64
 #' @export
 shellsortorder.integer64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasing=FALSE, ...) {
-  force(x)
-  force(i)
-  if (!is.integer(i))
-    stop("i must be integer")
-  if (length(i) != length(x))
-    stop("lengths of x and i don't match")
+  validate_order_index(x, i, substitute(i))
   .Call(C_r_ram_integer64_shellsortorder
   , x = x
   , i = i
@@ -108,12 +226,7 @@ shellsortorder.integer64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasin
 #' @rdname ramsort.integer64
 #' @export
 shellorder.integer64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasing=FALSE, ...) {
-  force(x)
-  force(i)
-  if (!is.integer(i))
-    stop("i must be integer")
-  if (length(i) != length(x))
-    stop("lengths of x and i don't match")
+  validate_order_index(x, i, substitute(i))
   .Call(C_r_ram_integer64_shellorder
   , x = x
   , i = i
@@ -138,37 +251,15 @@ mergesort.integer64 <- function(x, has.na=TRUE, na.last=FALSE, decreasing=FALSE,
 #' @rdname ramsort.integer64
 #' @export
 mergeorder.integer64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasing=FALSE, ...) {
-  force(x)
-  force(i)
-  if (!is.integer(i))
-    stop("i must be integer")
-  if (length(i) != length(x))
-    stop("lengths of x and i don't match")
-  .Call(C_r_ram_integer64_mergeorder
-  , x = x
-  , i = i
-  , has_na     = as.logical(has.na)
-  , na_last    = as.logical(na.last)
-  , decreasing = as.logical(decreasing)
-  )
+  validate_order_index(x, i, substitute(i))
+  mergeorder_int64(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
 }
 
 #' @rdname ramsort.integer64
 #' @export
 mergesortorder.integer64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasing=FALSE, ...) {
-  force(x)
-  force(i)
-  if (!is.integer(i))
-    stop("i must be integer")
-  if (length(i) != length(x))
-    stop("lengths of x and i don't match")
-  .Call(C_r_ram_integer64_mergesortorder
-  , x = x
-  , i = i
-  , has_na     = as.logical(has.na)
-  , na_last    = as.logical(na.last)
-  , decreasing = as.logical(decreasing)
-  )
+  validate_order_index(x, i, substitute(i))
+  mergesortorder_int64(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
 }
 
 #' @rdname ramsort.integer64
@@ -199,22 +290,8 @@ quicksortorder.integer64 <- function(x, i,
                                      decreasing=FALSE,
                                      restlevel=floor(1.5 * log2(length(x))),
                                      ...) {
-  force(x)
-  force(i)
-  if (!is.integer(i))
-    stop("i must be integer")
-  if (length(i) != length(x))
-    stop("lengths of x and i don't match")
-  if (restlevel<0L)
-    restlevel = 0L
-  .Call(C_r_ram_integer64_quicksortorder
-  , x = x
-  , i = i
-  , has_na     = as.logical(has.na)
-  , na_last    = as.logical(na.last)
-  , decreasing = as.logical(decreasing)
-  , restlevel = as.integer(restlevel)
-  )
+  validate_order_index(x, i, substitute(i))
+  quicksortorder_int64(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing, restlevel=restlevel)
 }
 
 #' @rdname ramsort.integer64
@@ -225,22 +302,8 @@ quickorder.integer64 <- function(x, i,
                                  decreasing=FALSE,
                                  restlevel=floor(1.5 * log2(length(x))),
                                  ...) {
-  force(x)
-  force(i)
-  if (!is.integer(i))
-    stop("i must be integer")
-  if (length(i) != length(x))
-    stop("lengths of x and i don't match")
-  if (restlevel<0L)
-    restlevel = 0L
-  .Call(C_r_ram_integer64_quickorder
-  , x = x
-  , i = i
-  , has_na     = as.logical(has.na)
-  , na_last    = as.logical(na.last)
-  , decreasing = as.logical(decreasing)
-  , restlevel = as.integer(restlevel)
-  )
+  validate_order_index(x, i, substitute(i))
+  quickorder_int64(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing, restlevel=restlevel)
 }
 
 #' @rdname ramsort.integer64
@@ -261,32 +324,15 @@ radixsort.integer64 <- function(x, has.na=TRUE, na.last=FALSE, decreasing=FALSE,
 #' @export
 radixsortorder.integer64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasing=FALSE, radixbits=8L, ...) {
   stopifnot(radixbits %in% c(1L, 2L, 4L, 8L, 16L))
-  force(x)
-  force(i)
-  if (!is.integer(i))
-    stop("i must be integer")
-  if (length(i) != length(x))
-    stop("lengths of x and i don't match")
-  .Call(C_r_ram_integer64_radixsortorder
-  , x = x
-  , i = i
-  , has_na     = as.logical(has.na)
-  , na_last    = as.logical(na.last)
-  , decreasing = as.logical(decreasing)
-  , radixbits = as.integer(radixbits)
-  )
+  validate_order_index(x, i, substitute(i))
+  radixsortorder_int64(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing, radixbits=radixbits)
 }
 
 #' @rdname ramsort.integer64
 #' @export
 radixorder.integer64 <- function(x, i, has.na=TRUE, na.last=FALSE, decreasing=FALSE, radixbits=8L, ...) {
   stopifnot(radixbits %in% c(1L, 2L, 4L, 8L, 16L))
-  force(x)
-  force(i)
-  if (!is.integer(i))
-    stop("i must be integer")
-  if (length(i) != length(x))
-    stop("lengths of x and i don't match")
+  validate_order_index(x, i, substitute(i))
   .Call(C_r_ram_integer64_radixorder
   , x = x
   , i = i
@@ -326,21 +372,21 @@ ramsort.integer64 <- function(x,
     }
   } else {
     if (stable || optimize == "time") {
-      i <- seq_along(x)
+      i <- init_order_index(x)
       if (length(x) < 2048L) {
         if (VERBOSE) cat("ramsortorder selected mergesortorder\n")
-        ret <- mergesortorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
+        ret <- mergesortorder_int64(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
       } else if (length(x) < 2097152L) {
         if (VERBOSE) cat("ramsortorder selected radix8sortorder\n")
-        ret <- radixsortorder(x, i, radixbits=8L, has.na=has.na, na.last=na.last, decreasing=decreasing)
+        ret <- radixsortorder_int64(x, i, radixbits=8L, has.na=has.na, na.last=na.last, decreasing=decreasing)
       } else {
         if (VERBOSE) cat("ramsortorder selected radix4sortorder\n")
-        ret <- radixsortorder(x, i, radixbits=4L, has.na=has.na, na.last=na.last, decreasing=decreasing)
+        ret <- radixsortorder_int64(x, i, radixbits=4L, has.na=has.na, na.last=na.last, decreasing=decreasing)
       }
     } else {
       if (VERBOSE) cat("ramsort selected quicksortorder\n")
-      i <- seq_along(x)
-      ret <- quicksortorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
+      i <- init_order_index(x)
+      ret <- quicksortorder_int64(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
     }
     setattr(x, "names", names(x)[i])
     ret
@@ -359,20 +405,21 @@ ramsortorder.integer64 <- function(x, i,
                                    ...) {
   optimize <- match.arg(optimize)
   if (!is.null(names(x)) && !is.null(names(i))) stop("names not supported")
+  validate_order_index(x, i, substitute(i))
   if (stable || optimize == "time") {
     if (length(x) < 2048L) {
       if (VERBOSE) cat("ramsortorder selected mergesortorder\n")
-      mergesortorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
+      mergesortorder_int64(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
     } else if (length(x) < 16777216L) {
       if (VERBOSE) cat("ramsortorder selected radix8sortorder\n")
-      radixsortorder(x, i, radixbits=8L, has.na=has.na, na.last=na.last, decreasing=decreasing)
+      radixsortorder_int64(x, i, radixbits=8L, has.na=has.na, na.last=na.last, decreasing=decreasing)
     } else {
       if (VERBOSE) cat("ramsortorder selected radix4sortorder\n")
-      radixsortorder(x, i, radixbits=4L, has.na=has.na, na.last=na.last, decreasing=decreasing)
+      radixsortorder_int64(x, i, radixbits=4L, has.na=has.na, na.last=na.last, decreasing=decreasing)
     }
   } else {
     if (VERBOSE) cat("ramsortorder selected quicksortorder\n")
-    quicksortorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
+    quicksortorder_int64(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
   }
 }
 
@@ -388,12 +435,13 @@ ramorder.integer64 <- function(x, i,
                                ...) {
   optimize <- match.arg(optimize)
   if (!is.null(names(x)) || !is.null(names(i))) stop("names not supported")
+  validate_order_index(x, i, substitute(i))
   if (stable) {
     if (VERBOSE) cat("ramorder selected mergeorder\n")
-    mergeorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
+    mergeorder_int64(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
   } else {
     if (VERBOSE) cat("ramorder selected quickorder\n")
-    quickorder(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
+    quickorder_int64(x, i, has.na=has.na, na.last=na.last, decreasing=decreasing)
   }
 }
 
@@ -550,7 +598,7 @@ order.integer64 <- function(...,
     if (identical(cache_env$na.count, 0L))
       has.na <- FALSE
     optimize <- match.arg(optimize)
-    o <- seq_along(x)
+    o <- init_order_index(x)
     if (optimize == "time") {
         s <- clone(x)
         na.count <- ramsortorder(s, o

@@ -140,9 +140,10 @@ or decreasing}
 
 \item{...}{further arguments, passed from generics, ignored in methods}
 
-\item{i}{integer positions to be modified by \code{\link[=ramorder.integer64]{ramorder.integer64()}} and
-\code{\link[=ramsortorder.integer64]{ramsortorder.integer64()}}, default is 1:n, in this case the output is
-similar to \code{\link[=order.integer64]{order.integer64()}}}
+\item{i}{integer positions to be modified in-place by \code{\link[=ramorder.integer64]{ramorder.integer64()}},
+\code{\link[=ramsortorder.integer64]{ramsortorder.integer64()}}, and the algorithm-specific \verb{*order()} /
+\verb{*sortorder()} methods; default is \code{1:n}, matching \code{\link[=order.integer64]{order.integer64()}}.
+Must be a regular (non-ALTREP) integer vector; see Details.}
 
 \item{restlevel}{number of remaining recursionlevels before \code{quicksort}
 switches from recursing to \code{shellsort}}
@@ -167,7 +168,27 @@ methods do sorting and ordering at once, which requires more RAM
 than ordering but is (almost) as fast as as sorting.
 }
 \details{
-See \code{\link[bit:ramsort]{bit::ramsort()}}
+See \code{\link[bit:ramsort]{bit::ramsort()}}.
+\subsection{ALTREP index vectors}{
+
+R represents sequences such as \code{seq_along(x)} and \code{1:n} as compact ALTREP
+vectors that are designed to be immutable, and functions such as \code{\link[=sort]{sort()}}
+return wrapper ALTREPs. Because our \verb{*order()} and \verb{*sortorder()} methods
+write directly into \code{i}'s memory in-place, passing an immutable ALTREP breaks
+R's assumptions: R continues to treat \code{i} as the original compact sequence,
+so operations such as \code{\link[=serialize]{serialize()}} or \code{\link[=is.unsorted]{is.unsorted()}} silently ignore the
+in-place updates. Passing any ALTREP \code{i} therefore emits a warning.
+
+R does not offer a guaranteed way to materialize a regular integer vector
+from R code, and custom or future ALTREP classes may behave differently, but
+as of R 4.7.0 these approaches work:
+\itemize{
+\item \code{seq_along(x)[]} (or \code{i <- i[]}) is fastest for compact sequences, but does
+not unwrap wrapper ALTREPs (e.g. from \code{\link[=sort]{sort()}}).
+\item \code{c(i)} (or \code{i <- i + 0L} on a bound variable) is slower on very large
+vectors, but unwraps both compact sequences and wrapper ALTREPs.
+}
+}
 }
 \note{
 Note that these methods purposely violate the functional programming
@@ -185,14 +206,14 @@ change \code{i}, and the \code{sortoder}-methods change both \code{x} and \code{
   s
   message("ramorder example")
   s <- bit::clone(x)
-  o <- seq_along(s)
+  o <- seq_along(s)[]
   bit::ramorder(s, o)
   message("o has been changed in-place - s remains unchanged")
   s
   o
   s[o]
   message("ramsortorder example")
-  o <- seq_along(s)
+  o <- seq_along(s)[]
   bit::ramsortorder(s, o)
   message("s and o have both been changed in-place - this is much faster")
   s
