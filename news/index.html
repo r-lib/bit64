@@ -49,6 +49,11 @@
 <code>bitwNot</code>, <code>bitwAnd</code>, <code>bitwOr</code>, <code>bitwXor</code>, <code>bitwShiftL</code> and <code>bitwShiftR</code> get an overload to work correctly with <code>integer64</code> (<a href="https://github.com/r-lib/bit64/issues/33" class="external-link">#33</a>).</li>
 </ol></div>
 <div class="section level3">
+<h3 id="bug-fixes-4-8-99">BUG FIXES<a class="anchor" aria-label="anchor" href="#bug-fixes-4-8-99"></a></h3>
+<ol style="list-style-type: decimal"><li>
+<code><a href="../reference/bit64S3.html">order()</a></code> on an integer64 vector preserves the permutation when saved or sent to another R process, including when using an order cache (<a href="https://github.com/r-lib/bit64/issues/392" class="external-link">#392</a>). In-place ordering methods (<code><a href="https://rdrr.io/pkg/bit/man/Sorting.html" class="external-link">ramorder()</a></code>, <code><a href="https://rdrr.io/pkg/bit/man/Sorting.html" class="external-link">ramsortorder()</a></code>, and the algorithm-specific <code>*order()</code> / <code>*sortorder()</code> methods) now warn when given an ALTREP index such as <code>seq_along(x)</code>, whose in-place changes may be lost during serialization. Thanks <a href="https://github.com/yucheng-du" class="external-link">@yucheng-du</a>.</li>
+</ol></div>
+<div class="section level3">
 <h3 id="notes-4-8-99">NOTES<a class="anchor" aria-label="anchor" href="#notes-4-8-99"></a></h3>
 <ol style="list-style-type: decimal"><li>The R version dependency has been bumped from 3.5.0 (2018) to 3.6.0 (2019).</li>
 </ol></div>

@@ -311,7 +311,7 @@ fastest algorithm.
 #>             stopifnot(identical(p1, p))
 #>             tim["sortorderpos", "prep"] = system.time({
 #>                 s2 = clone(x2)
-#>                 o2 = seq_along(x2)
+#>                 o2 = init_order_index(x2)
 #>                 ramsortorder(s2, o2, na.last = FALSE)
 #>             })[3L]
 #>             tim["sortorderpos", "use"] = timefun({
@@ -319,7 +319,7 @@ fastest algorithm.
 #>             })[3L]
 #>             stopifnot(identical(p2, p))
 #>             tim["orderpos", "prep"] = timefun({
-#>                 o2 = seq_along(x2)
+#>                 o2 = init_order_index(x2)
 #>                 ramorder(x2, o2, na.last = FALSE)
 #>             })[3L]
 #>             tim["orderpos", "use"] = timefun({
@@ -403,7 +403,7 @@ fastest algorithm.
 #>             })[3L]
 #>             stopifnot(identical(p2, p))
 #>             tim["orderfin", "prep"] = timefun({
-#>                 o2 = seq_along(x2)
+#>                 o2 = init_order_index(x2)
 #>                 ramorder(x2, o2, na.last = FALSE)
 #>             })[3L]
 #>             tim["orderfin", "use"] = timefun({
@@ -464,7 +464,7 @@ fastest algorithm.
 #>             stopifnot(identical(p2, p))
 #>             tim["sortorderdup1", "prep"] = timefun({
 #>                 s = clone(x)
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 ramsortorder(s, o, na.last = FALSE)
 #>                 nunique = sortnut(s)[1L]
 #>             })[3L]
@@ -479,7 +479,7 @@ fastest algorithm.
 #>             })[3L]
 #>             stopifnot(identical(p2, p))
 #>             tim["orderdup1", "prep"] = timefun({
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 ramorder(x, o, na.last = FALSE)
 #>                 nunique = ordernut(x, o)[1L]
 #>             })[3L]
@@ -574,7 +574,7 @@ fastest algorithm.
 #>                   p))
 #>             tim["sortunikeep", "prep"] = timefun({
 #>                 s = clone(x)
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 ramsortorder(s, o, na.last = FALSE)
 #>                 nunique = sortnut(s)[1L]
 #>             })[3L]
@@ -584,7 +584,7 @@ fastest algorithm.
 #>             if (uniorder == "original") 
 #>                 stopifnot(identical.integer64(p2, p))
 #>             tim["orderuni", "prep"] = timefun({
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 ramorder(x, o, na.last = FALSE)
 #>                 nunique = ordernut(x, o)[1L]
 #>             })[3L]
@@ -691,7 +691,7 @@ fastest algorithm.
 #>                 stopifnot(identical(p2, p))
 #>             tim["sortorderupo", "prep"] = timefun({
 #>                 s = clone(x)
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 ramsortorder(s, o, na.last = FALSE)
 #>                 nunique = sortnut(s)[1L]
 #>             })[3L]
@@ -702,7 +702,7 @@ fastest algorithm.
 #>                 stopifnot(identical(p2, p))
 #>             tim["sortorderupokeep", "prep"] = timefun({
 #>                 s = clone(x)
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 ramsortorder(s, o, na.last = FALSE)
 #>                 nunique = sortnut(s)[1L]
 #>             })[3L]
@@ -712,7 +712,7 @@ fastest algorithm.
 #>             if (uniorder == "original") 
 #>                 stopifnot(identical(p2, p))
 #>             tim["orderupo", "prep"] = timefun({
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 ramorder(x, o, na.last = FALSE)
 #>                 nunique = ordernut(x, o)[1L]
 #>             })[3L]
@@ -813,7 +813,7 @@ fastest algorithm.
 #>             })[3L]
 #>             sortp = function(p) {
 #>                 s = p$values
-#>                 o = seq_along(s)
+#>                 o = init_order_index(s)
 #>                 ramsortorder(s, o, na.last = FALSE)
 #>                 list(values = s, counts = p$counts[o])
 #>             }
@@ -832,7 +832,7 @@ fastest algorithm.
 #>             stopifnot(identical(p2, p))
 #>             tim["sortordertab", "prep"] = timefun({
 #>                 s = clone(x)
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 ramsortorder(s, o, na.last = FALSE)
 #>                 nunique = sortnut(s)[1L]
 #>             })[3L]
@@ -843,7 +843,7 @@ fastest algorithm.
 #>             p2 = sortp(p2)
 #>             stopifnot(identical(p2, p))
 #>             tim["ordertab", "prep"] = timefun({
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 ramorder(x, o, na.last = FALSE)
 #>                 nunique = ordernut(x, o)[1L]
 #>             })[3L]
@@ -907,7 +907,7 @@ fastest algorithm.
 #>             stopifnot(identical(p2, p))
 #>             tim["sortorderrnk", "prep"] = timefun({
 #>                 s = clone(x)
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 na.count = ramsortorder(s, o, na.last = FALSE)
 #>             })[3L]
 #>             tim["sortorderrnk", "use"] = timefun({
@@ -915,7 +915,7 @@ fastest algorithm.
 #>             })[3L]
 #>             stopifnot(identical(p2, p))
 #>             tim["orderrnk", "prep"] = timefun({
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 na.count = ramorder(x, o, na.last = FALSE)
 #>             })[3L]
 #>             tim["orderrnk", "use"] = timefun({
@@ -971,7 +971,7 @@ fastest algorithm.
 #>             })[3L]
 #>             stopifnot(identical(unname(p2), unname(p)))
 #>             tim["orderqtl", "prep"] = timefun({
-#>                 o = seq_along(x)
+#>                 o = init_order_index(x)
 #>                 na.count = ramorder(x, o, na.last = FALSE)
 #>             })[3L]
 #>             tim["orderqtl", "use"] = timefun({
@@ -1042,6 +1042,6 @@ fastest algorithm.
 #>     }
 #>     ret
 #> }
-#> <bytecode: 0x55919886f1a8>
+#> <bytecode: 0x559de5f8ff78>
 #> <environment: namespace:bit64>
 ```
