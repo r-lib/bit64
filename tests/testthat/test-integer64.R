@@ -1113,56 +1113,20 @@ test_that("seq error if result does not fit in integer64", {
   )
 })
 
-test_that("seq maintains 64-bit precision and avoids intermediate overflow", {
-  # Values > .Machine$double.base^.Machine$double.digits must not lose precision via double division
-  big = as.integer64("9000000000000000000")
-  expect_identical(
-    seq(big, big + 5L, by=1L),
-    big + 0:5
-  )
-  expect_identical(
-    seq(lim.integer64()[2L] - 2L, lim.integer64()[2L], by=1L),
-    lim.integer64()[2L] - 2:0
-  )
-  expect_error(
-    seq(big, big + 5L, by=-1L),
-    "wrong sign in 'by' argument",
-    fixed=TRUE
-  )
-
-  # Sequences spanning >= 2^63 that still fit in integer64 must not overflow
-  h62 = as.integer64("4611686018427387904")
-  expect_identical(
-    seq(-h62, h62, length.out=3L),
-    c(-h62, as.integer64(0L), h62)
-  )
-  expect_identical(
-    seq(-h62, by=h62, length.out=3L),
-    c(-h62, as.integer64(0L), h62)
-  )
-  expect_identical(
-    seq(to=h62, by=h62, length.out=3L),
-    c(-h62, as.integer64(0L), h62)
-  )
-  expect_identical(
-    seq(to=h62, by=h62, length.out=2L),
-    c(as.integer64(0L), h62)
-  )
-  lim = lim.integer64()
-  expect_identical(seq(lim[1L], lim[2L], length.out=2L), lim)
-  expect_identical(seq(lim[1L], lim[2L], length.out=3L), c(lim[1L], as.integer64(0L), lim[2L]))
-  expect_identical(seq(lim[2L], lim[1L], by=-lim[2L]), c(lim[2L], as.integer64(0L), lim[1L]))
-  expect_identical(seq(lim[2L], by=0L, length.out=3L), rep(lim[2L], 3L))
-  expect_identical(seq(as.integer64(1L), to=lim[2L], length.out=1L), as.integer64(1L))
-  expect_identical(seq(to=lim[2L], by=1L, length.out=1L), lim[2L])
-
-  # Lossless integer doubles up to .Machine$double.base^.Machine$double.digits and exact integer strings do not warn
+test_that("seq maintains precision above exact double integer range", {
   max_exact_dbl = .Machine$double.base^.Machine$double.digits
+  lim_max = lim.integer64()[2L]
+  skip_if(
+    max_exact_dbl >= 2.0^62.0,
+    "double exact integer range covers integer64"
+  )
+
+  big = lim_max - 5L
+  expect_identical(seq(big, lim_max, by=1L), big + 0:5)
+  expect_error(seq(big, lim_max, by=-1L), "wrong sign in 'by' argument", fixed=TRUE)
+
   expect_no_warning(
     expect_identical(seq(as.integer64(1L), max_exact_dbl, length.out=2L), as.integer64(c(1L, max_exact_dbl)))
-  )
-  expect_no_warning(
-    expect_identical(seq(as.integer64(1L), "5"), as.integer64(1:5))
   )
   expect_warning(
     expect_identical(
@@ -1172,18 +1136,38 @@ test_that("seq maintains 64-bit precision and avoids intermediate overflow", {
     "argument 'to' is coerced to integer64",
     fixed=TRUE
   )
+})
+
+test_that("seq avoids intermediate 64-bit overflow on wide spans", {
+  h62 = as.integer64("4611686018427387904")
+  expect_identical(seq(-h62, h62, length.out=3L), c(-h62, as.integer64(0L), h62))
+  expect_identical(seq(-h62, by=h62, length.out=3L), c(-h62, as.integer64(0L), h62))
+  expect_identical(seq(to=h62, by=h62, length.out=3L), c(-h62, as.integer64(0L), h62))
+  expect_identical(seq(to=h62, by=h62, length.out=2L), c(as.integer64(0L), h62))
+
+  lim = lim.integer64()
+  expect_identical(seq(lim[1L], lim[2L], length.out=2L), lim)
+  expect_identical(seq(lim[1L], lim[2L], length.out=3L), c(lim[1L], as.integer64(0L), lim[2L]))
+  expect_identical(seq(lim[2L], lim[1L], by=-lim[2L]), c(lim[2L], as.integer64(0L), lim[1L]))
+  expect_identical(seq(lim[2L], by=0L, length.out=3L), rep(lim[2L], 3L))
+  expect_identical(seq(as.integer64(1L), to=lim[2L], length.out=1L), as.integer64(1L))
+  expect_identical(seq(to=lim[2L], by=1L, length.out=1L), lim[2L])
+})
+
+test_that("seq warns only on lossy coercion and validates before coercing", {
+  expect_no_warning(
+    expect_identical(seq(as.integer64(1L), "5"), as.integer64(1:5))
+  )
   expect_warning(
     expect_identical(seq(as.integer64(1L), 5L, by="2"), as.integer64(c(1L, 3L, 5L))),
     "argument 'by' is coerced to integer64",
     fixed=TRUE
   )
-
-  # Invalid length errors fire without spurious coercion warnings
   expect_no_warning(
-    expect_error(seq(as.integer64(1L), c(2.0, 3.0)), "'to' must be of length 1", fixed=TRUE)
+    expect_same_error(seq(as.integer64(2L), c(2.0, 3.0)), seq(2L, c(2.0, 3.0)))
   )
   expect_no_warning(
-    expect_error(seq(as.integer64(1L), NA), "'to' must be a finite number", fixed=TRUE)
+    expect_same_error(seq(as.integer64(2L), NA), seq(2L, NA))
   )
 })
 
