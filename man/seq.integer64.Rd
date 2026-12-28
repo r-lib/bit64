@@ -28,8 +28,9 @@ Generating sequence of integer64 values
 \details{
 \code{seq.integer64} coerces its arguments \code{from}, \code{to}, and \code{by} to \code{integer64},
 warning when coercion may lose information (e.g., fractional \code{double},
-\code{double} values exceeding \code{2^53}, or non-numeric inputs other than exact
-integer strings for \code{from}/\code{to}). Consistency with \code{\link[=seq]{seq()}} is typically
+\code{double} values exceeding \code{\link[=.Machine]{.Machine$double.base^.Machine$double.digits}},
+or non-numeric inputs other than exact integer strings for \code{from}/\code{to}).
+Consistency with \code{\link[=seq]{seq()}} is typically
 maintained, though results may differ when mixing \code{integer64} and \code{double}
 inputs, for the same reason that any arithmetic with these mixed types can
 be ambiguous. Whereas \code{seq(1L, 10L, length.out=8L)} can back up to double

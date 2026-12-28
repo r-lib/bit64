@@ -1330,7 +1330,7 @@ is_lossless_seq_arg = function(arg, allow_char=TRUE) {
   if (is.integer(arg) || is.integer64(arg)) return(TRUE)
   if (is.na(arg)) return(TRUE)
   if (is.double(arg)) {
-    return(arg %% 1.0 == 0.0 && abs(arg) <= 2.0^53.0)
+    return(arg %% 1.0 == 0.0 && abs(arg) <= .Machine$double.base^.Machine$double.digits)
   }
   if (allow_char && is.character(arg)) {
     arg = trimws(arg)
@@ -1344,14 +1344,13 @@ coerce_seq_arg = function(arg, allow_char=TRUE) {
   if (is.double(arg) && !is.finite(arg))
     return(NA_integer64_)
   if (!is_lossless_seq_arg(arg, allow_char=allow_char)) {
-    name = deparse(substitute(arg))[1L]
-    warning(warningCondition(sprintf("argument '%s' is coerced to integer64", name), call=sys.call(-1L)))
+    warning(sprintf("argument '%s' is coerced to integer64", deparse(substitute(arg))[1L]))
   }
   as.integer64(arg)
 }
 
 # Exact floor((hi - lo) / d) for integer64 hi >= lo and d > 0 without signed
-# 64-bit overflow of (hi - lo) or double precision loss above 2^53.
+# 64-bit overflow of (hi - lo) or double precision loss.
 # Example: hi = 2^62, lo = -2^62, d = 2 -> (2^61 - (-2^61)) - (0 < 0) = 2^62
 # even though hi - lo = 2^63 overflows integer64.
 # Returns NA_integer64_ only when d == 1 and hi - lo >= 2^63.
@@ -1386,8 +1385,10 @@ seq_fits_integer64 = function(start, step, n_steps) {
     warning(gettextf("numerical expression has %d elements: only the first used", len_to, domain="R"), domain=NA)
     to = to[1L]
   }
-  from = coerce_seq_arg(from)
-  to = coerce_seq_arg(to)
+  withCallingHandlers_and_choose_call({
+    from = coerce_seq_arg(from)
+    to = coerce_seq_arg(to)
+  }, c(":", ":.integer64"))
   if (is.na(from) || is.na(to))
     stop("NA/NaN argument", domain="R")
   delta = suppressWarnings(to - from)
@@ -1412,8 +1413,9 @@ seq_fits_integer64 = function(start, step, n_steps) {
 #' @details
 #'   `seq.integer64` coerces its arguments `from`, `to`, and `by` to `integer64`,
 #'   warning when coercion may lose information (e.g., fractional `double`,
-#'   `double` values exceeding `2^53`, or non-numeric inputs other than exact
-#'   integer strings for `from`/`to`). Consistency with [seq()] is typically
+#'   `double` values exceeding [`.Machine$double.base^.Machine$double.digits`][.Machine],
+#'   or non-numeric inputs other than exact integer strings for `from`/`to`).
+#'   Consistency with [seq()] is typically
 #'   maintained, though results may differ when mixing `integer64` and `double`
 #'   inputs, for the same reason that any arithmetic with these mixed types can
 #'   be ambiguous. Whereas `seq(1L, 10L, length.out=8L)` can back up to double
@@ -1464,27 +1466,29 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
     return(return_value(from=1L, by=if (from >= 1L) 1L else -1L, len=as.integer(abs(delta)) + 1L))
   }
 
-  if (!miss_from) {
-    if (length(from) != 1L)
-      stop(gettextf("'%s' must be of length 1", "from", domain="R"), domain=NA)
-    from = coerce_seq_arg(from)
-    if (!is.finite(from))
-      stop("'from' must be a finite number", domain="R-base")
-  }
-  if (!miss_to) {
-    if (length(to) != 1L)
-      stop(gettextf("'%s' must be of length 1", "to", domain="R"), domain=NA)
-    to = coerce_seq_arg(to)
-    if (!is.finite(to))
-      stop("'to' must be a finite number", domain="R-base")
-  }
-  if (!miss_by) {
-    if (length(by) != 1L)
-      stop(gettextf("'%s' must be of length 1", "by", domain="R"), domain=NA)
-    by = coerce_seq_arg(by, allow_char=FALSE)
-    if (!is.finite(by))
-      stop("'by' must be a finite number", domain="R-base")
-  }
+  withCallingHandlers_and_choose_call({
+    if (!miss_from) {
+      if (length(from) != 1L)
+        stop(gettextf("'%s' must be of length 1", "from", domain="R"), domain=NA)
+      from = coerce_seq_arg(from)
+      if (!is.finite(from))
+        stop("'from' must be a finite number", domain="R-base")
+    }
+    if (!miss_to) {
+      if (length(to) != 1L)
+        stop(gettextf("'%s' must be of length 1", "to", domain="R"), domain=NA)
+      to = coerce_seq_arg(to)
+      if (!is.finite(to))
+        stop("'to' must be a finite number", domain="R-base")
+    }
+    if (!miss_by) {
+      if (length(by) != 1L)
+        stop(gettextf("'%s' must be of length 1", "by", domain="R"), domain=NA)
+      by = coerce_seq_arg(by, allow_char=FALSE)
+      if (!is.finite(by))
+        stop("'by' must be a finite number", domain="R-base")
+    }
+  }, c("seq", "seq.integer64"))
   if (!missing(along.with)) {
     length.out = length(along.with)
   } else if (!missing(length.out)) {

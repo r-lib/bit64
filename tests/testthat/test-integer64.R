@@ -1256,7 +1256,7 @@ test_that("seq error if result does not fit in integer64", {
 })
 
 test_that("seq maintains 64-bit precision and avoids intermediate overflow", {
-  # Values > 2^53 must not lose precision via double division
+  # Values > .Machine$double.base^.Machine$double.digits must not lose precision via double division
   big = as.integer64("9000000000000000000")
   expect_identical(
     seq(big, big + 5L, by=1L),
@@ -1298,15 +1298,19 @@ test_that("seq maintains 64-bit precision and avoids intermediate overflow", {
   expect_identical(seq(as.integer64(1L), to=lim[2L], length.out=1L), as.integer64(1L))
   expect_identical(seq(to=lim[2L], by=1L, length.out=1L), lim[2L])
 
-  # Lossless integer doubles up to 2^53 and exact integer strings do not warn
+  # Lossless integer doubles up to .Machine$double.base^.Machine$double.digits and exact integer strings do not warn
+  max_exact_dbl = .Machine$double.base^.Machine$double.digits
   expect_no_warning(
-    expect_identical(seq(as.integer64(1L), 1e10, length.out=2L), as.integer64(c(1L, 1e10)))
+    expect_identical(seq(as.integer64(1L), max_exact_dbl, length.out=2L), as.integer64(c(1L, max_exact_dbl)))
   )
   expect_no_warning(
     expect_identical(seq(as.integer64(1L), "5"), as.integer64(1:5))
   )
   expect_warning(
-    expect_identical(seq(as.integer64(1L), 2.0^54.0, length.out=2L), as.integer64(c(1L, 2.0^54.0))),
+    expect_identical(
+      seq(as.integer64(1L), 2.0 * max_exact_dbl, length.out=2L),
+      as.integer64(c(1L, 2.0 * max_exact_dbl))
+    ),
     "argument 'to' is coerced to integer64",
     fixed=TRUE
   )
