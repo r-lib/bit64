@@ -94,13 +94,14 @@ If at least one argument of \code{...} is \code{integer64}, \code{table.integer6
 When all arguments are \code{integer64} or \code{integer}, the fast 64-bit tabulation
 implementation is used and supports \code{return}, \code{order}, \code{nunique}, and
 \code{method}. When other types (e.g., \code{character}, \code{factor}, \code{logical},
-\code{double}) are mixed with \code{integer64}, \code{integer64} inputs are coerced to
-\code{factor} (preserving numeric \code{integer64} ordering) and delegated to
-\code{\link[base:table]{base::table()}}. In this mixed-type path, \code{return = "data.frame"} returns
-observed combinations (\code{Freq > 0}) via \code{as.data.frame()} with factor
-columns (and is subject to \code{base::table()}'s \code{2^31} cell limit),
-\code{return = "list"} is an error, and \code{nunique}, \code{method}, and
-\code{order = "counts"} (with \code{return = "table"}) are ignored with a warning.
+\code{double}) are mixed with \code{integer64}, \code{return = "table"} coerces \code{integer64}
+inputs to \code{factor} (preserving numeric \code{integer64} ordering) and delegates
+to \code{\link[base:table]{base::table()}}. For \code{return = "data.frame"}, observed combinations are
+computed directly via radix sorting, preserving original column types
+without converting \code{integer64} inputs to strings or hitting \code{base::table()}'s
+\code{2^31} cell limit. In this mixed-type path, \code{return = "list"} is an error,
+and \code{nunique}, \code{method}, and \code{order = "counts"} (with \code{return = "table"})
+are ignored with a warning.
 
 This function automatically chooses from several low-level functions considering
 the size of \code{x} and the availability of a cache.

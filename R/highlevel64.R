@@ -2031,13 +2031,14 @@ unipos.integer64 = function(x,
 #'   When all arguments are `integer64` or `integer`, the fast 64-bit tabulation
 #'   implementation is used and supports `return`, `order`, `nunique`, and
 #'   `method`. When other types (e.g., `character`, `factor`, `logical`,
-#'   `double`) are mixed with `integer64`, `integer64` inputs are coerced to
-#'   `factor` (preserving numeric `integer64` ordering) and delegated to
-#'   [base::table()]. In this mixed-type path, `return = "data.frame"` returns
-#'   observed combinations (`Freq > 0`) via `as.data.frame()` with factor
-#'   columns (and is subject to `base::table()`'s `2^31` cell limit),
-#'   `return = "list"` is an error, and `nunique`, `method`, and
-#'   `order = "counts"` (with `return = "table"`) are ignored with a warning.
+#'   `double`) are mixed with `integer64`, `return = "table"` coerces `integer64`
+#'   inputs to `factor` (preserving numeric `integer64` ordering) and delegates
+#'   to [base::table()]. For `return = "data.frame"`, observed combinations are
+#'   computed directly via radix sorting, preserving original column types
+#'   without converting `integer64` inputs to strings or hitting `base::table()`'s
+#'   `2^31` cell limit. In this mixed-type path, `return = "list"` is an error,
+#'   and `nunique`, `method`, and `order = "counts"` (with `return = "table"`)
+#'   are ignored with a warning.
 #'
 #' This function automatically chooses from several low-level functions considering
 #'   the size of `x` and the availability of a cache.
@@ -2427,7 +2428,13 @@ table_mixed_types = function(args_val, return, order, nunique, method, dnn, depa
     warning("`nunique` is ignored for mixed types")
   if (!is.null(method))
     warning("`method` is ignored for mixed types")
-  if (return == "table" && order == "counts")
+  if (return == "data.frame") {
+    return(table_mixed_data_frame(
+      args_val, order=order, dnn=dnn,
+      has_exclude=has_exclude, exclude=exclude, useNA=useNA
+    ))
+  }
+  if (order == "counts")
     warning("`order = 'counts'` is ignored for mixed-type tables")
 
   is_i64 = vapply(args_val, is.integer64, logical(1L))
@@ -2438,16 +2445,113 @@ table_mixed_types = function(args_val, return, order, nunique, method, dnn, depa
     if (has_exclude) list(exclude=exclude),
     if (!is.null(useNA)) list(useNA=useNA)
   )
-  ret = do.call(base::table, base_args)
-  if (return == "table") return(ret)
+  do.call(base::table, base_args)
+}
 
-  ret = as.data.frame(ret)
-  freq_col = ncol(ret)
-  ret = ret[ret[[freq_col]] > 0L, , drop=FALSE]
-  if (order == "counts")
-    ret = ret[order(ret[[freq_col]]), , drop=FALSE]
-  row.names(ret) = NULL
-  ret
+# Compute 1-based sorted integer group keys for one column, with NA_integer_ marking excluded entries.
+# For integer64, sorts natively in 64-bit without string conversion.
+table_group_key = function(val, has_exclude, exclude, doNA) {
+  if (is.integer64(val)) {
+    exclude_na = if (has_exclude) match(NA, exclude, nomatch=0L) > 0L else !doNA
+    excluded = if (exclude_na) is.na(val) else rep(FALSE, length(val))
+    if (has_exclude && length(exclude)) {
+      exc_non_na = exclude[!is.na(exclude)]
+      if (length(exc_non_na)) {
+        if (is.integer64(exc_non_na) || is.integer(exc_non_na)) {
+          exc64 = as.integer64(exc_non_na)
+        } else if (is.double(exc_non_na)) {
+          exc64 = suppressWarnings(as.integer64(exc_non_na))
+          exc64 = exc64[is.finite(exc_non_na) & !is.na(exc64) & as.double(exc64) == exc_non_na]
+        } else {
+          exc_chr = as.character(exc_non_na)
+          exc64 = suppressWarnings(as.integer64(exc_chr))
+          exc64 = exc64[!is.na(exc64) & as.character(exc64) == exc_chr]
+        }
+        if (length(exc64))
+          excluded = excluded | (!is.na(val) & val %in% exc64)
+      }
+    }
+    key = integer(length(val))
+    key[excluded] = NA_integer_
+    keep = !excluded
+    if (any(keep)) {
+      v = if (all(keep)) val else val[keep]
+      s = clone(v)
+      o = seq_along(s)
+      ramsortorder(s, o, na.last=TRUE)
+      key[keep] = sortorderkey(s, o)
+    }
+    return(key)
+  }
+
+  if (is.factor(val)) {
+    codes = unclass(val)
+    levs = levels(val)
+    orig_na = is.na(codes)
+    if (has_exclude) {
+      drop_lev = which(match(levs, exclude, nomatch=0L) > 0L)
+      if (length(drop_lev))
+        codes[codes %in% drop_lev] = NA_integer_
+    }
+    if (doNA && (!has_exclude || !match(NA, exclude, nomatch=0L)) && any(orig_na)) {
+      na_lev = which(is.na(levs))
+      codes[orig_na] = if (length(na_lev)) na_lev[1L] else length(levs) + 1L
+    }
+    return(codes)
+  }
+
+  eff_exclude = if (has_exclude) exclude else if (!doNA) c(NA, NaN)
+  unclass(base::factor(val, exclude=eff_exclude))
+}
+
+table_mixed_data_frame = function(args_val, order, dnn, has_exclude, exclude, useNA) {
+  n = length(args_val[[1L]])
+  if (any(lengths(args_val) != n))
+    stop("all arguments must have the same length", domain="R-base")
+
+  miss_use = is.null(useNA)
+  doNA = if (miss_use) has_exclude && !match(NA, exclude, nomatch=0L) else useNA != "no"
+  if (!miss_use && has_exclude && doNA && match(NA, exclude, nomatch=0L))
+    warning("'exclude' containing NA and 'useNA' != \"no\"' are a bit contradicting")
+
+  keys = lapply(args_val, table_group_key, has_exclude=has_exclude, exclude=exclude, doNA=doNA)
+  keep = !Reduce(`|`, lapply(keys, is.na))
+  n_keep = sum(keep)
+
+  if (n_keep == 0L) {
+    cols = lapply(args_val, function(col) unname(col[integer()]))
+    freq = integer()
+  } else {
+    if (n_keep < n)
+      keys = lapply(keys, `[`, keep)
+    ord = do.call(base::order, c(rev(keys), list(method="radix")))
+    sorted_keys = lapply(keys, `[`, ord)
+    if (n_keep == 1L) {
+      starts = 1L
+    } else {
+      changed = Reduce(`|`, lapply(sorted_keys, function(k) k[-1L] != k[-n_keep]))
+      starts = c(1L, which(changed) + 1L)
+    }
+    freq = diff(c(starts, n_keep + 1L))
+    row_idx = if (n_keep < n) which(keep)[ord[starts]] else ord[starts]
+    if (order == "counts") {
+      freq_ord = base::order(freq, method="radix")
+      row_idx = row_idx[freq_ord]
+      freq = freq[freq_ord]
+    }
+    cols = lapply(args_val, function(col) unname(col[row_idx]))
+  }
+
+  col_names = dnn
+  if (is.null(col_names) || length(col_names) != length(cols)) {
+    col_names = paste0("Var", seq_along(cols))
+  } else if (!all(nzchar(col_names))) {
+    empty = !nzchar(col_names)
+    col_names[empty] = paste0("Var", which(empty))
+  }
+  names(cols) = col_names
+
+  data.frame(cols, Freq=freq, row.names=NULL, stringsAsFactors=FALSE)
 }
 
 as.integer64.factor = function(x, ...) as.integer64(unclass(x))

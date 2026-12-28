@@ -12,6 +12,7 @@
 
 1. `bitwNot`, `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL` and `bitwShiftR` get an overload to work correctly with `integer64` (#33).
 1. The result of `table()` with multiple inputs including `integer64` is now ordered according to `integer64` values for the corresponding input (#236). Thanks @hcirellu.
+1. `table(..., return = "data.frame")` with mixed `integer64` and non-`integer64` inputs computes observed combinations directly via radix sorting, preserving original column types and avoiding `base::table()`'s `2^31` cell limit.
 
 ## NOTES
 

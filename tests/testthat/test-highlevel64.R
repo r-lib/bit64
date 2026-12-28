@@ -771,9 +771,10 @@ test_that("table return='data.frame' with mixed types returns observed combinati
   expect_identical(
     res,
     data.frame(
-      x=factor(c("1", "2"), levels=c("1", "2")),
-      y=factor(c("a", "b"), levels=c("a", "b")),
-      Freq=c(2L, 1L)
+      x=as.integer64(c(1L, 2L)),
+      y=c("a", "b"),
+      Freq=c(2L, 1L),
+      stringsAsFactors=FALSE
     )
   )
 
@@ -782,9 +783,10 @@ test_that("table return='data.frame' with mixed types returns observed combinati
   expect_identical(
     res_counts,
     data.frame(
-      x=factor(c("2", "1"), levels=c("1", "2")),
-      y=factor(c("b", "a"), levels=c("a", "b")),
-      Freq=c(1L, 2L)
+      x=as.integer64(c(2L, 1L)),
+      y=c("b", "a"),
+      Freq=c(1L, 2L),
+      stringsAsFactors=FALSE
     )
   )
 
@@ -793,9 +795,10 @@ test_that("table return='data.frame' with mixed types returns observed combinati
   expect_identical(
     res_freq_name,
     data.frame(
-      Freq=factor(c("2", "1"), levels=c("1", "2")),
-      y=factor(c("b", "a"), levels=c("a", "b")),
-      Freq.1=c(1L, 2L)
+      Freq=as.integer64(c(2L, 1L)),
+      y=c("b", "a"),
+      Freq.1=c(1L, 2L),
+      stringsAsFactors=FALSE
     )
   )
 
@@ -808,6 +811,157 @@ test_that("table return='data.frame' with mixed types returns observed combinati
   # nunique and method warn
   expect_warning(table(x, y, nunique=10L), "`nunique` is ignored for mixed types", fixed=TRUE)
   expect_warning(table(x, y, method="sorttab"), "`method` is ignored for mixed types", fixed=TRUE)
+})
+
+test_that("table return='data.frame' avoids 2^31 cardinality limit and preserves types", {
+  # 46341^2 = 2,147,488,281 > .Machine$integer.max (2^31 - 1)
+  n_big = 46341L
+  x_big = as.integer64(seq_len(n_big)) + as.integer64("9000000000000000000")
+  y_big = paste0("k", seq_len(n_big))
+  res_big = table(x=x_big, y=y_big, return="data.frame")
+  expect_shape(res_big, dim=c(n_big, 3L))
+  expect_s3_class(res_big$x, "integer64")
+  expect_type(res_big$y, "character")
+  expect_identical(res_big$Freq, rep(1L, n_big))
+
+  # Preserves factor, double, logical, Date, complex, and true 64-bit ordering
+  x64 = as.integer64(c("9223372036854775806", "-9223372036854775807", "0"))
+  f = factor(c("hi", "lo", "hi"), levels=c("lo", "hi"))
+  res_fac = table(x=x64, f=f, return="data.frame")
+  expect_identical(
+    res_fac,
+    data.frame(
+      x=as.integer64(c("-9223372036854775807", "0", "9223372036854775806")),
+      f=factor(c("lo", "hi", "hi"), levels=c("lo", "hi")),
+      Freq=c(1L, 1L, 1L)
+    )
+  )
+
+  d = as.Date(c("2026-01-02", "2026-01-01", "2026-01-02"))
+  res_date = table(x=as.integer64(c(1L, 2L, 1L)), d=d, return="data.frame")
+  expect_identical(
+    res_date,
+    data.frame(x=as.integer64(c(2L, 1L)), d=as.Date(c("2026-01-01", "2026-01-02")), Freq=c(1L, 2L))
+  )
+
+  z = c(2.0+1i, 1.0+2i)
+  res_cplx = table(x=as.integer64(c(1L, 2L)), z=z, return="data.frame")
+  expect_identical(
+    res_cplx,
+    data.frame(x=as.integer64(c(2L, 1L)), z=c(1.0+2i, 2.0+1i), Freq=c(1L, 1L))
+  )
+})
+
+test_that("table return='data.frame' handles exclude, useNA, edge cases, and names", {
+  x = as.integer64(c(1L, 2L, NA, 10L))
+  y = c("a", "b", "a", "b")
+
+  # Default drops NA; useNA="ifany" and exclude=NULL include NA last
+  expect_identical(
+    table(x=x, y=y, return="data.frame"),
+    data.frame(x=as.integer64(c(1L, 2L, 10L)), y=c("a", "b", "b"), Freq=c(1L, 1L, 1L), stringsAsFactors=FALSE)
+  )
+  expect_identical(
+    table(x=x, y=y, useNA="ifany", return="data.frame"),
+    data.frame(
+      x=as.integer64(c(1L, NA, 2L, 10L)),
+      y=c("a", "a", "b", "b"),
+      Freq=c(1L, 1L, 1L, 1L),
+      stringsAsFactors=FALSE
+    )
+  )
+  expect_identical(
+    table(x=x, y=y, exclude=NULL, return="data.frame"),
+    table(x=x, y=y, useNA="ifany", return="data.frame")
+  )
+
+  # Exclude by integer, double (exact vs fractional), character, and factor
+  expect_identical(
+    table(x=x, y=y, exclude=1L, return="data.frame"),
+    data.frame(x=as.integer64(c(NA, 2L, 10L)), y=c("a", "b", "b"), Freq=c(1L, 1L, 1L), stringsAsFactors=FALSE)
+  )
+  expect_identical(
+    table(x=x, y=c(1.5, 2.5, 1.5, 2.5), exclude=c(1.5, 10.0), return="data.frame"),
+    data.frame(x=as.integer64(2L), y=2.5, Freq=1L)
+  )
+  expect_identical(
+    table(x=x, y=y, exclude=factor("10"), return="data.frame"),
+    data.frame(x=as.integer64(c(1L, NA, 2L)), y=c("a", "a", "b"), Freq=c(1L, 1L, 1L), stringsAsFactors=FALSE)
+  )
+  expect_identical(
+    table(x=x, y=y, exclude="a", return="data.frame"),
+    data.frame(x=as.integer64(c(2L, 10L)), y=c("b", "b"), Freq=c(1L, 1L), stringsAsFactors=FALSE)
+  )
+
+  # Contradicting exclude=NA and useNA="always" warns and drops NA
+  expect_warning(
+    {
+      res_contra = table(x=x, y=y, exclude=NA, useNA="always", return="data.frame")
+    },
+    "contradicting",
+    fixed=TRUE
+  )
+  expect_identical(
+    res_contra,
+    data.frame(x=as.integer64(c(1L, 2L, 10L)), y=c("a", "b", "b"), Freq=c(1L, 1L, 1L), stringsAsFactors=FALSE)
+  )
+
+  # Factor inputs: explicit NA levels preserved when exclude missing; NA codes handled without conflating excluded
+  f_na_lev = factor(c("a", "b", NA, "b"), exclude=NULL)
+  expect_identical(
+    table(x=as.integer64(c(1L, 2L, 3L, 2L)), y=f_na_lev, return="data.frame"),
+    data.frame(
+      x=as.integer64(c(1L, 2L, 3L)),
+      y=factor(c("a", "b", NA), levels=c("a", "b", NA), exclude=NULL),
+      Freq=c(1L, 2L, 1L)
+    )
+  )
+  f_na_code = factor(c("a", "b", NA, "a"))
+  expect_identical(
+    table(x=as.integer64(c(1L, 2L, 3L, 4L)), y=f_na_code, exclude="a", return="data.frame"),
+    data.frame(
+      x=as.integer64(c(2L, 3L)),
+      y=factor(c("b", NA), levels=c("a", "b")),
+      Freq=c(1L, 1L)
+    )
+  )
+  f_both_na = c(1L, 2L, NA_integer_, 3L)
+  levels(f_both_na) = c("a", "b", NA)
+  class(f_both_na) = "factor"
+  expect_identical(
+    table(x=as.integer64(1:4), y=f_both_na, useNA="ifany", return="data.frame"),
+    data.frame(
+      x=as.integer64(1:4),
+      y=f_both_na,
+      Freq=rep(1L, 4L)
+    )
+  )
+
+  # Empty, all-excluded, single-row, named vectors, dnn/unnamed fallback, and length mismatch
+  expect_identical(
+    table(x=integer64(), y=character(), return="data.frame"),
+    data.frame(x=integer64(), y=character(), Freq=integer(), stringsAsFactors=FALSE)
+  )
+  expect_identical(
+    table(x=as.integer64(c(NA, NA)), y=c("a", "b"), return="data.frame"),
+    data.frame(x=integer64(), y=character(), Freq=integer(), stringsAsFactors=FALSE)
+  )
+  expect_identical(
+    table(x=as.integer64(c(1L, NA)), y=c("a", "b"), return="data.frame"),
+    data.frame(x=as.integer64(1L), y="a", Freq=1L, stringsAsFactors=FALSE)
+  )
+  x_named = stats::setNames(as.integer64(c(1L, 2L)), c("r1", "r2"))
+  expect_identical(
+    table(x=x_named, y=c("a", "b"), return="data.frame"),
+    data.frame(x=as.integer64(1:2), y=c("a", "b"), Freq=c(1L, 1L), stringsAsFactors=FALSE)
+  )
+  expect_named(table(as.integer64(1:2), c("a", "b"), return="data.frame"), c("Var1", "Var2", "Freq"))
+  expect_named(table(as.integer64(1:2), c("a", "b"), dnn=NULL, return="data.frame"), c("Var1", "Var2", "Freq"))
+  expect_error(
+    table(as.integer64(1:2), c("a", "b", "c"), return="data.frame"),
+    "all arguments must have the same length",
+    fixed=TRUE
+  )
 })
 
 test_that("implicit tests from ?match work", {
