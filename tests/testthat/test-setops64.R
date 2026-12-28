@@ -292,15 +292,12 @@ with_parameters_test_that(
 )
 
 test_that("is.element works with special logic for double", {
-
   expect_identical(is.element(1.5:7, 5:10), base::is.element(1.5:7, 5:10))
   expect_identical(is.element(1.5:7, as.integer64(6:1)), rep(TRUE, 6L))
   expect_identical(is.element(as.integer64(6:1), 1.5:7), rep(TRUE, 6L))
-
 })
 
 test_that("is.element works (additional cases)", {
-
   expect_identical(
     is.element(c(5L, 3L, 5L), c(0L, 2L, 1L, 3L, 6L)),
     base::is.element(c(5L, 3L, 5L), c(0L, 2L, 1L, 3L, 6L))
@@ -318,5 +315,21 @@ test_that("is.element works (additional cases)", {
   expect_true(is.element(NA_integer_, NA))
   expect_true(is.element(NA, NA_integer64_))
   expect_true(is.element(NA_integer64_, NA))
-
 })
+
+with_parameters_test_that(
+  "setdiff and setequal handle factor levels and NAs accurately (promote={promote})",
+  {
+    withr::with_options(list(bit64.promoteInteger64ToCharacter=promote), {
+      # Unused factor level ("2") must not be removed; NA in y must be removed
+      x = as.integer64(c(1L, 2L, NA))
+      y = factor(c("1", NA), levels=c("1", "2"))
+      expect_identical(setdiff(x, y), as.integer64(2L))
+
+      # Non-1-based factor levels must match by label, not integer codes
+      expect_true(setequal(as.integer64(c(10L, 20L)), factor(c("10", "20"))))
+      expect_true(setequal(factor(c("10", "20")), as.integer64(c(10L, 20L))))
+    })
+  },
+  promote=c(FALSE, TRUE)
+)

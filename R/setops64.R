@@ -7,6 +7,16 @@
 # Created: 2026-01-14
 #*/
 
+coerce_for_setop = function(x, target_class) {
+  class_x = class(x)[1L]
+  if (class_x == target_class) return(x)
+  # TODO(#44): remove this special coercion for factor and ordered once
+  # bit64.promoteInteger64ToCharacter=FALSE is removed.
+  if (target_class == "integer64" && class_x %in% c("factor", "ordered"))
+    x = as.character(x)
+  as(x, target_class)
+}
+
 #' @title Set Operations
 #' @description Performs set union, intersection, (asymmetric!) difference, equality and membership on two vectors.
 #'   As soon as an integer64 vector is involved, the operations are performed using integer64 semantics. Otherwise
@@ -36,32 +46,10 @@ union = function(x, y) {
   if (!(is.integer64(x) || is.integer64(y)))
     return(base::union(x, y))
 
-  target_class = target_class(list(x, y))
+  target_class = target_class(list(x, y), forSetOps=TRUE)
   # try using the benefit of integer64 caching, if possible. I.e. call unique() before as().
-  x = unique(x)
-  class_x = class(x)[1L]
-  if (class_x != target_class) {
-    # TODO(#44): remove this special coercion for factor and ordered
-    if (
-      target_class == "integer64"
-      && class_x %in% c("factor", "ordered")
-      && isFALSE(getOption("bit64.promoteInteger64ToCharacter", FALSE))
-    )
-      x = as.character(x)
-    x = as(x, target_class)
-  }
-  y = unique(y)
-  class_y = class(y)[1L]
-  if (class_y != target_class) {
-    # TODO(#44): remove this special coercion for factor and ordered
-    if (
-      target_class == "integer64"
-      && class_y %in% c("factor", "ordered")
-      && isFALSE(getOption("bit64.promoteInteger64ToCharacter", FALSE))
-    )
-      y = as.character(y)
-    y = as(y, target_class)
-  }
+  x = coerce_for_setop(unique(x), target_class)
+  y = coerce_for_setop(unique(y), target_class)
 
   unique(c(x, y))
 }
@@ -73,31 +61,9 @@ intersect = function(x, y) {
   if (!(is.integer64(x) || is.integer64(y)))
     return(base::intersect(x, y))
 
-  target_class = target_class(list(x, y))
-  x = unique(x)
-  class_x = class(x)[1L]
-  if (class_x != target_class) {
-    # TODO(#44): remove this special coercion for factor and ordered
-    if (
-      target_class == "integer64"
-      && class_x %in% c("factor", "ordered")
-      && isFALSE(getOption("bit64.promoteInteger64ToCharacter", FALSE))
-    )
-      x = as.character(x)
-    x = as(x, target_class)
-  }
-  y = unique(y)
-  class_y = class(y)[1L]
-  if (class_y != target_class) {
-    # TODO(#44): remove this special coercion for factor and ordered
-    if (
-      target_class == "integer64"
-      && class_y %in% c("factor", "ordered")
-      && isFALSE(getOption("bit64.promoteInteger64ToCharacter", FALSE))
-    )
-      y = as.character(y)
-    y = as(y, target_class)
-  }
+  target_class = target_class(list(x, y), forSetOps=TRUE)
+  x = coerce_for_setop(unique(x), target_class)
+  y = coerce_for_setop(unique(y), target_class)
 
   x[match(x, y, 0L) > 0L]
 }
@@ -115,11 +81,9 @@ setequal = function(x, y) {
   if (length_x != length_y) return(FALSE)
   if (length_x + length_y == 0L) return(TRUE)
 
-  target_class = target_class(list(x, y))
-  if (class(x)[1L] != target_class)
-    x = as(x, target_class)
-  if (class(y)[1L] != target_class)
-    y = as(y, target_class)
+  target_class = target_class(list(x, y), forSetOps=TRUE)
+  x = coerce_for_setop(x, target_class)
+  y = coerce_for_setop(y, target_class)
 
   !anyNA(match(x, y))
 }
@@ -135,24 +99,10 @@ setdiff = function(x, y) {
     x = unclass(x)
   if (class_x %in% c("factor", "ordered"))
     x = as.character(x)
-  target_class = target_class(list(x, y))
+  target_class = target_class(list(x, y), forSetOps=TRUE)
   x = unique(x)
-  if (class(x)[1L] != target_class)
-    x_match = as(x, target_class)
-  else
-    x_match = x
-  y = unique(y)
-  class_y = class(y)[1L]
-  if (class_y != target_class) {
-    # TODO(#44): remove this special coercion for factor and ordered
-    if (
-      target_class == "integer64"
-      && class_y %in% c("factor", "ordered")
-      && isFALSE(getOption("bit64.promoteInteger64ToCharacter", FALSE))
-    )
-      y = as.character(y)
-    y = as(y, target_class)
-  }
+  x_match = coerce_for_setop(x, target_class)
+  y = coerce_for_setop(unique(y), target_class)
 
   x[match(x_match, y, 0L) == 0L]
 }
@@ -163,30 +113,9 @@ is.element = function(el, set) {
   if (!(is.integer64(el) || is.integer64(set)))
     return(base::is.element(el, set))
 
-  target_class = target_class(list(el, set))
-  class_el = class(el)[1L]
-  if (class_el != target_class) {
-    # TODO(#44): remove this special coercion for factor and ordered
-    if (
-      target_class == "integer64"
-      && class_el %in% c("factor", "ordered")
-      && isFALSE(getOption("bit64.promoteInteger64ToCharacter", FALSE))
-    )
-      el = as.character(el)
-    el = as(el, target_class)
-  }
-  set = unique(set)
-  class_set = class(set)[1L]
-  if (class_set != target_class) {
-    # TODO(#44): remove this special coercion for factor and ordered
-    if (
-      target_class == "integer64"
-      && class_set %in% c("factor", "ordered")
-      && isFALSE(getOption("bit64.promoteInteger64ToCharacter", FALSE))
-    )
-      set = as.character(set)
-    set = as(set, target_class)
-  }
+  target_class = target_class(list(el, set), forSetOps=TRUE)
+  el = coerce_for_setop(el, target_class)
+  set = coerce_for_setop(unique(set), target_class)
 
   match(el, set, 0L) > 0L
 }
