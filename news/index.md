@@ -21,6 +21,11 @@
     [`as.integer64()`](https://bit64.r-lib.org/reference/as.integer64.character.md)
     now emits a warning, which will become an error in the next release.
 
+3.  The default value of option `bit64.promoteInteger64ToCharacter` is
+    now `TRUE`, meaning that `c(as.integer64(1L), "a")` is
+    `c("1", "a")`. See the release notes for 4.8.0. In the next release,
+    it will be a warning to use `FALSE` for this option.
+
 ### NEW FEATURES
 
 1.  `bitwNot`, `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL` and

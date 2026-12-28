@@ -669,11 +669,10 @@ y[1:2,-4]            # subscripting as usual
 #> [2,] <NA> <NA> <NA>
 # cbind.integer64 dispatched on any argument and coerces everything to integer64
 cbind(E=1:3, F=runif(3, 0, 100), G=c("-1","0","1"), y)
-#> integer64
-#>   E F  G  A    B    C    D   
-#> a 1 54 -1 1    2    1    2   
-#> b 2 48 0  <NA> <NA> <NA> <NA>
-#> c 3 80 1  <NA> <NA> <NA> <NA>
+#>   E   F                  G    A   B   C   D  
+#> a "1" "54.824284161441"  "-1" "1" "2" "1" "2"
+#> b "2" "48.7054299097508" "0"  NA  NA  NA  NA 
+#> c "3" "80.809179879725"  "1"  NA  NA  NA  NA 
 
 message("Using integer64 in data.frame")
 #> Using integer64 in data.frame
