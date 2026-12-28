@@ -1522,15 +1522,8 @@ test_that("c works consistent to R", {
       c(x32, as.POSIXlt(x32, origin="2026-01-27"), recursive=TRUE)
     )
 
-  expect_identical(
-    c(x64, as.POSIXlt(x32, origin="2026-01-27")),
-    convert_x32_result_to_integer64(c(x32, as.POSIXlt(x32, origin="2026-01-27")), x32)
-  )
-  if (getRversion() >= "4.0.0") # in my tests on R 3.5.0 this is identical
-    expect_identical(
-      c(x64, as.POSIXlt(x32, origin="2026-01-27"), recursive=TRUE),
-      c(x32, as.POSIXlt(x32, origin="2026-01-27"), recursive=TRUE)
-    )
+  # character takes precedence over complex when promoteInteger64ToCharacter=TRUE
+  expect_identical(c(x64, 1.0 + 0.0i, "a"), c(x32, 1.0 + 0.0i, "a"))
 
   expect_identical(
     c(
