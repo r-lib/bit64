@@ -673,7 +673,7 @@ test_that("seq method works analogously to integer: 1 (length 0) argument", {
 
   # R 4.5.0 (r87510) unified base::seq.default()'s 'length.out' message with from/to/by
   skip_unless_r(">= 4.5.0")
-  expect_error(seq(length.out=n64), tryCatch(seq(length.out=n32), error=conditionMessage), fixed=TRUE)
+  expect_same_error(seq(length.out=n64), seq(length.out=n32))
 })
 
 test_that("seq method works analogously to integer: 1 (length 2) argument", {
