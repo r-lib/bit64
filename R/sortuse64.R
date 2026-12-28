@@ -538,8 +538,8 @@ sortorderrnk.integer64 = function(sorted, order, na.count, ...) {
 }
 
 validate_qtl_type = function(type) {
-  if (length(type) != 1L || is.na(type) || !is.numeric(type) || !(type %in% c(0L, 7L)))
-    stop("only type == 0 ('qtile') and type == 7 supported")
+  if (length(type) != 1L || is.na(type) || !is.numeric(type) || !(type %in% 0:9))
+    stop("'type' must be an integer in 0..9")
   as.integer(type)
 }
 
@@ -585,10 +585,35 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
   if (type == 0L) {
     return(fetch(round(1L + probs * (n - 1L))))
   }
-  sel = 1.0 + probs * (n - 1L)
-  lo_idx = floor(sel)
-  hi_idx = ceiling(sel)
-  ret = .Call(C_interp_integer64, fetch(lo_idx), fetch(hi_idx), sel - lo_idx)
+  if (type <= 3L) {
+    fuzz = 4.0 * .Machine$double.eps
+    nppm = if (type == 3L) n * probs - 0.5 else n * probs
+    j = floor(nppm * (1.0 + fuzz))
+    if (type == 1L) {
+      return(fetch(pmin(pmax(j + as.integer(nppm > j), 1L), n)))
+    }
+    if (type == 3L) {
+      return(fetch(pmin(pmax(j + as.integer(nppm != j | (j %% 2L) == 1L), 1L), n)))
+    }
+    above_j = nppm > j
+    lo_idx = pmin(pmax(j + as.integer(above_j), 1L), n)
+    hi_idx = pmin(pmax(j + 1L, 1L), n)
+    h = rep(0.5, np)
+    h[which(above_j)] = 0.0
+    h[is.na(probs)] = NA_real_
+  } else {
+    fuzz = if (type == 7L) 0.0 else 4.0 * .Machine$double.eps
+    a = c(0.0, 0.5, 0.0, 1.0, 1.0 / 3.0, 3.0 / 8.0)[type - 3L]
+    b = c(1.0, 0.5, 0.0, 1.0, 1.0 / 3.0, 3.0 / 8.0)[type - 3L]
+    nppm = a + probs * (n + 1.0 - a - b)
+    j = floor(nppm * (1.0 + fuzz))
+    h = nppm - j
+    if (fuzz > 0.0)
+      h[which(h < fuzz)] = 0.0
+    lo_idx = pmin(pmax(j, 1L), n)
+    hi_idx = pmin(pmax(j + 1L, 1L), n)
+  }
+  ret = .Call(C_interp_integer64, fetch(lo_idx), fetch(hi_idx), h)
   oldClass(ret) = "integer64"
   ret
 }
@@ -599,9 +624,10 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
 sortqtl = function(sorted, na.count, probs, ...) UseMethod("sortqtl")
 
 #' @rdname sortnut
-#' @param type An integer selecting the quantile algorithm: `7` (default,
-#'   linear interpolation matching [stats::quantile()] rounded to even) or `0`
-#'   (legacy non-interpolating index rounding).
+#' @param type An integer between `0` and `9` selecting the quantile algorithm:
+#'   `1` through `9` match [stats::quantile()] (with default `7`, rounding
+#'   non-integer interpolated values to even `integer64`), and `0` selects the
+#'   legacy non-interpolating index rounding.
 #' @export
 sortqtl.integer64 = function(sorted, na.count, probs, type=7L, ...) {
   withCallingHandlers_and_choose_call(

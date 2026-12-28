@@ -182,9 +182,10 @@ with the number of \code{NA}s, these are coded with \code{NA}}
 
 \item{probs}{vector of probabilities in \verb{[0..1]} for which we seek quantiles}
 
-\item{type}{An integer selecting the quantile algorithm: \code{7} (default,
-linear interpolation matching \code{\link[stats:quantile]{stats::quantile()}} rounded to even) or \code{0}
-(legacy non-interpolating index rounding).}
+\item{type}{An integer between \code{0} and \code{9} selecting the quantile algorithm:
+\code{1} through \code{9} match \code{\link[stats:quantile]{stats::quantile()}} (with default \code{7}, rounding
+non-integer interpolated values to even \code{integer64}), and \code{0} selects the
+legacy non-interpolating index rounding.}
 }
 \value{
 see details

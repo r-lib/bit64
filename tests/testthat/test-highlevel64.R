@@ -332,7 +332,7 @@ test_that("sorting methods work", {
   expect_identical(quantile(x100, names=FALSE), as.integer64(c(100L, 2575L, 5050L, 7525L, 10000L)))
   expect_identical(quantile(x100, type=0L, names=FALSE), as.integer64(c(100L, 2600L, 5000L, 7500L, 10000L)))
 
-  expect_error(quantile(x, type=3L), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
+  expect_error(quantile(x, type=10L), "'type' must be an integer in 0..9", fixed=TRUE)
   expect_error(quantile(NA_integer64_), "missing values not allowed")
 
   x = as.integer64(1:100)

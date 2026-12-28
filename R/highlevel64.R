@@ -2731,6 +2731,8 @@ prank.integer64 = function(x, method = NULL, ...) {
 #'   linearly interpolate between adjacent order statistics like
 #'   [stats::quantile()]'s default `type=7`, rounding non-integer results to the
 #'   nearest `integer64` using IEC 60559 round-to-even (matching [round()]).
+#'   All nine Hyndman & Fan algorithms (`type=1` through `type=9`) from
+#'   [stats::quantile()] are supported.
 #'
 #' Pass `type=0` to `qtile()`, `quantile.integer64()`, `sortqtl()`, or
 #'   `orderqtl()` for the legacy non-interpolating algorithm, which selects
@@ -2773,9 +2775,10 @@ qtile = function(x, probs = seq(0.0, 1.0, 0.25), ...) UseMethod("qtile")
 #' @rdname qtile
 #' @param names logical; if `TRUE`, the result has a `names` attribute. Set to `FALSE` for speedup with many probs.
 #' @param method NULL for automatic method selection or a suitable low-level method, see details
-#' @param type An integer selecting the quantile algorithm: `7` (default,
-#'   matching [stats::quantile()] with round-to-even to `integer64`) or `0`
-#'   (legacy non-interpolating index rounding).
+#' @param type An integer between `0` and `9` selecting the quantile algorithm:
+#'   `1` through `9` match [stats::quantile()] (default `7`, rounding non-integer
+#'   interpolated results to even `integer64`), and `0` selects the legacy
+#'   non-interpolating index rounding.
 #' @export
 qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method = NULL, type = 7L, ...) {
   withCallingHandlers_and_choose_call({

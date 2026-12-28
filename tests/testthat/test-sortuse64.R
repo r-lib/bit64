@@ -266,12 +266,13 @@ test_that("sortqtl and orderqtl handle type=0, empty inputs, and invalid argumen
   expect_identical(sortqtl(x, 0L, numeric()), integer64())
   expect_identical(sortqtl(integer64(), 0L, c(0.0, 0.5, 1.0)), rep(NA_integer64_, 3L))
   expect_identical(orderqtl(NA_integer64_, 1L, 1L, c(0.0, 0.5)), rep(NA_integer64_, 2L))
-  expect_error(sortqtl(x, 0L, 0.5, type=1L), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
-  expect_error(sortqtl(x, 0L, 0.5, type=7.5), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
-  expect_error(sortqtl(x, 0L, 0.5, type=NA_integer_), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
-  expect_error(sortqtl(x, 0L, 0.5, type="7"), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
-  expect_error(sortqtl(x, 0L, 0.5, type=TRUE), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
-  expect_error(sortqtl(x, 0L, 0.5, type=c(0L, 7L)), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type=10L), "'type' must be an integer in 0..9", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type=-1L), "'type' must be an integer in 0..9", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type=7.5), "'type' must be an integer in 0..9", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type=NA_integer_), "'type' must be an integer in 0..9", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type="7"), "'type' must be an integer in 0..9", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type=TRUE), "'type' must be an integer in 0..9", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type=c(0L, 7L)), "'type' must be an integer in 0..9", fixed=TRUE)
   expect_same_error(sortqtl(x, 0L, -0.1), quantile(1:3, probs=-0.1))
   expect_same_error(orderqtl(x, 1:2, 0L, 1.1), quantile(1:3, probs=1.1))
   expect_identical(sortqtl(x, 0L, c(-1e-16, 1.0 + 1e-16)), x)
@@ -368,3 +369,39 @@ test_that("quantile, median, qtile, sortqtl, and orderqtl attribute conditions t
   expect_identical(conditionCall(warn_med)[[1L]], as.name("median"))
   remcache(xc)
 })
+
+with_parameters_test_that(
+  "quantile, sortqtl, and orderqtl match stats::quantile() across type=1:9",
+  {
+    x32 = as.integer(x)
+    x64 = as.integer64(x32)
+    probs = c(0.0, 0.1, 0.25, 0.375, 0.5, 0.625, 0.75, 0.9, 1.0, NA_real_)
+    expected = stats::quantile(x32, probs=probs, na.rm=TRUE, type=type)
+    expected = setNames(as.integer64(round(expected)), names(expected))
+
+    expect_identical(quantile(x64, probs=probs, na.rm=TRUE, type=type), expected)
+    expect_identical(qtile(x64, probs=probs, method="orderqtl", type=type), expected)
+  },
+  .cases = expand.grid(
+    type = 1:9,
+    x = I(list(
+      42L,
+      1:2,
+      1:4,
+      c(-5L, -2L, 0L, 2L, 7L, NA_integer_, 2L),
+      100L * (1:100)
+    ))
+  )
+)
+
+with_parameters_test_that(
+  "quantile handles 64-bit wide spans without overflow for type={type}",
+  {
+    lim = lim.integer64()
+    q = quantile(lim, probs=c(0.0, 0.25, 0.5, 0.75, 1.0), names=FALSE, type=type)
+    expect_false(anyNA(q))
+    expect_identical(q[1L], lim[1L])
+    expect_identical(q[5L], lim[2L])
+  },
+  type = 1:9
+)
