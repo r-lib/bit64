@@ -82,3 +82,21 @@ test_that("complete.cases() handles empty inputs and error parity with stats::co
   expect_same_error(complete.cases(as.integer64(1:3), 1:2), stats::complete.cases(1:3, 1:2))
   expect_same_error(complete.cases(new.env()), stats::complete.cases(new.env()))
 })
+
+test_that(": dispatches to integer64 when only the second argument is integer64", {
+  expect_identical(1L:as.integer64(5L), as.integer64(1:5))
+  expect_identical(5L:as.integer64(1L), as.integer64(5:1))
+  expect_identical(1.0:as.integer64(5L), as.integer64(1:5))
+  expect_identical("1":as.integer64(5L), as.integer64(1:5))
+  expect_warning(
+    expect_identical(1.5:as.integer64(3L), as.integer64(1:3)),
+    "argument 'from' is coerced to integer64",
+    fixed=TRUE
+  )
+  expect_error(NA:as.integer64(5L), "NA/NaN argument", fixed=TRUE)
+  expect_error(integer():as.integer64(5L), "argument of length 0", fixed=TRUE)
+
+  # Non-integer64 default dispatch stays intact
+  expect_identical(1L:5L, base::`:`(1L, 5L))
+  expect_identical(factor("a"):factor("b"), base::`:`(factor("a"), factor("b")))
+})

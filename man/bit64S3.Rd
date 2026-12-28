@@ -74,8 +74,8 @@ methods for \code{\link[=integer64]{integer64()}}:
 \note{
 \itemize{
 \item \code{\link[=is.double]{is.double()}} returns \code{FALSE} for \code{\link{integer64}}
-\item \code{\link{:}} currently only dispatches at its first argument, thus
-\code{as.integer64(1):9} works but \code{1:as.integer64(9)} doesn't
+\item \code{\link{:}} dispatches to \code{\link{integer64}} when either argument is \code{\link{integer64}},
+so both \code{as.integer64(1):9} and \code{1:as.integer64(9)} work when \code{bit64} is attached
 \item \code{\link[=match]{match()}} currently only dispatches at its first argument and expects
 its second argument also to be integer64, otherwise throws an error.
 Beware of something like \code{match(2, as.integer64(0:3))}
@@ -89,6 +89,7 @@ one raises an error
 \examples{
 is.double(as.integer64(1))
 as.integer64(1):9
+1:as.integer64(9)
 match(as.integer64(2), as.integer64(0:3))
 as.integer64(2) \%in\% as.integer64(0:3)
 
