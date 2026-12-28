@@ -1330,7 +1330,7 @@ is_lossless_seq_arg = function(arg, allow_char=TRUE) {
   if (is.integer(arg) || is.integer64(arg)) return(TRUE)
   if (is.na(arg)) return(TRUE)
   if (is.double(arg)) {
-    return(arg %% 1.0 == 0.0 && abs(arg) <= .Machine$double.base^.Machine$double.digits)
+    return(abs(arg) <= .Machine$double.base^.Machine$double.digits && trunc(arg) == arg)
   }
   if (allow_char && is.character(arg)) {
     arg = trimws(arg)
@@ -1412,10 +1412,10 @@ seq_fits_integer64 = function(start, step, n_steps) {
 #' @param ... ignored
 #' @details
 #'   `seq.integer64` coerces its arguments `from`, `to`, and `by` to `integer64`,
-#'   warning when coercion may lose information (e.g., fractional `double`,
-#'   `double` values exceeding [`.Machine$double.base^.Machine$double.digits`][.Machine],
-#'   or non-numeric inputs other than exact integer strings for `from`/`to`).
-#'   Consistency with [seq()] is typically
+#'   warning when coercion may lose information, such as fractional `double`
+#'   values, `double` values exceeding `2^53` (consult [`.Machine`] for exact
+#'   machine values), or non-numeric inputs other than exact integer strings
+#'   for `from`/`to`. Consistency with [seq()] is typically
 #'   maintained, though results may differ when mixing `integer64` and `double`
 #'   inputs, for the same reason that any arithmetic with these mixed types can
 #'   be ambiguous. Whereas `seq(1L, 10L, length.out=8L)` can back up to double
