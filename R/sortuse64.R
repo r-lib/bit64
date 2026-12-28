@@ -537,22 +537,50 @@ sortorderrnk.integer64 = function(sorted, order, na.count, ...) {
   )
 }
 
+validate_qtl_type = function(type) {
+  if (length(type) != 1L || is.na(type) || !is.numeric(type) || !(type %in% c(0L, 7L)))
+    stop("only type == 0 ('qtile') and type == 7 supported")
+  as.integer(type)
+}
+
+compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
+  type = validate_qtl_type(type)
+  np = length(probs)
+  if (!np)
+    return(integer64())
+  n = length(x) - na.count # nvalid
+  if (n <= 0L)
+    return(rep(NA_integer64_, np))
+  if (type == 0L) {
+    idx = na.count + round(1L + probs * (n - 1L))
+    return(if (is.null(order)) x[idx] else x[order[idx]])
+  }
+  sel = 1.0 + probs * (n - 1L)
+  lo_idx = floor(sel)
+  hi_idx = ceiling(sel)
+  if (is.null(order)) {
+    lo = x[na.count + lo_idx]
+    hi = x[na.count + hi_idx]
+  } else {
+    lo = x[order[na.count + lo_idx]]
+    hi = x[order[na.count + hi_idx]]
+  }
+  ret = .Call(C_interp_integer64, lo, hi, sel - lo_idx)
+  oldClass(ret) = "integer64"
+  ret
+}
+
 #' @rdname sortnut
 #' @param probs vector of probabilities in `[0..1]` for which we seek quantiles
 #' @export
 sortqtl = function(sorted, na.count, probs, ...) UseMethod("sortqtl")
 
 #' @rdname sortnut
+#' @param type quantile algorithm: `7` (default, linear interpolation matching
+#'   [stats::quantile()] rounded to even) or `0` (legacy non-interpolating index rounding)
 #' @export
-sortqtl.integer64 = function(sorted, na.count, probs, ...) {
-  n = length(sorted) - na.count  # nvalid
-  sel = na.count + (1L + probs * (n-1L))
-  idx = matrix(c(floor(sel), ceiling(sel)), nrow=2L, byrow=TRUE)
-  neighboring_values = matrix(sorted[idx], nrow=2L)
-  ret = neighboring_values[1L,] + (neighboring_values[2L,] - neighboring_values[1L,])*(sel%%1)
-  # TODO(#31): Remove this once `[` can return NA for integer64 directly
-  ret[is.na(probs)] = NA
-  ret
+sortqtl.integer64 = function(sorted, na.count, probs, type=7L, ...) {
+  compute_qtl(sorted, na.count, probs, type=type)
 }
 
 #' @rdname sortnut
@@ -561,13 +589,6 @@ orderqtl = function(table, order, na.count, probs, ...) UseMethod("orderqtl")
 
 #' @rdname sortnut
 #' @export
-orderqtl.integer64 = function(table, order, na.count, probs, ...) {
-  n = length(table) - na.count  # nvalid
-  sel = na.count + (1L + probs * (n-1L))
-  idx = matrix(c(floor(sel), ceiling(sel)), nrow=2L, byrow=TRUE)
-  neighboring_values = matrix(table[order[idx]], nrow=2L)
-  ret = neighboring_values[1L,] + (neighboring_values[2L,] - neighboring_values[1L,])*(sel%%1)
-  # TODO(#31): Remove this once `[` can return NA for integer64 directly
-  ret[is.na(probs)] = NA
-  ret
+orderqtl.integer64 = function(table, order, na.count, probs, type=7L, ...) {
+  compute_qtl(table, na.count, probs, type=type, order=order)
 }

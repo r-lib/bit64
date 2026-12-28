@@ -141,11 +141,11 @@ sortorderrnk(sorted, order, na.count, ...)
 
 sortqtl(sorted, na.count, probs, ...)
 
-\method{sortqtl}{integer64}(sorted, na.count, probs, ...)
+\method{sortqtl}{integer64}(sorted, na.count, probs, type = 7L, ...)
 
 orderqtl(table, order, na.count, probs, ...)
 
-\method{orderqtl}{integer64}(table, order, na.count, probs, ...)
+\method{orderqtl}{integer64}(table, order, na.count, probs, type = 7L, ...)
 }
 \arguments{
 \item{sorted}{a sorted \code{\link{integer64}} vector}
@@ -181,6 +181,9 @@ with the number of \code{NA}s, these are coded with \code{NA}}
 \item{na.count}{the number of \code{NA}s, needed for this low-level function algorithm}
 
 \item{probs}{vector of probabilities in \verb{[0..1]} for which we seek quantiles}
+
+\item{type}{quantile algorithm: \code{7} (default, linear interpolation matching
+\code{\link[stats:quantile]{stats::quantile()}} rounded to even) or \code{0} (legacy non-interpolating index rounding)}
 }
 \value{
 see details

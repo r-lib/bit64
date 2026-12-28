@@ -1192,12 +1192,7 @@ optimizer64 = function(nsmall=2L^16L,
         p = quantile(x, type=7L, na.rm=TRUE)
       })[3L]
       p2 = p
-      roundToBigger = function(x) {
-        res = round(x)
-        res[x%%1 == 0.5] = ceiling(x[x%%1 == 0.5])
-        res
-      }
-      p = as.integer64(roundToBigger(p2))
+      p = as.integer64(round(p2))
       names(p) = names(p2)
 
       x = as.integer64(x)
@@ -2727,16 +2722,18 @@ prank.integer64 = function(x, method = NULL, ...) {
 #'
 #' @details
 #'
-#' Functions `quantile.integer64` with `type=0` and `median.integer64` are
-#'   convenience wrappers to `qtile`.
+#' Functions `quantile.integer64` and `median.integer64` are convenience wrappers
+#'   to `qtile`.
 #'
-#' Function `qtile` behaves very similar to `quantile.default` with `type=1`
-#'   in that it only returns existing values, it is mostly symmetric but it is
-#'   using 'round' rather than 'floor'.
+#' By default (`type=7`), `qtile`, `quantile.integer64`, and `median.integer64`
+#'   linearly interpolate between adjacent order statistics like
+#'   [stats::quantile()]'s default `type=7`, rounding non-integer results to the
+#'   nearest `integer64` using IEC 60559 round-to-even (matching [round()]).
+#'   Interpolation is performed without signed 64-bit overflow or `double`
+#'   precision loss.
 #'
-#' Note that this implies that `median.integer64` does not interpolate for even
-#'   number of values (interpolation would create values that could not be
-#'   represented as 64-bit integers).
+#' Pass `type=0` for the legacy non-interpolating algorithm, which selects
+#'   existing elements from `x` at `round(1 + probs * (n - 1))`.
 #'
 #' This function automatically chooses from several low-level functions
 #'   considering the size of `x` and the availability of a cache.
@@ -2748,8 +2745,8 @@ prank.integer64 = function(x, method = NULL, ...) {
 #' @return
 #' `prank` returns a numeric vector of the same length as `x`.
 #'
-#' `qtile` returns a vector with elements from `x`
-#'   at the relative positions specified by `probs`.
+#' `qtile` returns an `integer64` vector of quantiles at the relative positions
+#'   specified by `probs`.
 #' @seealso [rank.integer64()] for simple ranks and [quantile()] for quantiles.
 #' @examples
 #' x <- as.integer64(sample(c(rep(NA, 9), 1:9), 32, TRUE))
@@ -2767,20 +2764,20 @@ qtile = function(x, probs = seq(0.0, 1.0, 0.25), ...) UseMethod("qtile")
 #' @rdname qtile
 #' @param names logical; if `TRUE`, the result has a `names` attribute. Set to `FALSE` for speedup with many probs.
 #' @param method NULL for automatic method selection or a suitable low-level method, see details
+#' @param type an integer selecting the quantile algorithm: `7` (default, matching
+#'   [stats::quantile()] with round-to-even to `integer64`) or `0` (legacy non-interpolating
+#'   index rounding)
 #' @export
-qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method = NULL, ...) {
-  if (any(is.na(probs) | probs<0.0 | probs>1.0))
-    stop("p outside [0, 1]")
+qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method = NULL, type = 7L, ...) {
+  type = validate_qtl_type(type)
+  eps = 100.0 * .Machine$double.eps
+  p_ok = !is.na(probs)
+  if (any(p_ok & (probs < -eps | probs > 1.0 + eps)))
+    stop("'probs' outside [0,1]", domain="R-stats")
+  probs = pmax(0.0, pmin(1.0, probs))
   cache_env = cache(x)
   if (is.null(method)) {
-    if (is.null(cache_env))
-      method = "sortqtl"
-    else if (!is.null(cache_env$sort))
-      method = "sortqtl"
-    else if (!is.null(cache_env$order))
-      method = "orderqtl"
-    else
-      method = "sortqtl"
+    method = if (!is.null(cache_env) && is.null(cache_env$sort) && !is.null(cache_env$order)) "orderqtl" else "sortqtl"
   }
   method = match.arg(method, c("sortqtl", "orderqtl"))
   switch(method,
@@ -2792,7 +2789,7 @@ qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method 
         s <- get("sort", cache_env, inherits=FALSE)
         na.count <- get("na.count", cache_env, inherits=FALSE)
       }
-      qs = sortqtl(s, na.count, probs)
+      qs = sortqtl(s, na.count, probs, type=type)
     },
     orderqtl={
       if (is.null(cache_env) || is.null(cache_env$order)) {
@@ -2802,35 +2799,32 @@ qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method 
         o <- get("order", cache_env, inherits=FALSE)
         na.count <- get("na.count", cache_env, inherits=FALSE)
       }
-      qs = orderqtl(x, o, na.count, probs)
+      qs = orderqtl(x, o, na.count, probs, type=type)
     }
   )
-  if (names) {
-    np = length(probs)
+  np = length(probs)
+  if (names && np > 0L) {
     dig = max(2L, getOption("digits"))
-    names(qs) <- paste0(
-      if (np < 100L)
-        formatC(100.0 * probs, format = "fg", width = 1L, digits = dig)
-      else
-        format(100.0 * probs, trim = TRUE, digits = dig),
-      "%"
-    )
+    if (np < 100L) {
+      nms = paste0(formatC(100.0 * probs, format = "fg", width = 1L, digits = dig), "%")
+    } else {
+      nms = paste0(format(100.0 * probs, trim = TRUE, digits = dig), "%")
+    }
+    nms[!p_ok] = ""
+    names(qs) = nms
   }
   qs
 }
 
 #' @rdname qtile
-#' @param type an integer selecting the quantile algorithm, currently only
-#'   0 is supported, see details
 #' @param na.rm logical; if `TRUE`, any `NA` and `NaN`'s are removed from
 #'   `x` before the quantiles are computed.
 #' @export
-quantile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), na.rm = FALSE, names = TRUE, type=0L, ...) {
-  if (type[[1L]]!=0L)
-    stop("only type==0 ('qtile') supported")
+quantile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), na.rm = FALSE, names = TRUE, type=7L, ...) {
+  type = validate_qtl_type(type)
   if (!na.rm && na.count(x)>0L)
     stop("missing values not allowed with 'na.rm='==FALSE")
-  qtile(x, probs = probs, na.rm = na.rm, names = names, ...)
+  qtile(x, probs = probs, names = names, type = type, ...)
 }
 
 #' @rdname qtile
@@ -2838,7 +2832,7 @@ quantile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), na.rm = FALSE, nam
 median.integer64 = function(x, na.rm=FALSE, ...) {
   if (!na.rm && na.count(x)>0L) return(NA_integer64_)
   if (!length(x)) return(NA_integer64_)
-  qtile(x, probs = 0.5, na.rm = na.rm, names = FALSE)
+  qtile(x, probs = 0.5, names = FALSE, type = 7L)
 }
 
 #' @rdname qtile

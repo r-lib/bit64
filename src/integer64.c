@@ -14,9 +14,10 @@
 
 #include <ctype.h>
 #include <stdio.h>
-#include <math.h> // floor
+#include <math.h> // floor, frexp, ldexp
 #include <stdint.h>
 #include <stdlib.h> // strtoll
+#include <string.h> // memcpy
 #include <errno.h> // ERANGE
 
 #include <R.h>
@@ -1234,5 +1235,77 @@ SEXP rowsum_integer64(SEXP x_, SEXP nr_, SEXP nc_, SEXP g_idx_, SEXP ng_, SEXP n
     }
   }
   if (naflag) warning(INTEGER64_OVERFLOW_WARNING);
+  return ret_;
+}
+
+static inline long long interp_one_integer64(long long lo, long long hi, double h) {
+  if (ISNAN(h)) {
+    return NA_INTEGER64;
+  }
+  if (h == 0.0 || lo == hi) {
+    return lo;
+  }
+  const uint64_t low32_mask = 0xFFFFFFFFULL;
+  const uint64_t high_bit_mask = 1ULL << 63;
+  uint64_t diff = (uint64_t) hi - (uint64_t) lo;
+
+  int exp;
+  double frac = frexp(h, &exp);
+  uint64_t m = (uint64_t) ldexp(frac, 53);
+  int shift = 53 - exp;
+
+  // Exact 64x53 -> 128-bit unsigned product P = diff * m = (p_hi << 64) | p_lo,
+  // avoiding signed overflow and 53-bit long double loss on ARM64/MSVC.
+  // Example: lo = -2^63 + 1, hi = 2^63 - 1, h = 0.25 -> diff = 2^64 - 2,
+  //   m = 2^52, shift = 54, P / 2^54 = 2^62 - 0.5 -> base = -2^62 (even),
+  //   tie rounds to even = -2^62.
+  uint64_t a0 = diff & low32_mask;
+  uint64_t a1 = diff >> 32;
+  uint64_t b0 = m & low32_mask;
+  uint64_t b1 = m >> 32;
+  uint64_t p00 = a0 * b0;
+  uint64_t p01 = a0 * b1;
+  uint64_t p10 = a1 * b0;
+  uint64_t p11 = a1 * b1;
+  uint64_t mid = (p00 >> 32) + (p01 & low32_mask) + (p10 & low32_mask);
+  uint64_t p_lo = (p00 & low32_mask) | (mid << 32);
+  uint64_t p_hi = p11 + (p01 >> 32) + (p10 >> 32) + (mid >> 32);
+
+  uint64_t k, half_bit, rem_low;
+  if (shift < 64) {
+    k = (p_hi << (64 - shift)) | (p_lo >> shift);
+    half_bit = (p_lo >> (shift - 1)) & 1ULL;
+    rem_low = p_lo & ((1ULL << (shift - 1)) - 1ULL);
+  } else if (shift == 64) {
+    k = p_hi;
+    half_bit = (p_lo & high_bit_mask) != 0ULL;
+    rem_low = p_lo & (high_bit_mask - 1ULL);
+  } else {
+    int s2 = shift - 64;
+    k = p_hi >> s2;
+    half_bit = (p_hi >> (s2 - 1)) & 1ULL;
+    rem_low = (p_hi & ((1ULL << (s2 - 1)) - 1ULL)) | p_lo;
+  }
+
+  uint64_t ubase = (uint64_t) lo + k;
+  long long base;
+  memcpy(&base, &ubase, sizeof(base));
+  if (half_bit && (rem_low != 0ULL || (base & 1LL))) {
+    base += 1;
+  }
+  return base;
+}
+
+SEXP interp_integer64(SEXP lo_, SEXP hi_, SEXP h_) {
+  R_xlen_t n = XLENGTH(h_);
+  SEXP ret_ = PROTECT(allocVector(REALSXP, n));
+  const long long *lo = (const long long *) REAL_RO(lo_);
+  const long long *hi = (const long long *) REAL_RO(hi_);
+  const double *h = REAL_RO(h_);
+  long long *ret = (long long *) REAL(ret_);
+  for (R_xlen_t i = 0; i < n; i++) {
+    ret[i] = interp_one_integer64(lo[i], hi[i], h[i]);
+  }
+  UNPROTECT(1);
   return ret_;
 }

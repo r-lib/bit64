@@ -198,21 +198,73 @@ test_that("orderdup and sortorderdup edge cases", {
   expect_identical(sortorderdup(sorted, seq_along(sorted)), c(FALSE, TRUE, FALSE, TRUE, FALSE))
 })
 
-with_parameters_test_that("quantile, median", {
+with_parameters_test_that(
+  "quantile, median, sortqtl, and orderqtl match base R type=7 rounded to even",
+  {
     x32 = as.integer(x)
     x64 = as.integer64(x32)
-    convert_x32_result_to_integer64 = function(x) {
-      myRound = function(x) {res = round(x); res[x%%1 == 0.5] = ceiling(x[x%%1 == 0.5]); res}
-      setNames(as.integer64(myRound(x)), names(x))
-    }
-    expect_identical(quantile(x64, probs=probs, na.rm=TRUE), convert_x32_result_to_integer64(quantile(x32, probs=probs, na.rm=TRUE)))
-    expect_identical(median(x64, na.rm=TRUE), convert_x32_result_to_integer64(median(x32, na.rm=TRUE)))
-  }, .cases = expand.grid(
-    x = I(list(c(1, 5, 7, NA, 1), c(1, 5, 7, NA, 1), 1:2, 1:3, c(1, 3), c(-5, -2, 0, 2))), 
-    probs = I(list(c(0, 0.25, 0.5, 0.75, 1), c(0.1, 0.6, 0.9)))
+    q_expected = stats::quantile(x32, probs=probs, na.rm=TRUE, type=7L)
+    q_expected = setNames(as.integer64(round(q_expected)), names(q_expected))
+    m_expected = as.integer64(round(stats::median(x32, na.rm=TRUE)))
+
+    expect_identical(quantile(x64, probs=probs, na.rm=TRUE), q_expected)
+    expect_identical(median(x64, na.rm=TRUE), m_expected)
+
+    s = bit::clone(x64)
+    na_cnt = bit::ramsort(s, na.last=FALSE)
+    expect_identical(sortqtl(s, na_cnt, probs), unname(q_expected))
+
+    o = seq_along(x64)[]
+    na_cnt_o = bit::ramorder(x64, o, na.last=FALSE)
+    expect_identical(orderqtl(x64, o, na_cnt_o, probs), unname(q_expected))
+  },
+  .cases = expand.grid(
+    x = I(list(
+      c(1L, 5L, 7L, NA_integer_, 1L),
+      1:2,
+      2:3,
+      -2:-1,
+      -3:-2,
+      1:3,
+      c(1L, 3L),
+      c(-5L, -2L, 0L, 2L),
+      42L
+    )),
+    probs = I(list(c(0.0, 0.25, 0.5, 0.75, 1.0), c(0.1, 0.6, 0.9), c(0.5, NA_real_)))
   )
 )
 
-test_that("special median", {
-    expect_identical(median(as.integer64(c("1152921504606846976", "1152921504606847232"))), as.integer64("1152921504606847104"))
+test_that("median and quantile maintain 64-bit precision and avoid overflow", {
+  # 2^60 and 2^60 + 256: exact midpoint is 2^60 + 128 (lost in double)
+  expect_identical(
+    median(as.integer64(c("1152921504606846976", "1152921504606847232"))),
+    as.integer64("1152921504606847104")
+  )
+  # Large diff > 2^53 must stay exact even on 53-bit long double platforms (ARM64/MSVC)
+  expect_identical(
+    median(as.integer64(c("0", "9000000000000000002"))),
+    as.integer64("4500000000000000001")
+  )
+  # Full 64-bit span [-2^63 + 1, 2^63 - 1] must not overflow diff = hi - lo
+  lim = lim.integer64()
+  expect_identical(median(lim), as.integer64(0L))
+  expect_identical(
+    quantile(lim, names=FALSE),
+    as.integer64(c(lim[1L], "-4611686018427387904", 0L, "4611686018427387904", lim[2L]))
+  )
+  # Small fractional weights covering shift == 64 (2^-12) and shift > 64 (2^-20)
+  expect_identical(quantile(as.integer64(c(0L, 8192L)), probs=1.0 / 4096.0, names=FALSE), as.integer64(2L))
+  expect_identical(quantile(as.integer64(c(0L, 2048L)), probs=1.0 / 4096.0, names=FALSE), as.integer64(0L))
+  expect_identical(quantile(as.integer64(c(1L, 2049L)), probs=1.0 / 4096.0, names=FALSE), as.integer64(2L))
+  expect_identical(quantile(as.integer64(c(0L, 2.0^20.0)), probs=2.0^-20.0, names=FALSE), as.integer64(1L))
+})
+
+test_that("sortqtl and orderqtl handle type=0, empty inputs, and invalid type", {
+  x = as.integer64(c(1L, 3L))
+  expect_identical(sortqtl(x, 0L, 0.5, type=0L), as.integer64(3L))
+  expect_identical(orderqtl(x, 1:2, 0L, 0.5, type=0L), as.integer64(3L))
+  expect_identical(sortqtl(x, 0L, numeric()), integer64())
+  expect_identical(sortqtl(integer64(), 0L, c(0.0, 0.5, 1.0)), rep(NA_integer64_, 3L))
+  expect_identical(orderqtl(NA_integer64_, 1L, 1L, c(0.0, 0.5)), rep(NA_integer64_, 2L))
+  expect_error(sortqtl(x, 0L, 0.5, type=1L), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
 })

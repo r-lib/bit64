@@ -8,6 +8,7 @@
 
 1. Supplying `keep.names=` to `as.integer64()` now emits a warning, which will become an error in the next release.
 1. The default value of option `bit64.promoteInteger64ToCharacter` is now `TRUE`, meaning that `c(as.integer64(1L), "a")` is `c("1", "a")`. See the release notes for 4.8.0. In the next release, it will be a warning to use `FALSE` for this option.
+1. `median()`, `quantile()`, `qtile()`, `sortqtl()`, and `orderqtl()` now default to `type=7` linear interpolation (matching `stats::quantile()`, rounded to even `integer64`) instead of non-interpolating index rounding (#247). For example, `median(as.integer64(c(1, 3)))` now returns `2` (previously `3`), and `quantile(as.integer64(100 * (1:100)))` returns exact quartiles `100, 2575, 5050, 7525, 10000` (previously `100, 2600, 5000, 7500, 10000`). Pass `type=0` for the previous non-interpolating behavior. Also fixed `quantile()` / `qtile()` on empty vectors, empty `probs`, and `NA` entries in `probs`. Thanks @hcirellu.
 
 ## NEW FEATURES
 
@@ -101,8 +102,6 @@
 1. `as.integer64.integer64` returns a plain `integer64` vector stripped of any attributes. This is consistent with R-like behavior, e.g. `as.integer.integer`.
 1. `%/%` matches base R/Knuth behavior of taking the `floor()` of a result, where previously truncation was towards zero. For example, `as.integer64(-10L) %/% as.integer64(7L)` now gives `-2L`, not `-1L`. This is consistent with `-10L %/% 7L` in base R. Consequently, `%%` is also affected, e.g. `as.integer64(-10L) %% as.integer64(7L)` now gives `4L`, not `-3L`, consistent with `-10L %% 7L` in base R.
 
-1. `quantile` and `median` have consistent behavior to base (#247). This is achieved by a change of `sortqtl` and `orderqtl`, which is used in `qtile` and thus also in `quantile` and `median`. This means that `median(as.integer64(c(1, 3)))` new returns `2` (previously `3`), consistent with `median(c(1, 3))` in base R.
-
 ## NEW FEATURES
 
 1. `anyNA` gets an `integer64` method. Thanks @hcirellu.
@@ -142,7 +141,6 @@
 1. `integer64() %in% 1L` no longer warns (#265). Thanks @hcirellu.
 1. `match.integer64(..., method="orderpos")` and `duplicated.integer64(..., method="orderdup")` no longer fail with "object 's' not found" (#58).
 1. `median(NA_integer64_, na.rm=FALSE)` and `median(integer64())` now return `NA_integer64_`, aligning its behavior with `median(NA_integer_)`, #185. Previously the former threw an error while the latter gave an incorrect result. Thanks @ben-schwen for the report and the PR.
-1. `quantile` and `median` have consistent behavior to base (#247). This is achieved by a change of `sortqtl` and `orderqtl`, which is used in `qtile` and thus also in `quantile` and `median`.
 
 ## NOTES
 
