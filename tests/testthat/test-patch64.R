@@ -93,8 +93,8 @@ test_that(": dispatches to integer64 when only the second argument is integer64"
     "argument 'from' is coerced to integer64",
     fixed=TRUE
   )
-  expect_error(NA:as.integer64(5L), "NA/NaN argument", fixed=TRUE)
-  expect_error(integer():as.integer64(5L), "argument of length 0", fixed=TRUE)
+  expect_same_error(NA:as.integer64(5L), NA:5L)
+  expect_same_error(integer():as.integer64(5L), integer():5L)
 
   # Non-integer64 default dispatch stays intact
   expect_identical(1L:5L, base::`:`(1L, 5L))
