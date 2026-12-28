@@ -1326,12 +1326,65 @@ rep.integer64 = function(x, ...) {
   ret
 }
 
+is_lossless_seq_arg = function(arg, allow_char=TRUE) {
+  if (is.integer(arg) || is.integer64(arg)) return(TRUE)
+  if (is.na(arg)) return(TRUE)
+  if (is.double(arg)) {
+    return(arg %% 1.0 == 0.0 && abs(arg) <= 2.0^53.0)
+  }
+  if (allow_char && is.character(arg)) {
+    val64 = suppressWarnings(as.integer64(arg))
+    return(!is.na(val64) && as.character(val64) == trimws(arg))
+  }
+  FALSE
+}
+
+coerce_seq_arg = function(arg, name, allow_char=TRUE) {
+  if (is.double(arg) && !is.finite(arg))
+    return(NA_integer64_)
+  if (!is_lossless_seq_arg(arg, allow_char=allow_char))
+    warning(gettextf("argument '%s' is coerced to integer64", name))
+  as.integer64(arg)
+}
+
+# Exact floor((hi - lo) / d) for integer64 hi >= lo and d > 0 without signed
+# 64-bit overflow of (hi - lo) or double precision loss above 2^53.
+# Example: hi = 2^62, lo = -2^62, d = 2 -> (2^61 - (-2^61)) - (0 < 0) = 2^62
+# even though hi - lo = 2^63 overflows integer64.
+# Returns NA_integer64_ only when d == 1 and hi - lo >= 2^63.
+exact_quot_diff = function(hi, lo, d) {
+  if (d == 1L)
+    return(suppressWarnings(hi - lo))
+  (hi %/% d - lo %/% d) - as.integer64((hi %% d) < (lo %% d))
+}
+
+seq_fits_integer64 = function(start, step, n_steps) {
+  if (step == 0L) return(TRUE)
+  lim = lim.integer64()
+  if (step > 0L) {
+    room = exact_quot_diff(lim[2L], start, step)
+  } else {
+    room = exact_quot_diff(start, lim[1L], -step)
+  }
+  is.na(room) || room >= n_steps
+}
+
 #' @export
 `:.integer64` <- function(from, to) {
-  if (!length(from) || !length(to))
+  len_from = length(from)
+  len_to = length(to)
+  if (!len_from || !len_to)
     stop("argument of length 0", domain="R")
-  from = as.integer64(from)[1L]
-  to = as.integer64(to)[1L]
+  if (len_from > 1L) {
+    warning(gettextf("numerical expression has %d elements: only the first used", len_from, domain="R"), domain=NA)
+    from = from[1L]
+  }
+  if (len_to > 1L) {
+    warning(gettextf("numerical expression has %d elements: only the first used", len_to, domain="R"), domain=NA)
+    to = to[1L]
+  }
+  from = coerce_seq_arg(from, "from")
+  to = coerce_seq_arg(to, "to")
   if (is.na(from) || is.na(to))
     stop("NA/NaN argument", domain="R")
   delta = suppressWarnings(to - from)
@@ -1339,7 +1392,7 @@ rep.integer64 = function(x, ...) {
     stop("sequence generation would be too long")
   ret = .Call(
     C_seq_integer64, from, if (delta < 0L) as.integer64(-1L) else as.integer64(1L),
-    double(as.integer(abs(delta) + 1L))
+    double(as.integer(abs(delta)) + 1L)
   )
   oldClass(ret) = "integer64"
   ret
@@ -1354,11 +1407,16 @@ rep.integer64 = function(x, ...) {
 #' @param along.with R object
 #' @param ... ignored
 #' @details
-#'   `seq.integer64` coerces its arguments `from`, `to`, and `by` to `integer64`. Consistency
-#'   with [seq()] is typically maintained, though results may differ when mixing `integer64` and
-#'   `double` inputs, for the same reason that any arithmetic with these mixed types can be
-#'   ambiguous. Whereas `seq(1L, 10L, length.out=8L)` can back up to double storage to give an
-#'   exact result, this not possible for generic inputs `seq(i64, dbl, length.out=n)`.
+#'   `seq.integer64` coerces its arguments `from`, `to`, and `by` to `integer64`,
+#'   warning when coercion may lose information (e.g., fractional `double`,
+#'   `double` values exceeding `2^53`, or non-numeric inputs other than exact
+#'   integer strings for `from`/`to`). Consistency with [seq()] is typically
+#'   maintained, though results may differ when mixing `integer64` and `double`
+#'   inputs, for the same reason that any arithmetic with these mixed types can
+#'   be ambiguous. Whereas `seq(1L, 10L, length.out=8L)` can back up to double
+#'   storage to give an exact result, `seq.integer64` truncates the computed
+#'   step `by` toward zero with a warning. If the resulting sequence would
+#'   exceed [lim.integer64()], an error is raised rather than overflowing.
 #'
 #' @returns An integer64 vector with the generated sequence
 #'
@@ -1380,32 +1438,47 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
     ret
   }
 
-  n_args = 4L - missing(from) - missing(to) - missing(by) - (if (missing(length.out) && missing(along.with)) 1L else 0L)
-
+  miss_from = missing(from)
+  miss_to = missing(to)
+  miss_by = missing(by)
+  miss_len = missing(length.out) && missing(along.with)
+  n_args = 4L - miss_from - miss_to - miss_by - miss_len
   if (n_args == 4L)
     stop("too many arguments", domain="R-base")
 
-  # warn only for explicitly provided arguments
-  specific_warn_check = function(arg) {
-    !(is.integer(arg) || is.integer64(arg) || is.double(arg) && length(arg) == 1L &&
-      is.finite(arg) && (arg %% 1.0 == 0.0) && arg <= .Machine$integer.max && arg >= -.Machine$integer.max)
-  }
-  if (!missing(from)) {
-    if (specific_warn_check(from))
-      warning(gettextf("argument '%s' is coerced to integer64", "from"))
+  # special behavior if only from is given
+  if (n_args == 1L && !miss_from) {
+    chkDots(...)
+    len_from = length(from)
+    if (!len_from)
+      return(integer64())
+    if (len_from > 1L || is.na(from))
+      return(return_value(from=1L, by=1L, len=len_from))
     from = as.integer64(from)
+    delta = suppressWarnings(from - 1L)
+    if (is.na(delta) || abs(delta) >= .Machine$integer.max)
+      stop("sequence generation would be too long")
+    return(return_value(from=1L, by=if (from >= 1L) 1L else -1L, len=as.integer(abs(delta)) + 1L))
   }
-  if (!missing(to)) {
-    if (specific_warn_check(to))
-      warning(gettextf("argument '%s' is coerced to integer64", "to"))
-    to = as.integer64(to)
+
+  if (!miss_from) {
+    if (length(from) != 1L)
+      stop(gettextf("'%s' must be of length 1", "from", domain="R"), domain=NA)
+    from = coerce_seq_arg(from, "from")
+    if (!is.finite(from))
+      stop("'from' must be a finite number", domain="R-base")
   }
-  if (!missing(by)) {
+  if (!miss_to) {
+    if (length(to) != 1L)
+      stop(gettextf("'%s' must be of length 1", "to", domain="R"), domain=NA)
+    to = coerce_seq_arg(to, "to")
+    if (!is.finite(to))
+      stop("'to' must be a finite number", domain="R-base")
+  }
+  if (!miss_by) {
     if (length(by) != 1L)
-      stop(gettextf("'%s' must be of length 1", "by", domain="R"), domain = NA)
-    if (specific_warn_check(by))
-      warning(gettextf("argument '%s' is coerced to integer64", "by"))
-    by = as.integer64(by)
+      stop(gettextf("'%s' must be of length 1", "by", domain="R"), domain=NA)
+    by = coerce_seq_arg(by, "by", allow_char=FALSE)
     if (!is.finite(by))
       stop("'by' must be a finite number", domain="R-base")
   }
@@ -1417,75 +1490,67 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
       stop(gettextf("'%s' must be of length 1", "length.out", domain="R"), domain=NA)
     if (len > 1L)
       warning("first element used of 'length.out' argument", domain="R-base")
-    length.out = as.integer(ceiling(length.out[1L]))
+    length.out = ceiling(length.out[1L])
     if (!is.finite(length.out) || length.out < 0L)
       stop("'length.out' must be a non-negative number", domain="R-base")
+    if (length.out > .Machine$integer.max)
+      stop("sequence generation would be too long")
+    length.out = as.integer(length.out)
   }
   chkDots(...)
 
   if (n_args == 0L)
     return(as.integer64(1L))
-  # special behavior if only from is given
-  if (n_args == 1L && !missing(from)) {
-    len_from = length(from)
-    if (!len_from)
-      return(integer64())
-    if (len_from == 1L && !is.na(from)) {
-      if (!is.finite(from))
-        stop("'from' must be a finite number", domain="R-base")
-      return(return_value(from=1L, by=if (from >= 1L) 1L else -1L, len=abs(from - 1L) + 1L))
-    } else {
-      return(return_value(from=1L, by=1L, len=len_from))
-    }
-  }
-  if (!missing(from)) {
-    if (length(from) != 1L)
-      stop(gettextf("'%s' must be of length 1", "from", domain="R"), domain=NA)
-    if (!is.finite(from))
-      stop("'from' must be a finite number", domain="R-base")
-  }
-  if (!missing(to)) {
-    if (length(to) != 1L)
-      stop(gettextf("'%s' must be of length 1", "to", domain="R"), domain=NA)
-    if (!is.finite(to))
-      stop("'to' must be a finite number", domain="R-base")
-  }
 
-  if (is.null(length.out)) {
-    if (from == to) {
-      return(as.integer64(from))
-    }
-    if (missing(by))
+  from = as.integer64(from)
+  to = as.integer64(to)
+  by = as.integer64(by)
+
+  if (miss_len) {
+    if (from == to)
+      return(from)
+    if (miss_by)
       by = if (from <= to) as.integer64(1L) else as.integer64(-1L)
-    len_out = suppressWarnings(to/by - from/by)
-    if (!is.finite(len_out))
+    if (by == 0L)
       stop("invalid '(to - from)/by'", domain="R-base")
-    if (len_out < 0L)
+    if ((to > from && by < 0L) || (to < from && by > 0L))
       stop("wrong sign in 'by' argument", domain="R-base")
-    if (len_out >= .Machine$integer.max)
+    hi = if (by > 0L) to else from
+    lo = if (by > 0L) from else to
+    steps = exact_quot_diff(hi, lo, abs(by))
+    if (is.na(steps) || steps >= .Machine$integer.max)
       stop("'by' argument is much too small", domain="R-base")
-    if (missing(from))
-      from = 1L
-    length.out = as.integer(len_out + 1L)
+    return(return_value(from=from, by=by, len=as.integer(steps) + 1L))
   }
   if (length.out == 0L)
     return(integer64())
-  if (n_args == 3L && missing(by) && length.out > 1L) {
-    len_out = length.out - 1L
-    delta = to - from
-    by = abs(delta)%/%len_out*sign(delta)
-    if (from%%len_out != to%%len_out)
-      warning("the resulting 'by' is truncated to integer64")
-  }
-  if (missing(to)) {
-    to = suppressWarnings(from + by * (length.out - 1L))
-    if (!is.finite(to))
+  if (length.out == 1L)
+    return(if (miss_from) to else from)
+
+  n_steps = as.integer64(length.out - 1L)
+  if (n_args == 3L && miss_by) {
+    if (to == from) {
+      by = as.integer64(0L)
+    } else if (length.out == 2L) {
+      return(c(from, to))
+    } else {
+      hi = if (to > from) to else from
+      lo = if (to > from) from else to
+      mag = exact_quot_diff(hi, lo, n_steps)
+      by = if (to > from) mag else -mag
+      if ((hi %% n_steps) != (lo %% n_steps))
+        warning("the resulting 'by' is truncated to integer64")
+    }
+  } else if (miss_to) {
+    if (!seq_fits_integer64(from, by, n_steps))
       stop("resulting sequence does not fit in integer64")
-  }
-  if (missing(from)) {
-    from = suppressWarnings(to - by * (length.out - 1L))
-    if (!is.finite(from))
+  } else {
+    if (!seq_fits_integer64(to, -by, n_steps))
       stop("resulting sequence does not fit in integer64")
+    # Since |to - from| <= 2^64 - 2, |by * floor(n_steps / 2)| <= 2^63 - 1 never overflows.
+    half = n_steps %/% 2L
+    from = (to - by * half) - by * half
+    if (n_steps %% 2L == 1L) from = from - by
   }
 
   return_value(from=from, by=by, len=length.out)

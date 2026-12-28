@@ -1189,7 +1189,103 @@ test_that("seq error if result does not fit in integer64", {
   )
   expect_error(
     seq(as.integer64(2.0^62.0), by=as.integer64(2.0^62.0), length.out=2L),
-    "resulting sequence does not fit in integer64"
+    "resulting sequence does not fit in integer64",
+    fixed=TRUE
+  )
+  expect_error(
+    seq(to=as.integer64(-2.0^62.0), by=as.integer64(2.0^62.0), length.out=2L),
+    "resulting sequence does not fit in integer64",
+    fixed=TRUE
+  )
+  expect_error(
+    seq(lim.integer64()[1L]),
+    "sequence generation would be too long",
+    fixed=TRUE
+  )
+  expect_error(
+    seq(as.integer64(3e9)),
+    "sequence generation would be too long",
+    fixed=TRUE
+  )
+  expect_error(
+    seq(as.integer64(1L), length.out=as.integer64(3e9)),
+    "sequence generation would be too long",
+    fixed=TRUE
+  )
+  expect_error(
+    seq(lim.integer64()[1L], lim.integer64()[2L], by=1L),
+    "'by' argument is much too small",
+    fixed=TRUE
+  )
+})
+
+test_that("seq maintains 64-bit precision and avoids intermediate overflow", {
+  # Values > 2^53 must not lose precision via double division
+  big = as.integer64("9000000000000000000")
+  expect_identical(
+    seq(big, big + 5L, by=1L),
+    big + 0:5
+  )
+  expect_identical(
+    seq(lim.integer64()[2L] - 2L, lim.integer64()[2L], by=1L),
+    lim.integer64()[2L] - 2:0
+  )
+  expect_error(
+    seq(big, big + 5L, by=-1L),
+    "wrong sign in 'by' argument",
+    fixed=TRUE
+  )
+
+  # Sequences spanning >= 2^63 that still fit in integer64 must not overflow
+  h62 = as.integer64("4611686018427387904")
+  expect_identical(
+    seq(-h62, h62, length.out=3L),
+    c(-h62, as.integer64(0L), h62)
+  )
+  expect_identical(
+    seq(-h62, by=h62, length.out=3L),
+    c(-h62, as.integer64(0L), h62)
+  )
+  expect_identical(
+    seq(to=h62, by=h62, length.out=3L),
+    c(-h62, as.integer64(0L), h62)
+  )
+  expect_identical(
+    seq(to=h62, by=h62, length.out=2L),
+    c(as.integer64(0L), h62)
+  )
+  lim = lim.integer64()
+  expect_identical(seq(lim[1L], lim[2L], length.out=2L), lim)
+  expect_identical(seq(lim[1L], lim[2L], length.out=3L), c(lim[1L], as.integer64(0L), lim[2L]))
+  expect_identical(seq(lim[2L], lim[1L], by=-lim[2L]), c(lim[2L], as.integer64(0L), lim[1L]))
+  expect_identical(seq(lim[2L], by=0L, length.out=3L), rep(lim[2L], 3L))
+  expect_identical(seq(as.integer64(1L), to=lim[2L], length.out=1L), as.integer64(1L))
+  expect_identical(seq(to=lim[2L], by=1L, length.out=1L), lim[2L])
+
+  # Lossless integer doubles up to 2^53 and exact integer strings do not warn
+  expect_no_warning(
+    expect_identical(seq(as.integer64(1L), 1e10, length.out=2L), as.integer64(c(1L, 1e10)))
+  )
+  expect_no_warning(
+    expect_identical(seq(as.integer64(1L), "5"), as.integer64(1:5))
+  )
+  expect_warning(
+    expect_identical(seq(as.integer64(1L), 2.0^54.0, length.out=2L), as.integer64(c(1L, 2.0^54.0))),
+    "argument 'to' is coerced to integer64",
+    fixed=TRUE
+  )
+  expect_warning(
+    expect_identical(seq(as.integer64(1L), 5L, by="2"), as.integer64(c(1L, 3L, 5L))),
+    "argument 'by' is coerced to integer64",
+    fixed=TRUE
+  )
+
+  # Invalid length errors fire without spurious coercion warnings
+  expect_no_warning(
+    expect_error(seq(as.integer64(1L), c(2.0, 3.0)), "'to' must be of length 1", fixed=TRUE)
+  )
+  expect_no_warning(
+    expect_error(seq(as.integer64(1L), NA), "'to' must be a finite number", fixed=TRUE)
   )
 })
 
@@ -1268,15 +1364,26 @@ test_that(":.integer64 works analogously to integer", {
 })
 
 test_that(":.integer64 some integer64 specific behavior", {
-  expect_identical(
-    suppressWarnings(as.integer64(c(1L, 99L)):as.integer64(c(3L, 88L))),
-    as.integer64(suppressWarnings(c(1L, 99L):c(3L, 88L)))
+  expect_warning(
+    expect_identical(as.integer64(c(1L, 99L)):as.integer64(3L), as.integer64(1:3)),
+    "numerical expression has 2 elements: only the first used",
+    fixed=TRUE
+  )
+  expect_warning(
+    expect_identical(as.integer64(1L):as.integer64(c(3L, 88L)), as.integer64(1:3)),
+    "numerical expression has 2 elements: only the first used",
+    fixed=TRUE
+  )
+  expect_warning(
+    expect_identical(as.integer64(2L):1.5, as.integer64(2:1)),
+    "argument 'to' is coerced to integer64",
+    fixed=TRUE
   )
   expect_error(
     lim.integer64()[1L]:lim.integer64()[2L],
-    "sequence generation would be too long"
+    "sequence generation would be too long",
+    fixed=TRUE
   )
-
 })
 
 # These tests were previously kept as tests under \examples{\dontshow{...}}.
