@@ -2225,46 +2225,15 @@ table.integer64 = function(...,
   args_val = lapply(seq_len(N), A)
   is_integerish = vapply(args_val, function(elem) is.integer64(elem) || is.integer(elem), logical(1L))
   if (!all(is_integerish)) {
-    useNA_missing = missing(useNA)
-    exclude_missing = missing(exclude)
-    base_args = list(dnn=dnn, deparse.level=deparse.level)
-    if (!exclude_missing) {
-      base_args["exclude"] = list(exclude)
-    }
-    if (!useNA_missing) {
-      base_args$useNA = match.arg(useNA)
-    }
-    if (return == "list")
-      stop("`return = 'list'` is not supported for mixed types")
-    if (!is.null(nunique))
-      warning("`nunique` is ignored for mixed types")
-    if (!is.null(method))
-      warning("`method` is ignored for mixed types")
-    ret = withCallingHandlers_and_choose_call(
-      do.call(base::table, c(
-        lapply(args_val, function(val) {
-          if (is.integer64(val)) {
-            if (exclude_missing) factor(val) else factor(val, exclude=NULL)
-          } else {
-            val
-          }
-        }),
-        base_args
-      )),
-      c("table", "table.integer64")
-    )
-    if (return == "data.frame") {
-      ret = as.data.frame(ret)
-      freq_col = ncol(ret)
-      ret = ret[ret[[freq_col]] > 0L, , drop=FALSE]
-      if (order == "counts") {
-        ret = ret[order(ret[[freq_col]]), , drop=FALSE]
-      }
-      row.names(ret) = NULL
-    } else if (order == "counts") {
-      warning("`order = 'counts'` is ignored for mixed-type tables")
-    }
-    return(ret)
+    has_exclude = !missing(exclude)
+    return(table_mixed_types(
+      args_val,
+      return=return, order=order, nunique=nunique, method=method,
+      dnn=dnn, deparse.level=deparse.level,
+      has_exclude=has_exclude,
+      exclude=if (has_exclude) exclude,
+      useNA=if (!missing(useNA)) match.arg(useNA)
+    ))
   }
   force(dnn)
 
@@ -2448,6 +2417,37 @@ table.integer64 = function(...,
     }
   )
   cnt
+}
+
+table_mixed_types = function(args_val, return, order, nunique, method, dnn, deparse.level,
+                             has_exclude, exclude, useNA) {
+  if (return == "list")
+    stop("`return = 'list'` is not supported for mixed types")
+  if (!is.null(nunique))
+    warning("`nunique` is ignored for mixed types")
+  if (!is.null(method))
+    warning("`method` is ignored for mixed types")
+  if (return == "table" && order == "counts")
+    warning("`order = 'counts'` is ignored for mixed-type tables")
+
+  is_i64 = vapply(args_val, is.integer64, logical(1L))
+  args_val[is_i64] = lapply(args_val[is_i64], factor, exclude=if (has_exclude) NULL else NA)
+  base_args = c(
+    args_val,
+    list(dnn=dnn, deparse.level=deparse.level),
+    if (has_exclude) list(exclude=exclude),
+    if (!is.null(useNA)) list(useNA=useNA)
+  )
+  ret = do.call(base::table, base_args)
+  if (return == "table") return(ret)
+
+  ret = as.data.frame(ret)
+  freq_col = ncol(ret)
+  ret = ret[ret[[freq_col]] > 0L, , drop=FALSE]
+  if (order == "counts")
+    ret = ret[order(ret[[freq_col]]), , drop=FALSE]
+  row.names(ret) = NULL
+  ret
 }
 
 as.integer64.factor = function(x, ...) as.integer64(unclass(x))
