@@ -922,7 +922,7 @@ test_that("keypos, tiepos, rank, qtile with sortordercache", {
   remcache(x)
 })
 
-test_that("qtile with sortcache", {
+test_that("qtile with sortcache and hashcache", {
   x = as.integer64(c(5L, 2L, 5L, 3L, 2L, 4L))
   sortcache(x)
 
@@ -932,6 +932,9 @@ test_that("qtile with sortcache", {
   expected_q_sort = qtile(x_no_cache, probs=seq(0.0, 1.0, 0.25), names=FALSE)
   expect_identical(expected_q, expected_q_sort)
 
+  remcache(x)
+  hashcache(x)
+  expect_identical(qtile(x, probs=seq(0.0, 1.0, 0.25), names=FALSE), expected_q_sort)
   remcache(x)
 })
 

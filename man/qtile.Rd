@@ -39,9 +39,9 @@ qtile(x, probs = seq(0, 1, 0.25), ...)
 
 \item{method}{NULL for automatic method selection or a suitable low-level method, see details}
 
-\item{type}{an integer selecting the quantile algorithm: \code{7} (default, matching
-\code{\link[stats:quantile]{stats::quantile()}} with round-to-even to \code{integer64}) or \code{0} (legacy non-interpolating
-index rounding)}
+\item{type}{An integer selecting the quantile algorithm: \code{7} (default,
+matching \code{\link[stats:quantile]{stats::quantile()}} with round-to-even to \code{integer64}) or \code{0}
+(legacy non-interpolating index rounding).}
 
 \item{na.rm}{logical; if \code{TRUE}, any \code{NA} and \code{NaN}'s are removed from
 \code{x} before the quantiles are computed.}
@@ -69,8 +69,6 @@ By default (\code{type=7}), \code{qtile}, \code{quantile.integer64}, and \code{m
 linearly interpolate between adjacent order statistics like
 \code{\link[stats:quantile]{stats::quantile()}}'s default \code{type=7}, rounding non-integer results to the
 nearest \code{integer64} using IEC 60559 round-to-even (matching \code{\link[=round]{round()}}).
-Interpolation is performed without signed 64-bit overflow or \code{double}
-precision loss.
 
 Pass \code{type=0} for the legacy non-interpolating algorithm, which selects
 existing elements from \code{x} at \code{round(1 + probs * (n - 1))}.

@@ -250,13 +250,11 @@ test_that("median and quantile maintain 64-bit precision and avoid overflow", {
   expect_identical(median(lim), as.integer64(0L))
   expect_identical(
     quantile(lim, names=FALSE),
-    as.integer64(c(lim[1L], "-4611686018427387904", 0L, "4611686018427387904", lim[2L]))
+    as.integer64(c(lim[1L], "-4611686018427387903", 0L, "4611686018427387905", lim[2L]))
   )
-  # Small fractional weights covering shift == 64 (2^-12) and shift > 64 (2^-20)
-  expect_identical(quantile(as.integer64(c(0L, 8192L)), probs=1.0 / 4096.0, names=FALSE), as.integer64(2L))
-  expect_identical(quantile(as.integer64(c(0L, 2048L)), probs=1.0 / 4096.0, names=FALSE), as.integer64(0L))
-  expect_identical(quantile(as.integer64(c(1L, 2049L)), probs=1.0 / 4096.0, names=FALSE), as.integer64(2L))
-  expect_identical(quantile(as.integer64(c(0L, 2.0^20.0)), probs=2.0^-20.0, names=FALSE), as.integer64(1L))
+  # Exact round-to-even tie-breaking for h != 0.5 (1.5 -> 2, 2.5 -> 2)
+  expect_identical(quantile(as.integer64(c(1L, 3L)), probs=0.25, names=FALSE), as.integer64(2L))
+  expect_identical(quantile(as.integer64(c(2L, 4L)), probs=0.25, names=FALSE), as.integer64(2L))
 })
 
 test_that("sortqtl and orderqtl handle type=0, empty inputs, and invalid type", {

@@ -530,10 +530,9 @@ SEXP matmult_integer64_double(SEXP x_, SEXP y_, SEXP ret_);
 // (g_idx in 1..ng) into the pre-allocated zero-initialized ng x nc output ret_.
 SEXP rowsum_integer64(SEXP x_, SEXP nr_, SEXP nc_, SEXP g_idx_, SEXP ng_, SEXP na_rm_, SEXP ret_);
 
-// Linearly interpolate lo + h * (hi - lo) with IEC 60559 round-to-even,
-// returning an unclassed REALSXP carrying int64 bit patterns.
-// Contract: lo_, hi_, h_ have equal length; wherever h is non-NA, lo and hi
-// are non-NA integer64 values with lo <= hi and h == 0.0 or 2^-74 <= h < 1.0.
+// Compute round_to_even(lo + h * (hi - lo)) element-wise for sorted integer64
+// endpoints lo <= hi and weights h in [0, 1). NA weights produce NA_INTEGER64;
+// callers ensure lo and hi are non-NA wherever h is finite.
 SEXP interp_integer64(SEXP lo_, SEXP hi_, SEXP h_);
 
 #endif  // BIT64_SRC_INTEGER64_H_

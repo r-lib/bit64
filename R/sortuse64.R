@@ -576,8 +576,9 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
 sortqtl = function(sorted, na.count, probs, ...) UseMethod("sortqtl")
 
 #' @rdname sortnut
-#' @param type quantile algorithm: `7` (default, linear interpolation matching
-#'   [stats::quantile()] rounded to even) or `0` (legacy non-interpolating index rounding)
+#' @param type An integer selecting the quantile algorithm: `7` (default,
+#'   linear interpolation matching [stats::quantile()] rounded to even) or `0`
+#'   (legacy non-interpolating index rounding).
 #' @export
 sortqtl.integer64 = function(sorted, na.count, probs, type=7L, ...) {
   compute_qtl(sorted, na.count, probs, type=type)

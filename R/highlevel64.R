@@ -2729,8 +2729,6 @@ prank.integer64 = function(x, method = NULL, ...) {
 #'   linearly interpolate between adjacent order statistics like
 #'   [stats::quantile()]'s default `type=7`, rounding non-integer results to the
 #'   nearest `integer64` using IEC 60559 round-to-even (matching [round()]).
-#'   Interpolation is performed without signed 64-bit overflow or `double`
-#'   precision loss.
 #'
 #' Pass `type=0` for the legacy non-interpolating algorithm, which selects
 #'   existing elements from `x` at `round(1 + probs * (n - 1))`.
@@ -2764,9 +2762,9 @@ qtile = function(x, probs = seq(0.0, 1.0, 0.25), ...) UseMethod("qtile")
 #' @rdname qtile
 #' @param names logical; if `TRUE`, the result has a `names` attribute. Set to `FALSE` for speedup with many probs.
 #' @param method NULL for automatic method selection or a suitable low-level method, see details
-#' @param type an integer selecting the quantile algorithm: `7` (default, matching
-#'   [stats::quantile()] with round-to-even to `integer64`) or `0` (legacy non-interpolating
-#'   index rounding)
+#' @param type An integer selecting the quantile algorithm: `7` (default,
+#'   matching [stats::quantile()] with round-to-even to `integer64`) or `0`
+#'   (legacy non-interpolating index rounding).
 #' @export
 qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method = NULL, type = 7L, ...) {
   type = validate_qtl_type(type)
@@ -2777,7 +2775,14 @@ qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method 
   probs = pmax(0.0, pmin(1.0, probs))
   cache_env = cache(x)
   if (is.null(method)) {
-    method = if (!is.null(cache_env) && is.null(cache_env$sort) && !is.null(cache_env$order)) "orderqtl" else "sortqtl"
+    if (is.null(cache_env))
+      method = "sortqtl"
+    else if (!is.null(cache_env$sort))
+      method = "sortqtl"
+    else if (!is.null(cache_env$order))
+      method = "orderqtl"
+    else
+      method = "sortqtl"
   }
   method = match.arg(method, c("sortqtl", "orderqtl"))
   switch(method,
