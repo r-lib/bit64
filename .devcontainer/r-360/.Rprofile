@@ -83,13 +83,18 @@ expect_shape = function(x, ..., nrow=NULL, ncol=NULL, dim=NULL) {
 expect_type = function(x, tp) expect_identical(typeof(x), tp)
 
 expect_warning <- function(object, regexp = NULL, ...) {
+  matched <- FALSE
   warnings <- character()
   e <- environment()
   withCallingHandlers({
     object
   }, warning = function(w) {
-    e$warnings <- c(e$warnings, conditionMessage(w))
-    invokeRestart("muffleWarning")
+    msg <- conditionMessage(w)
+    e$warnings <- c(e$warnings, msg)
+    if (is.null(regexp) || (!e$matched && grepl(regexp, msg, ...))) {
+      e$matched <- TRUE
+      invokeRestart("muffleWarning")
+    }
   })
 
   if (!length(warnings)) {
@@ -97,7 +102,7 @@ expect_warning <- function(object, regexp = NULL, ...) {
   }
 
   if (is.null(regexp)) { cat("."); return(invisible()) }
-  if (!any(grepl(regexp, warnings, ...))) {
+  if (!matched) {
     stop(sprintf("FAILURE: expect_warning() regex mismatch.\n  Expected: %s\n  Actual: %s", regexp, toString(warnings)))
   }
   cat(".")

@@ -1457,8 +1457,10 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
     len_from = length(from)
     if (!len_from)
       return(integer64())
-    if (len_from > 1L || is.na(from))
+    if (len_from > 1L)
       return(return_value(from=1L, by=1L, len=len_from))
+    if (!is.finite(from))
+      stop("'from' must be a finite number", domain="R-base")
     from = as.integer64(from)
     delta = suppressWarnings(from - 1L)
     if (is.na(delta) || abs(delta) >= .Machine$integer.max)
@@ -1505,9 +1507,6 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
     length.out = as.integer(length.out)
   }
   chkDots(...)
-
-  if (n_args == 0L)
-    return(as.integer64(1L))
 
   from = as.integer64(from)
   to = as.integer64(to)
