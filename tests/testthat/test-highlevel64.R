@@ -729,6 +729,25 @@ test_that("table NA handling with mixed types matches base::table", {
     table(x=x_i64, y=y, useNA="always", exclude=1L),
     base::table(x=x_int, y=y, useNA="always", exclude=1L)
   )
+  expect_identical(
+    table(x=x_i64, y=y, exclude=1L, useNA=NULL),
+    base::table(x=x_int, y=y, exclude=1L, useNA=NULL)
+  )
+
+  # Other factor inputs with explicit NA levels must not lose them when exclude is missing
+  y_fac_na = factor(c("a", "b", NA), exclude=NULL)
+  expect_identical(
+    table(x=x_i64, y=y_fac_na),
+    base::table(x=x_int, y=y_fac_na)
+  )
+  expect_identical(
+    table(x=as.integer64(1:3), y=y_fac_na),
+    base::table(x=1:3, y=y_fac_na)
+  )
+  expect_identical(
+    table(x=x_i64, y=y_fac_na, useNA="no"),
+    base::table(x=x_int, y=y_fac_na, useNA="no")
+  )
 })
 
 test_that("table evaluates arguments once with mixed types", {
@@ -745,16 +764,40 @@ test_that("table evaluates arguments once with mixed types", {
   expect_shape(res, dim=c(2L, 2L))
 })
 
-test_that("table return='data.frame' with mixed types returns data.frame", {
+test_that("table return='data.frame' with mixed types returns observed combinations", {
   x = as.integer64(c(1L, 2L, 1L))
   y = c("a", "b", "a")
   res = table(x, y, return="data.frame")
-  expect_s3_class(res, "data.frame")
+  expect_identical(
+    res,
+    data.frame(
+      x=factor(c("1", "2"), levels=c("1", "2")),
+      y=factor(c("a", "b"), levels=c("a", "b")),
+      Freq=c(2L, 1L)
+    )
+  )
 
-  # order = "counts" sorts by frequency
+  # order = "counts" sorts ascending by frequency with clean row names
   res_counts = table(x, y, return="data.frame", order="counts")
-  expect_s3_class(res_counts, "data.frame")
-  expect_false(is.unsorted(res_counts$Freq))
+  expect_identical(
+    res_counts,
+    data.frame(
+      x=factor(c("2", "1"), levels=c("1", "2")),
+      y=factor(c("b", "a"), levels=c("a", "b")),
+      Freq=c(1L, 2L)
+    )
+  )
+
+  # Input named "Freq" does not break filtering or ordering by frequency
+  res_freq_name = table(Freq=x, y=y, return="data.frame", order="counts")
+  expect_identical(
+    res_freq_name,
+    data.frame(
+      Freq=factor(c("2", "1"), levels=c("1", "2")),
+      y=factor(c("b", "a"), levels=c("a", "b")),
+      Freq.1=c(1L, 2L)
+    )
+  )
 
   # return = "list" not supported for mixed types
   expect_error(table(x, y, return="list"), "not supported for mixed types", fixed=TRUE)
