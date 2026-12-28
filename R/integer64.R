@@ -1335,16 +1335,18 @@ is_lossless_seq_arg = function(arg, allow_char=TRUE) {
   if (allow_char && is.character(arg)) {
     arg = trimws(arg)
     val64 = suppressWarnings(as.integer64(arg))
-    return(isTRUE(val64 == arg))
+    return(is.na(val64) || isTRUE(val64 == arg))
   }
   FALSE
 }
 
-coerce_seq_arg = function(arg, name, allow_char=TRUE) {
+coerce_seq_arg = function(arg, allow_char=TRUE) {
   if (is.double(arg) && !is.finite(arg))
     return(NA_integer64_)
-  if (!is_lossless_seq_arg(arg, allow_char=allow_char))
-    warning(gettextf("argument '%s' is coerced to integer64", name))
+  if (!is_lossless_seq_arg(arg, allow_char=allow_char)) {
+    name = deparse(substitute(arg))[1L]
+    warning(warningCondition(sprintf("argument '%s' is coerced to integer64", name), call=sys.call(-1L)))
+  }
   as.integer64(arg)
 }
 
@@ -1384,8 +1386,8 @@ seq_fits_integer64 = function(start, step, n_steps) {
     warning(gettextf("numerical expression has %d elements: only the first used", len_to, domain="R"), domain=NA)
     to = to[1L]
   }
-  from = coerce_seq_arg(from, "from")
-  to = coerce_seq_arg(to, "to")
+  from = coerce_seq_arg(from)
+  to = coerce_seq_arg(to)
   if (is.na(from) || is.na(to))
     stop("NA/NaN argument", domain="R")
   delta = suppressWarnings(to - from)
@@ -1465,21 +1467,21 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
   if (!miss_from) {
     if (length(from) != 1L)
       stop(gettextf("'%s' must be of length 1", "from", domain="R"), domain=NA)
-    from = coerce_seq_arg(from, "from")
+    from = coerce_seq_arg(from)
     if (!is.finite(from))
       stop("'from' must be a finite number", domain="R-base")
   }
   if (!miss_to) {
     if (length(to) != 1L)
       stop(gettextf("'%s' must be of length 1", "to", domain="R"), domain=NA)
-    to = coerce_seq_arg(to, "to")
+    to = coerce_seq_arg(to)
     if (!is.finite(to))
       stop("'to' must be a finite number", domain="R-base")
   }
   if (!miss_by) {
     if (length(by) != 1L)
       stop(gettextf("'%s' must be of length 1", "by", domain="R"), domain=NA)
-    by = coerce_seq_arg(by, "by", allow_char=FALSE)
+    by = coerce_seq_arg(by, allow_char=FALSE)
     if (!is.finite(by))
       stop("'by' must be a finite number", domain="R-base")
   }
