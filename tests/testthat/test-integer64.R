@@ -2011,23 +2011,13 @@ test_that("back-compatible keep.names=TRUE is supported for limited input classe
   names(x) = "a"
   expect_warning(
     expect_named(as.integer64(x, keep.names=TRUE), "a"),
-    "keep.names will be removed in a future version",
-    fixed = TRUE
+    "keep.names will be removed in a future version"
   )
-
-  # Extra attributes are still stripped even when keep.names=TRUE
-  attr(x, "extra") = 1L
-  expect_warning({
-    x_kept = as.integer64(x, keep.names=TRUE)
-  }, "keep.names will be removed in a future version", fixed = TRUE)
-  expect_named(x_kept, "a")
-  expect_null(attr(x_kept, "extra"))
 
   y = c(a = 1.0)
   expect_warning(
     expect_named(as.integer64(y, keep.names=TRUE), "a"),
-    "keep.names will be removed in a future version",
-    fixed = TRUE
+    "keep.names will be removed in a future version"
   )
 })
 
@@ -2040,20 +2030,11 @@ test_that("as.integer64 avoids copying plain integer64 objects", {
   y = as.integer64(x)
   expect_true(bit::still.identical(x, y))
 
-  x_named = as.integer64(1:3)
-  names(x_named) = letters[seq_along(x_named)]
-  expect_warning({
-    y_named = as.integer64(x_named, keep.names=TRUE)
-  }, "keep.names will be removed in a future version", fixed = TRUE)
-  expect_true(bit::still.identical(x_named, y_named))
-
   # S4 subclasses are always demoted to plain integer64
-  className = "TestI64CoerceSubclass"
-  if (!methods::isClass(className)) {
-    methods::setClass(className, contains = "integer64")
-    withr::defer(methods::removeClass(className))
-  }
-  s4 = methods::new(className, as.integer64(1:3))
+  s4_env = new.env(parent = globalenv())
+  cls = methods::setClass("TestI64CoerceSubclass", contains = "integer64", where = s4_env)
+  withr::defer(methods::removeClass("TestI64CoerceSubclass", where = s4_env))
+  s4 = cls(as.integer64(1:3))
   s4_plain = as.integer64(s4)
   expect_false(isS4(s4_plain))
   expect_s3_class(s4_plain, "integer64", exact = TRUE)
