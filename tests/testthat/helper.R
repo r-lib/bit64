@@ -14,21 +14,21 @@ array64 = function(x, dim) {
   list(
     # Largest representable 32-bit signed integer (typically 2^31 - 1 = 2147483647).
     int32_max = .Machine$integer.max,
-    # Smallest representable 64-bit signed integer (typically -(2^63 - 1) = -9223372036854775807).
+    # Smallest representable 64-bit signed integer -(2^63 - 1) = -9223372036854775807).
     int64_min = int64_lim[1L],
-    # Largest representable 64-bit signed integer (typically 2^63 - 1 = 9223372036854775807).
+    # Largest representable 64-bit signed integer (2^63 - 1 = 9223372036854775807).
     int64_max = int64_lim[2L],
-    # Largest contiguous exact integer in double as double (typically 2^53 = 9007199254740992).
+    # Largest contiguous exact integer in double as double (2^53 = 9007199254740992).
     dbl_contiguous_max = dbl_contiguous_max,
-    # Largest contiguous exact integer in double as integer64 (typically 2^53 = 9007199254740992).
+    # Largest contiguous exact integer in double as integer64 (2^53 = 9007199254740992).
     int64_contiguous_max = as.integer64(dbl_contiguous_max),
-    # Spacing (ULP) between consecutive doubles just below 2^63 (typically 2^10 = 1024).
+    # Spacing (ULP) between consecutive doubles just below 2^63 (2^10 = 1024).
     dbl_ulp63 = dbl_ulp63,
-    # Half-ULP rounding threshold for doubles just below 2^63 (typically 2^9 = 512).
+    # Half-ULP rounding threshold for doubles just below 2^63 (2^9 = 512).
     dbl_half_ulp63 = dbl_ulp63 / 2.0,
-    # Largest finite double strictly below 2^63 as double (typically 2^63 - 1024 = 9223372036854774784).
+    # Largest finite double strictly below 2^63 as double (2^63 - 1024 = 9223372036854774784).
     dbl_max_in_int64 = 2.0^63.0 * (1.0 - .Machine$double.neg.eps),
-    # Largest finite double strictly below 2^63 as integer64 (typically 2^63 - 1024 = 9223372036854774784).
+    # Largest finite double strictly below 2^63 as integer64 (2^63 - 1024 = 9223372036854774784).
     int64_max_in_dbl = int64_lim[2L] - as.integer64(dbl_ulp63 - 1.0)
   )
 })
