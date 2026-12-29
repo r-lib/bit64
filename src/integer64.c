@@ -1202,3 +1202,34 @@ SEXP matmult_integer64_double(SEXP x_, SEXP y_, SEXP ret_) {
   if (naflag) warning(INTEGER64_OVERFLOW_WARNING);
   return ret_;
 }
+
+SEXP rowsum_integer64(SEXP x_, SEXP nr_, SEXP nc_, SEXP g_idx_, SEXP ng_, SEXP na_rm_, SEXP ret_) {
+  const long long * x = (const long long *) REAL_RO(x_);
+  const int * g_idx = INTEGER_RO(g_idx_);
+  long long * ret = (long long *) REAL(ret_);
+  const R_xlen_t nr = asInteger(nr_);
+  const R_xlen_t nc = asInteger(nc_);
+  const R_xlen_t ng = asInteger(ng_);
+  const bool na_rm = asLogical(na_rm_);
+  Rboolean naflag = FALSE;
+
+  for (R_xlen_t j = 0; j < nc; j++) {
+    const long long * x_col = x + j * nr;
+    long long * ret_col = ret + j * ng;
+    for (R_xlen_t i = 0; i < nr; i++) {
+      R_xlen_t g = g_idx[i] - 1;
+      long long val = x_col[i];
+      if (is_na64(val)) {
+        if (!na_rm) ret_col[g] = NA_INTEGER64;
+        continue;
+      }
+      if (is_na64(ret_col[g])) continue;
+      if (add64_overflow(ret_col[g], val, &ret_col[g])) {
+        ret_col[g] = NA_INTEGER64;
+        naflag = TRUE;
+      }
+    }
+  }
+  if (naflag) warning(INTEGER64_OVERFLOW_WARNING);
+  return ret_;
+}

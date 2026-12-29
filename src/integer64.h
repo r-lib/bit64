@@ -525,5 +525,8 @@ SEXP as_list_integer64(SEXP x_);
 SEXP matmult_integer64_integer64(SEXP x_, SEXP y_, SEXP ret_);
 SEXP matmult_double_integer64(SEXP x_, SEXP y_, SEXP ret_);
 SEXP matmult_integer64_double(SEXP x_, SEXP y_, SEXP ret_);
+// Sums rows of an integer64 vector or matrix (nr x nc) within each 1-based group index
+// (g_idx in 1..ng) into the pre-allocated zero-initialized ng x nc output ret_.
+SEXP rowsum_integer64(SEXP x_, SEXP nr_, SEXP nc_, SEXP g_idx_, SEXP ng_, SEXP na_rm_, SEXP ret_);
 
 #endif  // BIT64_SRC_INTEGER64_H_

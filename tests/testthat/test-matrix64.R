@@ -335,3 +335,118 @@ test_that("coercion to matrix and array", {
   )
   expect_identical(as.array(m64), m64)
 })
+
+test_that("rowsum() works on integer64 vectors, 1D arrays, and matrices", {
+  v = 1:10
+  g = gl(2L, 5L)
+  expect_s3_class(rowsum(as.integer64(v), g), "integer64")
+  expect_int_32_64_equivalent(rowsum(v, g))
+  expect_int_32_64_equivalent(rowsum(v, g, reorder=FALSE))
+
+  v_named = stats::setNames(1:4, letters[1:4])
+  expect_int_32_64_equivalent(rowsum(v_named, c("b", "a", "b", "a")))
+
+  a1 = array(1:4, dim=4L, dimnames=list(letters[1:4]))
+  expect_int_32_64_equivalent(rowsum(a1, c(2L, 1L, 2L, 1L)))
+
+  m = matrix(1:12, nrow=4L, ncol=3L, dimnames=list(rows=letters[1:4], cols=LETTERS[1:3]))
+  expect_int_32_64_equivalent(rowsum(m, c("b", "a", "b", "a")))
+  expect_int_32_64_equivalent(rowsum(m, c("b", "a", "b", "a"), reorder=FALSE))
+
+  m_unnamed = matrix(1:6, nrow=3L, ncol=2L)
+  expect_int_32_64_equivalent(rowsum(m_unnamed, c(2L, 1L, 2L)))
+})
+
+test_that("rowsum() handles empty integer64 vectors and matrices", {
+  v0 = integer64()
+  expect_identical(
+    rowsum(v0, integer()),
+    matrix(integer64(), nrow=0L, ncol=1L, dimnames=list(NULL, NULL))
+  )
+  expect_identical(
+    rowsum(v0, factor(character(), levels=c("a", "b"))),
+    matrix(integer64(), nrow=0L, ncol=1L, dimnames=list(NULL, NULL))
+  )
+
+  m0r = matrix(integer64(), nrow=0L, ncol=2L, dimnames=list(NULL, c("A", "B")))
+  expect_identical(rowsum(m0r, integer()), m0r)
+
+  m0c = matrix(integer(), nrow=3L, ncol=0L)
+  expect_int_32_64_equivalent(rowsum(m0c, c("b", "a", "b")))
+})
+
+test_that("rowsum() handles varied group types including factors and integer64", {
+  v = 1:4
+  f = factor(c("a", "b", "a", "b"), levels=c("c", "b", "a"))
+  expect_int_32_64_equivalent(rowsum(v, f, reorder=TRUE))
+  expect_int_32_64_equivalent(rowsum(v, f, reorder=FALSE))
+  expect_int_32_64_equivalent(rowsum(v, c(TRUE, FALSE, TRUE, FALSE)))
+  expect_int_32_64_equivalent(rowsum(v, as.Date(c("2020-01-02", "2020-01-01", "2020-01-02", "2020-01-01"))))
+
+  g64 = as.integer64(c("9000000000000", "1000000000000", "9000000000000", "1000000000000"))
+  expected = matrix(
+    as.integer64(c(6L, 4L)),
+    nrow = 2L,
+    ncol = 1L,
+    dimnames = list(c("1000000000000", "9000000000000"), NULL)
+  )
+  expect_identical(rowsum(as.integer64(v), g64), expected)
+})
+
+test_that("rowsum() handles NA in x and group with na.rm and overflow", {
+  x_na = c(1L, NA_integer_, NA_integer_, 4L, 5L)
+  g = c("a", "b", "b", "a", "b")
+  expect_int_32_64_equivalent(rowsum(x_na, g, na.rm=FALSE))
+  expect_int_32_64_equivalent(rowsum(x_na, g, na.rm=TRUE))
+
+  # All-NA group returns 0 under na.rm = TRUE
+  x_all_na = c(1L, NA_integer_, NA_integer_, 4L)
+  g_all_na = c("a", "b", "b", "a")
+  expect_int_32_64_equivalent(rowsum(x_all_na, g_all_na, na.rm=FALSE))
+  expect_int_32_64_equivalent(rowsum(x_all_na, g_all_na, na.rm=TRUE))
+
+  # NA in group warns and preserves NA_character_ rowname
+  g_na = c("b", NA_character_, "a", NA_character_)
+  expect_warning(
+    { res64 = rowsum(as.integer64(1:4), g_na) },
+    "missing values for 'group'",
+    fixed = TRUE
+  )
+  expect_warning(
+    { res32 = rowsum(1:4, g_na) },
+    "missing values for 'group'",
+    fixed = TRUE
+  )
+  expect_identical(as.integer(res64), as.integer(res32))
+  expect_identical(dimnames(res64), dimnames(res32))
+
+  # Out-of-32-bit-range sums
+  big = as.integer64(2.0^(30:33))
+  expect_identical(
+    rowsum(big, c("a", "b", "a", "b")),
+    matrix(as.integer64(c(2.0^30.0 + 2.0^32.0, 2.0^31.0 + 2.0^33.0)), nrow=2L, dimnames=list(c("a", "b"), NULL))
+  )
+
+  # Overflow in one group sets only that cell to NA_integer64_ and warns once
+  x_ovf = c(lim.integer64()[2L], as.integer64(c(1L, 5L, 7L)))
+  expect_warning(
+    expect_identical(
+      rowsum(x_ovf, c("a", "a", "a", "b")),
+      matrix(c(NA_integer64_, as.integer64(7L)), nrow=2L, dimnames=list(c("a", "b"), NULL))
+    ),
+    "NAs produced by integer64 overflow",
+    fixed = TRUE
+  )
+})
+
+test_that("rowsum() error conditions match base::rowsum()", {
+  a3_32 = array(1:8, dim=c(2L, 2L, 2L))
+  a3_64 = array64(1:8, dim=c(2L, 2L, 2L))
+  expect_same_error(rowsum(a3_64, 1:2), rowsum(a3_32, 1:2))
+  expect_same_error(rowsum(as.integer64(1:4), 1:3), rowsum(1:4, 1:3))
+  expect_same_error(rowsum(as.integer64(1:4), c(1L, 1L, 2L, 2L), na.rm=NA), rowsum(1:4, c(1L, 1L, 2L, 2L), na.rm=NA))
+  expect_same_error(
+    rowsum(as.integer64(1:4), c(1L, 1L, 2L, 2L), reorder=NA),
+    rowsum(1:4, c(1L, 1L, 2L, 2L), reorder=NA)
+  )
+})
