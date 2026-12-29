@@ -26,6 +26,7 @@
 
 ## NOTES
 
+1. The long-form package overview previously in `?bit64-package` has been moved to a "Get started" article on the pkgdown site (<https://bit64.r-lib.org/articles/bit64.html>), and `integer64()` / `is.integer64()` are now listed in the reference index (#178).
 1. The R version dependency has been bumped from 3.5.0 (2018) to 3.6.0 (2019).
 
 # bit64 4.8.6 (2026-08-31)

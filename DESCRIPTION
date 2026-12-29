@@ -32,6 +32,6 @@ Suggests:
     withr
 Config/testthat/edition: 3
 Config/Needs/development: patrick, testthat
-Config/Needs/website: tidyverse/tidytemplate
+Config/Needs/website: tidyverse/tidytemplate, knitr, rmarkdown
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.0.0

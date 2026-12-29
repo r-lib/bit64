@@ -15,3 +15,4 @@ README.md
 ^revdep$
 ^AGENTS\.md$
 ^\.agents$
+^vignettes/articles$
