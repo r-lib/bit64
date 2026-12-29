@@ -42,15 +42,15 @@ typedef union {
 SEXP as_integer64_double(SEXP x_, SEXP ret_) {
   long long i, n = LENGTH(x_);
   long long * ret = (long long *) REAL(ret_);
-  double * x = REAL(x_);
+  const double * x = REAL_RO(x_);
   double imin = (double) MIN_INTEGER64;
   double imax = (double) MAX_INTEGER64;
   Rboolean naflag = FALSE;
   for (i = 0; i < n; i++) {
     if (ISNAN(x[i]))
       ret[i] = NA_INTEGER64;
-    else{
-      if (x[i]<imin || x[i]>=imax) {
+    else {
+      if (x[i] <= imin || x[i] >= imax) {
         ret[i] = NA_INTEGER64;
         naflag = TRUE;
       } else
