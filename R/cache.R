@@ -136,9 +136,18 @@ remcache = function(x) {
   invisible()
 }
 
+#' @describeIn cache clones an `integer64` vector and clears any copied (now outdated) cache
+#' @export
+clone.integer64 = function(x, ...) {
+  ret = NextMethod()
+  if (!is.null(attr(ret, "cache")))
+    remcache(ret)
+  ret
+}
+
 #' @rdname cache
 #' @param all.names,pattern passed to [ls()] when listing the cache content
-#' @param ... ignored
+#' @param ... passed to [bit::clone()] for `clone.integer64()`, ignored for `print.cache()`
 #' @export
 print.cache = function(x, all.names=FALSE, pattern, ...) {
   l = ls(x, all.names, pattern=pattern)

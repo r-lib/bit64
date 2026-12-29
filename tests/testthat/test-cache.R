@@ -156,3 +156,41 @@ test_that("S3 methods with sorted x", {
   expect_identical(getcache(x, "nunique"), 3L)
   expect_identical(getcache(x, "nties"), 2L)
 })
+
+test_that("bit::clone() clears copied outdated cache on integer64", {
+  # Uncached integer64
+  x_plain = as.integer64(c(3L, 1L, 2L))
+  y_plain = bit::clone(x_plain)
+  expect_false(bit::still.identical(x_plain, y_plain))
+  expect_identical(y_plain, x_plain)
+  expect_no_warning(
+    expect_null(cache(y_plain))
+  )
+
+  # Cached integer64: clone drops outdated cache while original keeps its cache
+  x = as.integer64(c(3L, 1L, 2L))
+  sortcache(x)
+  y = bit::clone(x)
+  expect_false(bit::still.identical(x, y))
+  expect_null(attr(y, "cache"))
+  expect_no_warning(
+    expect_null(cache(y))
+  )
+  expect_no_warning(
+    expect_false(is.null(cache(x)))
+  )
+  expect_identical(y, as.integer64(c(3L, 1L, 2L)))
+
+  # Preserves other attributes (names, dim, S3 subclass) while clearing cache
+  m = matrix(as.integer64(c(3L, 1L, 2L, 4L)), nrow=2L, ncol=2L)
+  class(m) = c("my64", "integer64")
+  sortcache(m)
+  m_clone = bit::clone(m)
+  expect_false(bit::still.identical(m, m_clone))
+  expect_null(attr(m_clone, "cache"))
+  expect_shape(m_clone, dim = c(2L, 2L))
+  expect_s3_class(m_clone, c("my64", "integer64"), exact = TRUE)
+  expect_no_warning(
+    expect_false(is.null(cache(m)))
+  )
+})

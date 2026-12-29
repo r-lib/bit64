@@ -7,6 +7,7 @@
 \alias{setcache}
 \alias{getcache}
 \alias{remcache}
+\alias{clone.integer64}
 \alias{print.cache}
 \title{Atomic Caching}
 \usage{
@@ -22,6 +23,8 @@ getcache(x, which)
 
 remcache(x)
 
+\method{clone}{integer64}(x, ...)
+
 \method{print}{cache}(x, all.names = FALSE, pattern, ...)
 }
 \arguments{
@@ -31,9 +34,9 @@ remcache(x)
 
 \item{value}{An object to be stored in the cache}
 
-\item{all.names, pattern}{passed to \code{\link[=ls]{ls()}} when listing the cache content}
+\item{...}{passed to \code{\link[bit:clone]{bit::clone()}} for \code{clone.integer64()}, ignored for \code{print.cache()}}
 
-\item{...}{ignored}
+\item{all.names, pattern}{passed to \code{\link[=ls]{ls()}} when listing the cache content}
 }
 \value{
 See details
@@ -62,6 +65,8 @@ found to be outdated
 \item \code{getcache()}: gets cache value 'which' from \code{x}
 
 \item \code{remcache()}: removes the cache from \code{x}
+
+\item \code{clone(integer64)}: clones an \code{integer64} vector and clears any copied (now outdated) cache
 
 }}
 \examples{

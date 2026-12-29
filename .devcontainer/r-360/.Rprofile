@@ -123,7 +123,15 @@ expect_no_error = function(expr) {
   cat(".")
 }
 
-expect_s3_class = function(x, kls) { stopifnot(inherits(x, kls)); cat(".") }
+expect_s3_class = function(x, kls, exact = FALSE) {
+  stopifnot(!isS4(x))
+  if (exact) {
+    stopifnot(identical(class(x), kls))
+  } else {
+    stopifnot(inherits(x, kls))
+  }
+  cat(".")
+}
 expect_length = function(x, l) expect_identical(length(x), l)
 
 expect_output = function(expr, str, ...) {
