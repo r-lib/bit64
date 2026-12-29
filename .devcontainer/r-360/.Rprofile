@@ -64,6 +64,7 @@ expect_identical = function(x, y, tolerance = NULL, ignore_attr = NULL, info = c
 }
 
 expect_true = function(x) expect_identical(x, TRUE)
+expect_all_true = function(x) { stopifnot(is.logical(x), !anyNA(x), all(x)); cat(".") }
 expect_false = function(x) expect_identical(x, FALSE)
 
 expect_null = function(x) expect_identical(x, NULL)

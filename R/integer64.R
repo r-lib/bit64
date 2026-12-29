@@ -553,6 +553,9 @@ as.integer64.NULL = function(x, ...) integer64()
 #' @param keep.names (Deprecated) Logical, default `FALSE`. If `TRUE`, the input's names are retained.
 #' @export
 as.integer64.integer64 = function(x, ..., keep.names=FALSE) {
+  if (!isTRUE(keep.names) && !isS4(x) && identical(oldClass(x), "integer64") &&
+      all(names(attributes(x)) %in% c("class", "cache")))
+    return(x)
   ret = unclass(x)
   attributes(ret) = NULL
   oldClass(ret) = "integer64"

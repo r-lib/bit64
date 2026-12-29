@@ -27,6 +27,7 @@
 ## BUG FIXES
 
 1. `bit::clone()` on a cached `integer64` vector removes the invalidated cache from the copy instead of leaving an outdated cache that warns on next access.
+1. `as.integer64()` on a plain `integer64` vector avoids copying and preserves any attached cache (#272). Thanks @hcirellu.
 
 ## NOTES
 

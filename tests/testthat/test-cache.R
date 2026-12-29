@@ -156,7 +156,6 @@ test_that("S3 methods with sorted x", {
   expect_identical(getcache(x, "nunique"), 3L)
   expect_identical(getcache(x, "nties"), 2L)
 })
-
 test_that("bit::clone() clears copied outdated cache on integer64", {
   # Uncached integer64
   x_plain = as.integer64(c(3L, 1L, 2L))
@@ -193,4 +192,54 @@ test_that("bit::clone() clears copied outdated cache on integer64", {
   expect_no_warning(
     expect_false(is.null(cache(m)))
   )
+})
+
+test_that("cache handling when converting to integer64", {
+  # Plain cached integer64: zero-copy and cache preserved
+  x = as.integer64(c(3L, 1L, 2L))
+  sortcache(x, na.last=FALSE)
+  x_converted = as.integer64(x)
+  expect_true(bit::still.identical(x, x_converted))
+  expect_no_warning(
+    expect_identical(cache(x_converted), cache(x))
+  )
+
+  # Functions that internally clone(as.integer64(x)) do not warn on outdated cache
+  expect_no_warning(
+    expect_all_true(sortfin(cache(x)$sort, x, method=3L))
+  )
+
+  # Cached integer64 with names: strips names & cache on copy, leaves caller's x intact
+  x_named = as.integer64(c(3L, 1L, 2L))
+  names(x_named) = c("c", "a", "b")
+  sortcache(x_named, na.last=FALSE)
+  x_cast = as.integer64(x_named)
+  expect_false(bit::still.identical(x_named, x_cast))
+  expect_named(x_cast, NULL)
+  expect_no_warning(
+    expect_null(cache(x_cast))
+  )
+  expect_no_warning(
+    expect_false(is.null(cache(x_named)))
+  )
+  expect_named(sort(x_cast, na.last=FALSE), NULL)
+})
+
+test_that("as.integer64() strips dim, S3 subclass, and cache without leaking into sort()", {
+  m = matrix(as.integer64(c(3L, 1L, 2L, 4L)), nrow=2L, ncol=2L)
+  class(m) = c("my64", "integer64")
+  sortcache(m, na.last=FALSE)
+  m_plain = as.integer64(m)
+  expect_false(bit::still.identical(m, m_plain))
+  expect_null(dim(m_plain))
+  expect_s3_class(m_plain, "integer64", exact = TRUE)
+  expect_no_warning(
+    expect_null(cache(m_plain))
+  )
+  expect_no_warning(
+    expect_false(is.null(cache(m)))
+  )
+  m_sorted = sort(m_plain, na.last=FALSE)
+  expect_null(dim(m_sorted))
+  expect_s3_class(m_sorted, "integer64", exact = TRUE)
 })

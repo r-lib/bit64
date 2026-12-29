@@ -2116,3 +2116,18 @@ test_that("back-compatible keep.names=TRUE is supported for limited input classe
 test_that("bitstring class meshes with R's own (from 4.6.0)", {
   expect_output(print(as.bitstring(lim.integer64())), '0000')
 })
+
+test_that("as.integer64 avoids copying plain integer64 objects", {
+  x = as.integer64(1:3)
+  y = as.integer64(x)
+  expect_true(bit::still.identical(x, y))
+
+  # S4 subclasses are always demoted to plain integer64
+  s4_env = new.env(parent = globalenv())
+  cls = methods::setClass("TestI64CoerceSubclass", contains = "integer64", where = s4_env)
+  withr::defer(methods::removeClass("TestI64CoerceSubclass", where = s4_env))
+  s4 = cls(as.integer64(1:3))
+  s4_plain = as.integer64(s4)
+  expect_false(isS4(s4_plain))
+  expect_s3_class(s4_plain, "integer64", exact = TRUE)
+})
