@@ -8,9 +8,12 @@ with(testthat_shim_env, {
 
 test_that <- function(desc, code) {
   cat(sprintf("\nTEST: %s\n  ", desc))
-  # Eval in a new environment to keep scope cleanish
+  # Evaluate inside a function call so local_options()/local_seed()/defer() attach to this test frame.
+  test_fn <- function() NULL
+  body(test_fn) <- substitute(code)
+  environment(test_fn) <- new.env(parent = parent.frame())
   tryCatch(
-    eval(substitute(code), envir = new.env(parent = parent.frame())),
+    test_fn(),
     skip = identity
   )
   cat("\n")
@@ -171,9 +174,12 @@ with_parameters_test_that <- function(desc, code, .cases = NULL, .interpret_glue
     for (var_name in names(row_vals)) {
       assign(var_name, row_vals[[1, var_name]], envir = case_env) 
     }
-    # Run the test block 
+    # Run each case inside its own function call so local_options()/local_seed()/defer() clean up per case.
+    case_fn <- function() NULL
+    body(case_fn) <- code_expr
+    environment(case_fn) <- case_env
     tryCatch({
-      eval(code_expr, envir = case_env)
+      case_fn()
       cat(".") # print dot for progress
     }, skip = function(s) {
       cat(sprintf("\nSKIPPED at case %d: %s\n", i, conditionMessage(s)))
@@ -237,7 +243,9 @@ local_seed <- function(seed) {
   invisible()
 }
 
-defer <- on.exit
+defer <- function(expr, envir = parent.frame()) {
+  do.call(on.exit, list(substitute(expr), add = TRUE), envir = envir)
+}
 
 })
 
