@@ -98,10 +98,10 @@ frequencies of the unique elements.
 x <- as.integer64(sample(c(rep(NA, 9), 1:9), 32, TRUE))
 unique(x)
 #> integer64
-#> [1] 5    3    9    8    7    <NA> 4    1   
+#> [1] <NA> 5    8    6    4    3    2    7   
 unique(x, order="values")
 #> integer64
-#> [1] <NA> 1    3    4    5    7    8    9   
+#> [1] <NA> 2    3    4    5    6    7    8   
 
 stopifnot(identical(unique(x),  x[!duplicated(x)]))
 stopifnot(identical(unique(x),  as.integer64(unique(as.integer(x)))))

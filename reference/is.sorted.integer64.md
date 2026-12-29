@@ -81,20 +81,20 @@ functions creating big caches
  length(x)
 #> [1] 32
  bit::na.count(x)
-#> [1] 16
+#> [1] 17
  bit::nvalid(x)
-#> [1] 16
+#> [1] 15
  bit::nunique(x)
-#> [1] 8
+#> [1] 9
  bit::nties(x)
-#> [1] 30
+#> [1] 29
  table(x)
 #> x
-#> 2 3 4 5 7 8 9 
-#> 2 1 1 2 3 2 5 
+#> 1 2 4 5 6 7 8 9 
+#> 1 1 2 1 2 3 3 2 
  x
 #> integer64
-#>  [1] <NA> <NA> <NA> 2    <NA> <NA> <NA> 7    4    9    8    <NA> <NA>
-#> [14] 8    9    5    <NA> <NA> 5    7    <NA> <NA> 2    <NA> 9    9   
-#> [27] <NA> 9    7    <NA> <NA> 3   
+#>  [1] <NA> 5    <NA> <NA> 1    6    6    <NA> 4    <NA> <NA> 8    9   
+#> [14] <NA> 7    <NA> 7    8    <NA> <NA> <NA> <NA> 2    <NA> <NA> <NA>
+#> [27] 7    4    9    8    <NA> <NA>
 ```

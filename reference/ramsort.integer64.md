@@ -244,9 +244,9 @@ caching the work of sorting
   x <- as.integer64(sample(c(rep(NA, 9), 1:9), 32, TRUE))
   x
 #> integer64
-#>  [1] 6    6    6    <NA> <NA> <NA> 2    <NA> <NA> 4    4    9    7   
-#> [14] <NA> 6    3    <NA> <NA> 4    5    <NA> 7    4    <NA> 3    7   
-#> [27] <NA> <NA> <NA> 5    2    <NA>
+#>  [1] 2    2    2    2    <NA> 4    <NA> <NA> <NA> 1    <NA> <NA> 2   
+#> [14] <NA> 8    9    4    8    5    <NA> <NA> 6    6    6    <NA> <NA>
+#> [27] <NA> 2    <NA> <NA> 4    4   
   message("ramsort example")
 #> ramsort example
   s <- bit::clone(x)
@@ -257,8 +257,8 @@ caching the work of sorting
   s
 #> integer64
 #>  [1] <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA>
-#> [14] <NA> 2    2    3    3    4    4    4    4    5    5    6    6   
-#> [27] 6    6    7    7    7    9   
+#> [14] <NA> 1    2    2    2    2    2    2    4    4    4    4    5   
+#> [27] 6    6    6    8    8    9   
   message("ramorder example")
 #> ramorder example
   s <- bit::clone(x)
@@ -269,17 +269,17 @@ caching the work of sorting
 #> o has been changed in-place - s remains unchanged
   s
 #> integer64
-#>  [1] 6    6    6    <NA> <NA> <NA> 2    <NA> <NA> 4    4    9    7   
-#> [14] <NA> 6    3    <NA> <NA> 4    5    <NA> 7    4    <NA> 3    7   
-#> [27] <NA> <NA> <NA> 5    2    <NA>
+#>  [1] 2    2    2    2    <NA> 4    <NA> <NA> <NA> 1    <NA> <NA> 2   
+#> [14] <NA> 8    9    4    8    5    <NA> <NA> 6    6    6    <NA> <NA>
+#> [27] <NA> 2    <NA> <NA> 4    4   
   o
-#>  [1]  4  5  6  8  9 14 17 18 21 24 27 28 29 32  7 31 16 25 10 11 19 23
-#> [23] 20 30  1  2  3 15 13 22 26 12
+#>  [1]  5  7  8  9 11 12 14 20 21 25 26 27 29 30 10  1  2  3  4 13 28  6
+#> [23] 17 31 32 19 22 23 24 15 18 16
   s[o]
 #> integer64
 #>  [1] <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA>
-#> [14] <NA> 2    2    3    3    4    4    4    4    5    5    6    6   
-#> [27] 6    6    7    7    7    9   
+#> [14] <NA> 1    2    2    2    2    2    2    4    4    4    4    5   
+#> [27] 6    6    6    8    8    9   
   message("ramsortorder example")
 #> ramsortorder example
   o <- seq_along(s)[]
@@ -290,9 +290,9 @@ caching the work of sorting
   s
 #> integer64
 #>  [1] <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA> <NA>
-#> [14] <NA> 2    2    3    3    4    4    4    4    5    5    6    6   
-#> [27] 6    6    7    7    7    9   
+#> [14] <NA> 1    2    2    2    2    2    2    4    4    4    4    5   
+#> [27] 6    6    6    8    8    9   
   o
-#>  [1]  4  5  6  8  9 14 17 18 21 24 27 28 29 32  7 31 16 25 10 11 19 23
-#> [23] 20 30  1  2  3 15 13 22 26 12
+#>  [1]  5  7  8  9 11 12 14 20 21 25 26 27 29 30 10  1  2  3  4 13 28  6
+#> [23] 17 31 32 19 22 23 24 15 18 16
 ```

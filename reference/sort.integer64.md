@@ -97,13 +97,13 @@ see [`sort()`](https://rdrr.io/r/base/sort.html) and
   x <- as.integer64(sample(c(rep(NA, 9), 1:9), 32, TRUE))
   x
 #> integer64
-#>  [1] 6    2    9    8    1    <NA> <NA> 5    9    6    1    3    2   
-#> [14] 4    <NA> 8    <NA> <NA> <NA> <NA> 7    7    1    1    <NA> <NA>
-#> [27] <NA> 2    <NA> 4    9    2   
+#>  [1] 5    <NA> <NA> 1    7    4    9    6    3    2    6    7    2   
+#> [14] <NA> <NA> 1    <NA> <NA> 5    <NA> 1    5    <NA> 6    2    9   
+#> [27] 8    1    <NA> <NA> 5    9   
   sort(x)
 #> integer64
-#>  [1] 1    1    1    1    2    2    2    2    3    4    4    5    6   
-#> [14] 6    7    7    8    8    9    9    9    <NA> <NA> <NA> <NA> <NA>
+#>  [1] 1    1    1    1    2    2    2    3    4    5    5    5    5   
+#> [14] 6    6    6    7    7    8    9    9    9    <NA> <NA> <NA> <NA>
 #> [27] <NA> <NA> <NA> <NA> <NA> <NA>
   message(
     "the following has default optimize='time' which is faster ",
@@ -111,11 +111,11 @@ see [`sort()`](https://rdrr.io/r/base/sort.html) and
   )
 #> the following has default optimize='time' which is faster but requires more RAM, this calls 'ramorder'
   order(x)
-#>  [1]  5 11 23 24  2 13 28 32 12 14 30  8  1 10 21 22  4 16  3  9 31  6
-#> [23]  7 15 17 18 19 20 25 26 27 29
+#>  [1]  4 16 21 28 10 13 25  9  6  1 19 22 31  8 11 24  5 12 27  7 26 32
+#> [23]  2  3 14 15 17 18 20 23 29 30
   message("slower with less RAM, this calls 'ramsortorder'")
 #> slower with less RAM, this calls 'ramsortorder'
   order(x, optimize="memory")
-#>  [1]  5 11 23 24  2 13 28 32 12 14 30  8  1 10 21 22  4 16  3  9 31  6
-#> [23]  7 15 17 18 19 20 25 26 27 29
+#>  [1]  4 16 21 28 10 13 25  9  6  1 19 22 31  8 11 24  5 12 27  7 26 32
+#> [23]  2  3 14 15 17 18 20 23 29 30
 ```

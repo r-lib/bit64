@@ -149,51 +149,51 @@ See Details
 x <- as.integer64(sample(c(NA, 0:9)))
 y <- as.integer64(sample(c(NA, 1:9), 10, TRUE))
 hashfun(y)
-#>  [1] 15  3 11 13  3 15  1  8  5  7
+#>  [1]  8  9  8  8 13 13  5 13  8  1
 hx <- hashmap(x)
 hy <- hashmap(y)
 ls(hy)
 #> [1] "hashbits" "hashmap"  "nhash"    "nunique"  "x"       
 hashpos(hy, x)
-#>  [1] NA NA  4  3  9 10  7 NA  8  1  2
+#>  [1] NA NA NA  2  7  1 10 NA  5  3 NA
 hashrev(hx, y)
-#>  [1] NA NA  4  3  9 10  7 NA  8  1  2
+#>  [1] NA NA NA  2  7  1 10 NA  5  3 NA
 hashfin(hy, x)
-#>  [1] FALSE FALSE  TRUE  TRUE  TRUE  TRUE  TRUE FALSE  TRUE  TRUE  TRUE
+#>  [1] FALSE FALSE FALSE  TRUE  TRUE  TRUE  TRUE FALSE  TRUE  TRUE FALSE
 hashrin(hx, y)
-#>  [1] FALSE FALSE  TRUE  TRUE  TRUE  TRUE  TRUE FALSE  TRUE  TRUE  TRUE
+#>  [1] FALSE FALSE FALSE  TRUE  TRUE  TRUE  TRUE FALSE  TRUE  TRUE FALSE
 hashdup(hy)
-#>  [1] FALSE FALSE FALSE FALSE  TRUE  TRUE FALSE FALSE FALSE FALSE
+#>  [1] FALSE FALSE FALSE  TRUE FALSE  TRUE FALSE  TRUE  TRUE FALSE
 hashuni(hy)
 #> integer64
-#> [1] 5    2    7    4    <NA> 6    3    8   
+#> [1] 5    7    <NA> 1    9    3   
 hashuni(hy, keep.order=TRUE)
 #> integer64
-#> [1] 8    2    6    3    5    <NA> 7    4   
+#> [1] <NA> 1    9    3    7    5   
 hashmapuni(y)
 #> integer64
-#> [1] 8    2    6    3    5    <NA> 7    4   
+#> [1] <NA> 1    9    3    7    5   
 hashupo(hy)
-#> [1]  7  2  9 10  8  3  4  1
+#> [1] 10  7  1  2  3  5
 hashupo(hy, keep.order=TRUE)
-#> [1]  1  2  3  4  7  8  9 10
+#> [1]  1  2  3  5  7 10
 hashmapupo(y)
-#> [1]  1  2  3  4  7  8  9 10
+#> [1]  1  2  3  5  7 10
 hashtab(hy)
 #> $values
 #> integer64
-#> [1] 5    2    7    4    <NA> 6    3    8   
+#> [1] 5    7    <NA> 1    9    3   
 #> 
 #> $counts
-#> [1] 1 2 1 1 1 1 1 2
+#> [1] 1 1 3 1 1 3
 #> 
 hashmaptab(y)
 #> $values
 #> integer64
-#> [1] 5    2    7    4    <NA> 6    3    8   
+#> [1] 5    7    <NA> 1    9    3   
 #> 
 #> $counts
-#> [1] 1 2 1 1 1 1 1 2
+#> [1] 1 1 3 1 1 3
 #> 
 
     if (FALSE) { # \dontrun{

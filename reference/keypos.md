@@ -60,5 +60,6 @@ for finding positions in a different vector.
 ``` r
 x <- as.integer64(sample(c(rep(NA, 9), 1:9), 32, TRUE))
 keypos(x)
-#>  [1] 3 8 3 1 1 1 4 1 2 6 3 1 3 6 7 4 1 1 4 1 5 8 1 1 1 1 3 1 6 1 5 7
+#>  [1]  9 10  6  1  1  6  8  1  1  3  1 10 10  1 10  8  1  1  4  4  9  4
+#> [23]  1  1  1  5  1  2  7  4  1  4
 ```

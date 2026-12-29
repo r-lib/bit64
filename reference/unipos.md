@@ -94,7 +94,7 @@ for general matching.
 ``` r
 x <- as.integer64(sample(c(rep(NA, 9), 1:9), 32, TRUE))
 unipos(x)
-#> [1]  1  2  5  6 12 14 15 26
+#> [1]  1  2  3  4  6 10 11 17 19
 unipos(x, order="values")
-#> [1]  1 15 14 12  2  6 26  5
+#> [1]  3  1 10  4 11  6 17  2 19
 ```

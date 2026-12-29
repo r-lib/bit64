@@ -53,7 +53,7 @@ rank.
 ``` r
 x <- as.integer64(sample(c(rep(NA, 9), 1:9), 32, TRUE))
 rank(x)
-#>  [1]   NA   NA  1.5   NA   NA  8.0 13.5   NA   NA 11.5   NA 10.0   NA
-#> [14]  5.5   NA   NA   NA  1.5   NA   NA  8.0 13.5   NA 11.5   NA 16.0
-#> [27] 15.0  8.0  3.5  5.5  3.5   NA
+#>  [1] 16.0 13.5   NA 10.5  3.5   NA   NA  6.0  8.5   NA 13.5  6.0   NA
+#> [14]  3.5 13.5   NA   NA   NA  8.5  2.0   NA   NA   NA  1.0   NA   NA
+#> [27]  6.0 13.5   NA   NA 10.5   NA
 ```

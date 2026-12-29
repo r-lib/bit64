@@ -51,12 +51,12 @@ function quantiles.
 ``` r
 x <- as.integer64(sample(c(rep(NA, 9), 1:9), 32, TRUE))
 prank(x)
-#>  [1] 0.70833333 0.45833333         NA         NA         NA         NA
-#>  [7]         NA         NA         NA 1.00000000         NA 0.45833333
-#> [13]         NA         NA         NA 0.25000000 0.70833333 0.70833333
-#> [19] 0.25000000 0.70833333         NA         NA 0.91666667         NA
-#> [25] 0.00000000 0.25000000         NA         NA         NA         NA
-#> [31] 0.08333333         NA
+#>  [1] 0.1666667 0.1666667        NA        NA        NA        NA
+#>  [7]        NA        NA        NA 0.7222222        NA 0.3333333
+#> [13]        NA 0.5000000 0.9444444        NA        NA        NA
+#> [19]        NA 0.0000000        NA 0.7222222 0.5000000        NA
+#> [25]        NA        NA        NA        NA        NA        NA
+#> [31] 0.9444444        NA
 
 x <- x[!is.na(x)]
 stopifnot(identical(x,  unname(qtile(x, probs=prank(x)))))

@@ -31,6 +31,12 @@
 - [`benchmark64.data`](https://bit64.r-lib.org/reference/benchmark64.data.md)
   : Results of performance measurement on a Core i7 Lenovo T410 8 GB RAM
   under Windows 7 64bit
+- [`integer64()`](https://bit64.r-lib.org/reference/bit64-package.md)
+  [`is.integer64()`](https://bit64.r-lib.org/reference/bit64-package.md)
+  [`` `length<-`( ``*`<integer64>`*`)`](https://bit64.r-lib.org/reference/bit64-package.md)
+  [`print(`*`<integer64>`*`)`](https://bit64.r-lib.org/reference/bit64-package.md)
+  [`str(`*`<integer64>`*`)`](https://bit64.r-lib.org/reference/bit64-package.md)
+  : A S3 class for vectors of 64bit integers
 - [`` `:`() ``](https://bit64.r-lib.org/reference/bit64S3.md)
   [`is.double()`](https://bit64.r-lib.org/reference/bit64S3.md)
   [`match()`](https://bit64.r-lib.org/reference/bit64S3.md)
