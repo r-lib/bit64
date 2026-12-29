@@ -6,6 +6,7 @@
 \alias{array.integer64}
 \alias{colSums.integer64}
 \alias{rowSums.integer64}
+\alias{rowsum.integer64}
 \alias{aperm.integer64}
 \alias{matrix}
 \alias{array}
@@ -22,6 +23,8 @@
 \method{colSums}{integer64}(x, na.rm = FALSE, dims = 1L)
 
 \method{rowSums}{integer64}(x, na.rm = FALSE, dims = 1L)
+
+\method{rowsum}{integer64}(x, group, reorder = TRUE, na.rm = FALSE, ...)
 
 \method{aperm}{integer64}(a, perm, ...)
 
@@ -45,6 +48,8 @@ rowSums(x, na.rm = FALSE, dims = 1L)
 \item{x}{An array of integer64 numbers.}
 
 \item{na.rm, dims}{Same interpretation as in \code{\link[=colSums]{colSums()}}.}
+
+\item{group, reorder}{Arguments for \code{\link[=rowsum]{rowsum()}}.}
 
 \item{a, perm}{Passed on to \code{\link[=aperm]{aperm()}}.}
 }
@@ -74,5 +79,6 @@ A = matrix(as.integer64(1:6), 3)
 
 colSums(A)
 rowSums(A)
+rowsum(A, c("a", "b", "a"))
 aperm(A, 2:1)
 }

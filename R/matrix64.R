@@ -25,6 +25,7 @@
 #'
 #' colSums(A)
 #' rowSums(A)
+#' rowsum(A, c("a", "b", "a"))
 #' aperm(A, 2:1)
 #' @name matrix64
 #' @return A matrix of integer64 values with the appropriate dimension
@@ -55,6 +56,12 @@ array.integer64 = function(data=NA_integer64_, ...) {
   ret
 }
 
+# base::apply() strips the integer64 class when reshaping >=2D margin slices via base::array()
+sum_apply_slice_integer64 = function(v, na.rm) {
+  oldClass(v) = "integer64"
+  sum(v, na.rm=na.rm)
+}
+
 #' @rdname matrix64
 #' @export
 colSums.integer64 = function(x, na.rm=FALSE, dims=1L) {
@@ -70,7 +77,7 @@ colSums.integer64 = function(x, na.rm=FALSE, dims=1L) {
       call=choose_sys_call(c("colSums", "colSums.integer64"))
     ))
 
-  ret = apply(x, seq_along(dn)[-seq_len(dims)], sum, na.rm=na.rm)
+  ret = apply(x, seq_along(dn)[-seq_len(dims)], sum_apply_slice_integer64, na.rm=na.rm)
   class(ret) = class(x)
   ret
 }
@@ -90,8 +97,36 @@ rowSums.integer64 = function(x, na.rm=FALSE, dims=1L) {
       call=choose_sys_call(c("rowSums", "rowSums.integer64"))
     ))
 
-  ret = apply(x, seq_len(dims), sum, na.rm=na.rm)
+  ret = apply(x, seq_len(dims), sum_apply_slice_integer64, na.rm=na.rm)
   class(ret) = class(x)
+  ret
+}
+
+#' @rdname matrix64
+#' @param group,reorder Arguments for [rowsum()].
+#' @exportS3Method rowsum integer64
+rowsum.integer64 = function(x, group, reorder=TRUE, na.rm=FALSE, ...) {
+  if (length(dim(x)) > 2L)
+    stop("invalid 'x'", domain="R-base")
+  nr = NROW(x)
+  nc = NCOL(x)
+  if (length(group) != nr)
+    stop("incorrect length for 'group'", domain="R-base")
+  if (!is.logical(na.rm) || length(na.rm) != 1L || is.na(na.rm))
+    stop("'na.rm' must be TRUE or FALSE", domain="R-base")
+  if (anyNA(group))
+    warning("missing values for 'group'", domain="R-base")
+
+  ugroup = unique(group)
+  if (reorder)
+    ugroup = sort(ugroup, na.last=TRUE, method="quick")
+  ng = length(ugroup)
+  g_idx = match(group, ugroup)
+
+  ret = .Call(C_rowsum_integer64, x, nr, nc, g_idx, ng, na.rm, double(ng * nc))
+  dim(ret) = c(ng, nc)
+  dimnames(ret) = list(as.character(ugroup), if (is.matrix(x)) colnames(x))
+  oldClass(ret) = "integer64"
   ret
 }
 

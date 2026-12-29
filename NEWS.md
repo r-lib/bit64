@@ -11,11 +11,14 @@
 
 ## NEW FEATURES
 
-1. `complete.cases()` gets a `bit64` wrapper so `NA_integer64_` is properly recognized in vectors, matrices, lists, and `data.frame` columns (#122).
+1. `rowsum()` gets an `integer64` method for vectors and matrices (#408).
 1. `bitwNot`, `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL` and `bitwShiftR` get an overload to work correctly with `integer64` (#33).
+1. Downstream packages using `LinkingTo: bit64` can now `#include <bit64.h>` for `INTEGER64()`, `INTEGER64_RO()`, `NA_INTEGER64`, and `ISNA_INTEGER64()` C/C++ accessors (#312).
+1. `complete.cases()` gets a `bit64` wrapper so `NA_integer64_` is properly recognized in vectors, matrices, lists, and `data.frame` columns (#122).
 
 ## BUG FIXES
 
+1. `rowSums()` and `colSums()` on 3D and higher-dimensional `integer64` arrays now preserve `integer64` semantics across multi-dimensional slices instead of silently corrupting `NA_integer64_`, negative values, and values beyond `2^53`.
 1. `order()` on an integer64 vector preserves the permutation when saved or sent to another R process, including when using an order cache (#392). In-place ordering methods (`ramorder()`, `ramsortorder()`, and the algorithm-specific `*order()` / `*sortorder()` methods) now warn when given an ALTREP index such as `seq_along(x)`, whose in-place changes may be lost during serialization. Thanks @yucheng-du.
 
 ## NOTES

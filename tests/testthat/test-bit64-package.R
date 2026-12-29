@@ -494,3 +494,13 @@ test_that("diff", {
     as.double(diff(i64, lag=2L, differences=2L))
   )
 })
+
+test_that("public LinkingTo C header inst/include/bit64.h is installed", {
+  hdr = system.file("include", "bit64.h", package="bit64")
+  expect_true(nzchar(hdr))
+  lines = readLines(hdr)
+  expect_match(lines, "#define INTEGER64(", fixed=TRUE, all=FALSE)
+  expect_match(lines, "#define INTEGER64_RO(", fixed=TRUE, all=FALSE)
+  expect_match(lines, "#define NA_INTEGER64 ", fixed=TRUE, all=FALSE)
+  expect_match(lines, "#define ISNA_INTEGER64(", fixed=TRUE, all=FALSE)
+})
