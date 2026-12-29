@@ -34,6 +34,10 @@
 2.  `bitwNot`, `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL` and
     `bitwShiftR` get an overload to work correctly with `integer64`
     ([\#33](https://github.com/r-lib/bit64/issues/33)).
+3.  Downstream packages using `LinkingTo: bit64` can now
+    `#include <bit64.h>` for `INTEGER64()`, `INTEGER64_RO()`,
+    `NA_INTEGER64`, and `ISNA_INTEGER64()` C/C++ accessors
+    ([\#312](https://github.com/r-lib/bit64/issues/312)).
 
 ### BUG FIXES
 
