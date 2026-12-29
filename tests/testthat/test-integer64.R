@@ -70,16 +70,12 @@ test_that("integer64 coercion to/from other types works for NA", {
 })
 
 test_that("as.double() does not warn for exactly representable integer64 values", {
-  x_exact = c(
-    as.integer64(.Machine64$dbl_contiguous_max), -as.integer64(.Machine64$dbl_contiguous_max),
-    as.integer64(2.0 * .Machine64$dbl_contiguous_max), -as.integer64(2.0 * .Machine64$dbl_contiguous_max),
-    .Machine64$int64_max_in_dbl, -.Machine64$int64_max_in_dbl
-  )
   expected = c(
     .Machine64$dbl_contiguous_max, -.Machine64$dbl_contiguous_max,
     2.0 * .Machine64$dbl_contiguous_max, -2.0 * .Machine64$dbl_contiguous_max,
     .Machine64$dbl_max_in_int64, -.Machine64$dbl_max_in_int64
   )
+  x_exact = as.integer64(expected)
   expect_no_warning(
     expect_identical(as.double(x_exact), expected)
   )
@@ -104,9 +100,9 @@ with_parameters_test_that(
       as.integer64(.Machine64$dbl_contiguous_max) + 1L,
       -(as.integer64(.Machine64$dbl_contiguous_max) + 1L),
       as.integer64(2.0 * .Machine64$dbl_contiguous_max) + 1L,
-      .Machine64$int64_max - as.integer64(.Machine64$dbl_half_ulp63),
-      .Machine64$int64_max - as.integer64(.Machine64$dbl_half_ulp63 - 1.0),
-      -(.Machine64$int64_max - as.integer64(.Machine64$dbl_half_ulp63 - 1.0)),
+      .Machine64$int64_max - as.integer64(.Machine64$dbl_ulp63 / 2.0),
+      .Machine64$int64_max - as.integer64(.Machine64$dbl_ulp63 / 2.0 - 1.0),
+      -(.Machine64$int64_max - as.integer64(.Machine64$dbl_ulp63 / 2.0 - 1.0)),
       .Machine64$int64_max,
       .Machine64$int64_min
     )),
@@ -316,10 +312,11 @@ with_parameters_test_that(
 )
 
 test_that("as.integer64() converts largest representable finite doubles without warning", {
+  expected = .Machine64$int64_max - as.integer64(.Machine64$dbl_ulp63 - 1.0)
   expect_no_warning(
     expect_identical(
       as.integer64(c(.Machine64$dbl_max_in_int64, -.Machine64$dbl_max_in_int64)),
-      c(.Machine64$int64_max_in_dbl, -.Machine64$int64_max_in_dbl)
+      c(expected, -expected)
     )
   )
 })
