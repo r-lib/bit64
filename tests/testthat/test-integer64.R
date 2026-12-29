@@ -62,11 +62,6 @@ test_that("integer64 coercion to/from other types works for NA", {
 
   # Boundary and warning conditions for conversions
   expect_warning(
-    expect_identical(as.double(as.integer64("18014398509481985")), 18014398509481984.0),
-    "integer precision lost while converting to double",
-    fixed = TRUE
-  )
-  expect_warning(
     expect_identical(as.integer(as.integer64(2L)^33.0), NA_integer_),
     "NAs produced by integer overflow",
     fixed = TRUE
@@ -107,19 +102,19 @@ with_parameters_test_that(
     lim_max = lim.integer64()[2L]
     data.frame(
       .test_name = c(
-        "dmax + 1", "-(dmax + 1)",
+        "dmax + 1", "-(dmax + 1)", "2 * dmax + 1",
         "2^63 - half_ulp - 1", "2^63 - half_ulp (rounds to +2^63)", "-(2^63 - half_ulp) (rounds to -2^63)",
         "MAX_INTEGER64", "MIN_INTEGER64"
       ),
       x_str = as.character(c(
-        as.integer64(dmax) + 1L, -(as.integer64(dmax) + 1L),
+        as.integer64(dmax) + 1L, -(as.integer64(dmax) + 1L), as.integer64(2.0 * dmax) + 1L,
         lim_max - as.integer64(half_ulp63),
         lim_max - as.integer64(half_ulp63 - 1.0),
         -(lim_max - as.integer64(half_ulp63 - 1.0)),
         lim_max, -lim_max
       )),
       expected = c(
-        dmax, -dmax,
+        dmax, -dmax, 2.0 * dmax,
         largest_exact_dbl, 2.0^63.0, -2.0^63.0,
         2.0^63.0, -2.0^63.0
       ),
