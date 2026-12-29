@@ -41,7 +41,13 @@
 
 ### BUG FIXES
 
-1.  [`order()`](https://bit64.r-lib.org/reference/bit64S3.md) on an
+1.  [`rowSums()`](https://bit64.r-lib.org/reference/matrix64.md) and
+    [`colSums()`](https://bit64.r-lib.org/reference/matrix64.md) on 3D
+    and higher-dimensional `integer64` arrays now preserve `integer64`
+    semantics across multi-dimensional slices instead of silently
+    corrupting `NA_integer64_`, negative values, and values beyond
+    `2^53`.
+2.  [`order()`](https://bit64.r-lib.org/reference/bit64S3.md) on an
     integer64 vector preserves the permutation when saved or sent to
     another R process, including when using an order cache
     ([\#392](https://github.com/r-lib/bit64/issues/392)). In-place
