@@ -62,14 +62,77 @@ test_that("integer64 coercion to/from other types works for NA", {
 
   # Boundary and warning conditions for conversions
   expect_warning(
-    expect_identical(as.double(as.integer64("18014398509481984")), 18014398509481984.0),
-    "integer precision lost while converting to double"
-  )
-  expect_warning(
     expect_identical(as.integer(as.integer64(2L)^33.0), NA_integer_),
-    "NAs produced by integer overflow"
+    "NAs produced by integer overflow",
+    fixed = TRUE
   )
   expect_identical(mean(as.integer64(1:5), na.rm = FALSE), as.integer64(3L))
+})
+
+test_that("as.double() does not warn for exactly representable integer64 values", {
+  dmax = .Machine$double.base^.Machine$double.digits
+  ulp63 = .Machine$double.base^(63L - .Machine$double.digits)
+  largest_exact_dbl = 2.0^63.0 * (1.0 - .Machine$double.neg.eps)
+  largest_exact_i64 = lim.integer64()[2L] - as.integer64(ulp63 - 1.0)
+  x_exact = c(
+    as.integer64(dmax), -as.integer64(dmax),
+    as.integer64(2.0 * dmax), -as.integer64(2.0 * dmax),
+    largest_exact_i64, -largest_exact_i64
+  )
+  expected = c(dmax, -dmax, 2.0 * dmax, -2.0 * dmax, largest_exact_dbl, -largest_exact_dbl)
+  expect_no_warning(
+    expect_identical(as.double(x_exact), expected)
+  )
+})
+
+with_parameters_test_that(
+  "as.double() warns when integer64 precision is lost ({.test_name})",
+  {
+    expect_warning(
+      expect_identical(as.double(as.integer64(x_str)), expected),
+      "integer precision lost while converting to double",
+      fixed = TRUE
+    )
+  },
+  .cases = local({
+    dmax = .Machine$double.base^.Machine$double.digits
+    ulp63 = .Machine$double.base^(63L - .Machine$double.digits)
+    half_ulp63 = ulp63 / 2.0
+    largest_exact_dbl = 2.0^63.0 * (1.0 - .Machine$double.neg.eps)
+    lim_max = lim.integer64()[2L]
+    data.frame(
+      .test_name = c(
+        "dmax + 1", "-(dmax + 1)", "2 * dmax + 1",
+        "2^63 - half_ulp - 1", "2^63 - half_ulp (rounds to +2^63)", "-(2^63 - half_ulp) (rounds to -2^63)",
+        "MAX_INTEGER64", "MIN_INTEGER64"
+      ),
+      x_str = as.character(c(
+        as.integer64(dmax) + 1L, -(as.integer64(dmax) + 1L), as.integer64(2.0 * dmax) + 1L,
+        lim_max - as.integer64(half_ulp63),
+        lim_max - as.integer64(half_ulp63 - 1.0),
+        -(lim_max - as.integer64(half_ulp63 - 1.0)),
+        lim_max, -lim_max
+      )),
+      expected = c(
+        dmax, -dmax, 2.0 * dmax,
+        largest_exact_dbl, 2.0^63.0, -2.0^63.0,
+        2.0^63.0, -2.0^63.0
+      ),
+      stringsAsFactors = FALSE
+    )
+  })
+)
+
+test_that("as.double() warns once across multiple inexact elements", {
+  dmax = .Machine$double.base^.Machine$double.digits
+  expect_warning(
+    expect_identical(
+      as.double(c(as.integer64(dmax) + 1L, lim.integer64()[2L])),
+      c(dmax, 2.0^63.0)
+    ),
+    "integer precision lost while converting to double",
+    fixed = TRUE
+  )
 })
 
 test_that("integer64 coercion to/from factor types works", {
