@@ -135,11 +135,11 @@ test_that("semantics about mixed types for division are respected", {
 
 test_that("Minus and plus", {
   d64 = c(
-    -.Machine$double.base^.Machine$double.digits,
-    -.Machine$integer.max,
+    -.Machine64$dbl_contiguous_max,
+    -.Machine64$int32_max,
     -1.0, 0.0, 1.0,
-    .Machine$integer.max,
-    .Machine$double.base^.Machine$double.digits
+    .Machine64$int32_max,
+    .Machine64$dbl_contiguous_max
   )
   i64 = as.integer64(d64)
   expect_true(identical.integer64(i64 - 1.0 + 1.0, i64))
@@ -388,7 +388,7 @@ test_that("power with integer64", {
   overflow_warning = "NAs produced by integer64 overflow"
 
   # within integer range
-  x = as.integer(sqrt(.Machine$integer.max))
+  x = as.integer(sqrt(.Machine64$int32_max))
   x = seq(-x, x)
   expect_identical(as.integer64(x)^2L, as.integer64(x^2L))
   expect_identical(as.integer64(x)^2.0, as.integer64(x^2.0))
