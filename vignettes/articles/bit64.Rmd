@@ -89,9 +89,12 @@ str(d)
 
 64-bit integers are closely tied to large-data workloads where 32-bit address
 or key spaces are insufficient, making memory footprint and throughput critical.
-Following S and Base R's atomic vector model (and column-oriented analytical
-databases), **bit64** represents `integer64` as a contiguous atomic vector in
-memory using R's lightweight S3 class system rather than S4.
+In the S language -- designed in 1975 -- atomic objects were defined to be
+vectors for several good reasons: simplicity, implicit parallelization, and good
+cache locality. Column-oriented analytical databases (such as MonetDB, Sybase
+IQ, Vertica, Exasol, and Ingres Vectorwise) learned the same lesson. Following
+Base R's atomic vector model, **bit64** represents `integer64` as a contiguous
+atomic vector in memory using R's lightweight S3 class system rather than S4.
 
 Because we want `integer64` vectors to be directly serializable with Base R's
 `serialize()`, `save()`, and `load()`, **bit64** stores the 64-bit integer bits
@@ -120,16 +123,24 @@ Because preserving exact 64-bit integer precision is the primary purpose of
 `integer64` with `double`, `integer`, or `logical` (for example,
 `as.integer64(1L) + 0.5` yields `as.integer64(1L)` rather than `1.5`).
 
-- `+`, `-`, `%/%`, `%%`, and `%*%` coerce `integer`, `double`, and `logical`
-  operands to `integer64` and return `integer64`; with other classes (such as
+- `+`, `-`, `%/%`, and `%%` coerce `integer`, `double`, and `logical` operands
+  to `integer64` and return `integer64`; with other classes (such as
   `complex`), the `integer64` operand is coerced to `double` and dispatched to
   the other class's method.
-- `*` coerces its `integer64` operand and multiplies with `double` using
-  `long double` precision before returning `integer64`.
-- `/` and `^` (with a `double` exponent) compute in `long double` precision and
-  return `double` (`^` with an `integer` or `integer64` exponent computes
-  precisely in `integer64` with overflow detection).
+- `*` and `^` coerce their first argument to `integer64`, compute using
+  `long double` when the second argument is `double` (and `integer64`
+  otherwise), and return `integer64` (under `options(integer64_semantics = "new")`,
+  `double * integer64` also uses `long double`).
+- `/` computes in `long double` precision and returns `double` (under default
+  semantics, `double / integer64` coerces its first argument to `integer64`
+  first; under `options(integer64_semantics = "new")`, it preserves the `double`
+  numerator).
+- `%*%` computes in `long double` precision when either operand is `double` (and
+  in `integer64` otherwise) and returns `integer64`; with other classes such as
+  `complex`, `integer64` is coerced to `double`.
 - `sqrt()`, `log()`, `log2()`, and `log10()` return `double`.
+
+The table below summarizes mixed-type coercion under default semantics:
 
 | argument1 | op | argument2 | coerced1 | op | coerced2 | result |
 |:---------:|:--:|:---------:|:--------:|:--:|:--------:|:------:|
@@ -143,44 +154,44 @@ Because preserving exact 64-bit integer precision is the primary purpose of
 | complex | `-` | integer64 | complex | `-` | double | complex |
 | integer64 | `%/%` | double | integer64 | `%/%` | integer64 | integer64 |
 | double | `%/%` | integer64 | integer64 | `%/%` | integer64 | integer64 |
-| integer64 | `%/%` | complex | double | `%/%` | complex | complex |
-| complex | `%/%` | integer64 | complex | `%/%` | double | complex |
+| integer64 | `%/%` | complex | double | `%/%` | complex | error |
+| complex | `%/%` | integer64 | complex | `%/%` | double | error |
 | integer64 | `%%` | double | integer64 | `%%` | integer64 | integer64 |
 | double | `%%` | integer64 | integer64 | `%%` | integer64 | integer64 |
-| integer64 | `%%` | complex | double | `%%` | complex | complex |
-| complex | `%%` | integer64 | complex | `%%` | double | complex |
+| integer64 | `%%` | complex | double | `%%` | complex | error |
+| complex | `%%` | integer64 | complex | `%%` | double | error |
 | integer64 | `*` | double | integer64 | `*` | long double | integer64 |
 | double | `*` | integer64 | integer64 | `*` | integer64 | integer64 |
 | integer64 | `*` | complex | double | `*` | complex | complex |
 | complex | `*` | integer64 | complex | `*` | double | complex |
 | integer64 | `/` | double | integer64 | `/` | long double | double |
-| double | `/` | integer64 | integer64 | `/` | long double | double |
+| double | `/` | integer64 | integer64 | `/` | integer64 | double |
 | integer64 | `/` | complex | double | `/` | complex | complex |
 | complex | `/` | integer64 | complex | `/` | double | complex |
-| integer64 | `^` | double | integer64 | `^` | long double | double |
-| double | `^` | integer64 | integer64 | `^` | long double | double |
+| integer64 | `^` | double | integer64 | `^` | long double | integer64 |
+| double | `^` | integer64 | integer64 | `^` | integer64 | integer64 |
 | integer64 | `^` | complex | double | `^` | complex | complex |
 | complex | `^` | integer64 | complex | `^` | double | complex |
-| integer64 | `%*%` | double | integer64 | `%*%` | integer64 | integer64 |
-| double | `%*%` | integer64 | integer64 | `%*%` | integer64 | integer64 |
+| integer64 | `%*%` | double | integer64 | `%*%` | long double | integer64 |
+| double | `%*%` | integer64 | long double | `%*%` | integer64 | integer64 |
 | integer64 | `%*%` | complex | double | `%*%` | complex | complex |
 | complex | `%*%` | integer64 | complex | `%*%` | double | complex |
 
 ## Creating and testing `integer64` vectors
 
 `integer64(length)` allocates an atomic `double` vector of zeros and attaches
-class `"integer64"`.
+class `"integer64"`; `is.integer64()` returns `TRUE` for such vectors.
 
-- `is.integer64()` returns `TRUE` for `integer64` vectors.
 - `is.double()` is patched as an S3 generic in **bit64** and returns `FALSE`
   for `integer64`, though defensive code should still check `is.integer64()`
   before `is.double()` in case **bit64** is not attached.
 - `storage.mode()` and `typeof()` are not patched and continue returning
   `"double"`. Like 32-bit `integer`, `mode()` returns `"numeric"`.
 - `lim.integer64()` returns the representable range
-  `c(-9223372036854775807, 9223372036854775807)` (`range(integer64())` returns
-  the same limits when called with no non-missing values or via
-  `lim.integer64()`).
+  `c(`r toString(lim.integer64())`)`, whereas `range(integer64())` warns and
+  returns the reversed bounds
+  `c(`r toString(suppressWarnings(range(integer64())))`)` (analogous to
+  `c(Inf, -Inf)` for `double`).
 
 ## Index of implemented methods
 
@@ -196,7 +207,6 @@ class `"integer64"`.
 | `seq()`, `:` | `seq()`, `:` | Regular sequences |
 | `is.integer64()` | `is.integer()` | Type predicate |
 | `is.double()` | `is.double()` | Returns `FALSE` for `integer64` |
-| `is.vector()` | `is.vector()` | S3 method |
 | `identical.integer64()` | `identical()` | Bit-exact comparison |
 | `length<-` | `length<-` | Preserves `"integer64"` class and zero-fills |
 | `print()`, `format()`, `str()` | `print()`, `format()`, `str()` | Human-readable display |
@@ -204,9 +214,9 @@ class `"integer64"`.
 ### Coercion
 
 - **To `integer64`:** `as.integer64()` methods for `character` (including
-  `"0x"`-prefixed hexadecimal), `double`, `integer`, `logical`, `factor`,
-  `bitstring`, `Date`, `POSIXct`, `POSIXlt`, `difftime`, `complex`, `raw`,
-  `integer64`, and `NULL`.
+  `"0x"` / `"0X"`-prefixed hexadecimal), `double`, `integer`, `logical`,
+  `factor`, `bitstring`, `Date`, `POSIXct`, `POSIXlt`, `difftime`, `complex`,
+  `raw`, `integer64`, and `NULL`.
 - **From `integer64`:** `as.character()`, `as.double()`, `as.numeric()`,
   `as.integer()`, `as.logical()`, `as.list()`, `as.data.frame()`, `as.matrix()`,
   `as.bitstring()`, `as.factor()`, `as.ordered()`, `as.Date()`, `as.POSIXct()`,
@@ -215,7 +225,7 @@ class `"integer64"`.
 ### Data structures, subscripting, and operators
 
 - **Data structures:** `c()`, `cbind()`, `rbind()`, `matrix()`, `array()`,
-  `aperm()`, `colSums()`, `rowSums()`, `as.data.frame()`.
+  `aperm()`, `colSums()`, `rowSums()`, `rowsum()`, `as.data.frame()`.
 - **Subscripting:** `[`, `[<-`, `[[`, `[[<-`.
 - **Arithmetic & matrix:** `+`, `-`, `*`, `/`, `^`, `%/%`, `%%`, `%*%`.
 - **Comparison & logic:** `==`, `!=`, `<`, `<=`, `>`, `>=`, `!`, `&`, `|`.
@@ -223,10 +233,11 @@ class `"integer64"`.
   `bitwShiftL()`, `bitwShiftR()`.
 - **Set operations:** `union()`, `intersect()`, `setdiff()`, `setequal()`,
   `is.element()`.
-- **Math & cumulative:** `is.na()`, `anyNA()`, `is.finite()`, `is.infinite()`,
-  `is.nan()`, `abs()`, `sign()`, `log()`, `log10()`, `log2()`, `sqrt()`,
-  `ceiling()`, `floor()`, `trunc()`, `round()`, `signif()`, `cummin()`,
-  `cummax()`, `cumsum()`, `cumprod()`, `diff()`.
+- **Math, missingness, & cumulative:** `is.na()`, `anyNA()`,
+  `complete.cases()`, `is.finite()`, `is.infinite()`, `is.nan()`, `abs()`,
+  `sign()`, `log()`, `log10()`, `log2()`, `sqrt()`, `ceiling()`, `floor()`,
+  `trunc()`, `round()`, `signif()`, `cummin()`, `cummax()`, `cumsum()`,
+  `cumprod()`, `diff()`.
 - **Summary:** `range()`, `min()`, `max()`, `sum()`, `mean()`, `prod()`,
   `all()`, `any()`, `scale()`.
 
@@ -268,6 +279,10 @@ attached caches (`hashcache()`, `sortcache()`, `ordercache()`,
 - **`identical()`:** Default `base::identical()` may not distinguish every raw
   64-bit pattern stored inside doubles (e.g. `NaN` payloads). Use
   `identical.integer64()` for bit-exact comparison.
+- **`:` (colon operator):** **bit64** makes `:` generic so
+  `as.integer64(1L):10L` works, but it only dispatches on its first argument
+  `from`, not on its second argument `to` (e.g. `1L:as.integer64(10L)` falls
+  back to Base R's `:`).
 - **`c()` and `unlist()`:** `c.integer64()` only dispatches when the first
   argument is `integer64` (prepend `integer64()` when combining lists
   recursively, e.g. `c(integer64(), list(a, b), recursive = TRUE)`).
@@ -275,13 +290,16 @@ attached caches (`hashcache()`, `sortcache()`, `ordercache()`,
 - **`for` loops:** Iterating directly with `for (v in x)` over an `integer64`
   vector strips its class (just as it does for `Date` vectors); iterate over
   indices with `for (i in seq_along(x))` instead.
+- **`is.vector()`:** Base R's `is.vector()` is not S3-generic and does not
+  dispatch to `is.vector.integer64()`, so `is.vector(integer64(1L))` returns
+  `FALSE` because `"integer64"` carries a `class` attribute.
 - **`vector()`, `as.vector()`, `mode<-`, `storage.mode<-`:** Base R storage
   mode helpers do not recognize `"integer64"` as a native mode (and CRAN
   policy disallows `as.vector()` methods that return classed objects).
 
 ## Historical background & performance notes
 
-When **bit64** was introduced (versions 0.8–0.9), it demonstrated that an
+When **bit64** was introduced (versions 0.8-0.9), it demonstrated that an
 atomic S3 `integer64` vector could match or beat Base R's 32-bit `integer`
 algorithms while using far less memory and avoiding garbage-collection overhead
 compared to S4-based 64-bit representations:
