@@ -16,10 +16,10 @@ characters, factors, dates/times, complex numbers, and raw vectors, as well as
 many elementwise, summary, and algorithmic operations.
 
 > **Note:** `integer64` vectors are useful for handling database keys and exact
-> counting in $\pm 2^{63}$. Do not use them as a drop-in replacement for 32-bit
-> integers: `integer64` is not natively supported for subscripting by R-core,
-> and it has different mixed-type semantics with `double` (e.g.
-> `integer64 + double` returns `integer64`, not `double`).
+> counting in $\pm 2^{63}$. Do not use them as a replacement for 32-bit
+> integers: `integer64` is not supported for subscripting by R-core, and it
+> behaves differently when combined with `double` (e.g. `integer64 + double`
+> returns `integer64`, not `double`).
 
 ## Getting started
 
@@ -52,7 +52,7 @@ names(x) <- letters[seq_along(x)]
 x
 ```
 
-Matrices, arrays, and data frames work naturally with `integer64`:
+Using `integer64` in matrices and data frames:
 
 ```{r}
 y <- matrix(as.integer64(1:12), nrow = 3L, ncol = 4L, dimnames = list(letters[1:3], LETTERS[1:4]))
@@ -87,41 +87,39 @@ str(d)
 
 ## Design considerations
 
-64-bit integers are closely tied to large-data workloads where 32-bit address
-or key spaces are insufficient, making memory footprint and throughput critical.
-In the S language -- designed in 1975 -- atomic objects were defined to be
-vectors for several good reasons: simplicity, implicit parallelization, and good
-cache locality. Column-oriented analytical databases (such as MonetDB, Sybase
-IQ, Vertica, Exasol, and Ingres Vectorwise) learned the same lesson. Following
-Base R's atomic vector model, **bit64** represents `integer64` as a contiguous
-atomic vector in memory using R's lightweight S3 class system rather than S4.
+64-bit integers are mainly used for large data where 32-bit addresses or keys
+are too small, so memory footprint and speed matter. In the S language
+(designed in 1975), atomic objects were defined as vectors for simplicity,
+implicit parallelization, and cache locality. Column-oriented databases such as
+MonetDB, Sybase IQ, Vertica, Exasol, and Ingres Vectorwise follow the same
+model. Like Base R's atomic types, **bit64** represents `integer64` as a
+contiguous atomic vector in memory using S3 rather than S4.
 
-Because we want `integer64` vectors to be directly serializable with Base R's
-`serialize()`, `save()`, and `load()`, **bit64** stores the 64-bit integer bits
-inside R's only 64-bit atomic vector type: `double` (`REALSXP`), decorated with
-S3 class `"integer64"`. By building on atomic doubles, `integer64` inherits core
-vector plumbing such as `is.atomic()`, `length()`, `names()`, `dim()`, and
-`dimnames()`.
+To keep `integer64` vectors serializable with Base R's `serialize()`, `save()`,
+and `load()`, **bit64** stores the 64-bit integer bits inside R's only 64-bit
+atomic vector type: `double` (`REALSXP`), with S3 class `"integer64"`. Building
+on atomic doubles lets `integer64` inherit `is.atomic()`, `length()`,
+`names()`, `dim()`, and `dimnames()`.
 
-R-level functions in **bit64** follow R's functional programming semantics
-(no silent mutation of arguments). Internally, C routines accept pre-allocated
-output vectors to avoid redundant copies and garbage-collection overhead, while
-`bit::setattr()` is reserved for cache manipulation and selected internal paths.
+R-level functions in **bit64** do not modify their arguments in place.
+Internally, C functions write into pre-allocated output vectors to avoid extra
+allocations and copies, and `bit::setattr()` is only used for cache management
+and a few internal helpers.
 
 ## Arithmetic precision and coercion
 
-Unlike 32-bit `integer`, which embeds losslessly in IEEE-754 `double`, neither
-`integer64` nor `double` is a proper subset of the other:
+Unlike 32-bit `integer`, which is a subset of IEEE-754 `double`, neither
+`integer64` nor `double` is a subset of the other:
 
 - Converting `integer64` to `double` loses integer precision beyond $2^{53}$
   (cannot distinguish $x$ from $x + 1$).
 - Converting `double` to `integer64` truncates fractional parts and overflows
   beyond $\pm(2^{63} - 1)$.
 
-Because preserving exact 64-bit integer precision is the primary purpose of
-`integer64`, **bit64** generally keeps results as `integer64` when combining
-`integer64` with `double`, `integer`, or `logical` (for example,
-`as.integer64(1L) + 0.5` yields `as.integer64(1L)` rather than `1.5`).
+Since the main point of `integer64` is exact 64-bit integer arithmetic,
+**bit64** generally returns `integer64` when combining `integer64` with
+`double`, `integer`, or `logical` (for example, `as.integer64(1L) + 0.5`
+returns `as.integer64(1L)`, not `1.5`).
 
 - `+`, `-`, `%/%`, and `%%` coerce `integer`, `double`, and `logical` operands
   to `integer64` and return `integer64`; with other classes (such as
@@ -179,12 +177,12 @@ The table below summarizes mixed-type coercion under default semantics:
 
 ## Creating and testing `integer64` vectors
 
-`integer64(length)` allocates an atomic `double` vector of zeros and attaches
-class `"integer64"`; `is.integer64()` returns `TRUE` for such vectors.
+`integer64(length)` allocates an atomic `double` vector of zeros with class
+`"integer64"`, tested with `is.integer64()`.
 
 - `is.double()` is patched as an S3 generic in **bit64** and returns `FALSE`
-  for `integer64`, though defensive code should still check `is.integer64()`
-  before `is.double()` in case **bit64** is not attached.
+  for `integer64`, though code should still check `is.integer64()` before
+  `is.double()` if **bit64** may not be attached.
 - `storage.mode()` and `typeof()` are not patched and continue returning
   `"double"`. Like 32-bit `integer`, `mode()` returns `"numeric"`.
 - `lim.integer64()` returns the representable range
@@ -209,7 +207,7 @@ class `"integer64"`; `is.integer64()` returns `TRUE` for such vectors.
 | `is.double()` | `is.double()` | Returns `FALSE` for `integer64` |
 | `identical.integer64()` | `identical()` | Bit-exact comparison |
 | `length<-` | `length<-` | Preserves `"integer64"` class and zero-fills |
-| `print()`, `format()`, `str()` | `print()`, `format()`, `str()` | Human-readable display |
+| `print()`, `format()`, `str()` | `print()`, `format()`, `str()` | Print and format values |
 
 ### Coercion
 
@@ -243,7 +241,7 @@ class `"integer64"`; `is.integer64()` returns `TRUE` for such vectors.
 
 ### Fast algorithmic functions and caching
 
-Many univariate operations use heuristic optimizers backed by hashing (`h`),
+Many univariate operations use heuristic optimizers with hashing (`h`),
 sorting (`s`), ordering (`o`), or sort-ordering (`so`), and optionally reuse
 attached caches (`hashcache()`, `sortcache()`, `ordercache()`,
 `sortordercache()`):
@@ -261,7 +259,7 @@ attached caches (`hashcache()`, `sortcache()`, `ordercache()`,
 | `order()` | Ordering permutation | `o` / `so` |
 | `rank()` | Average ranks of non-NAs | `s` / `o` / `so` |
 | `quantile()`, `median()` | Sample quantiles and median | `s` / `o` / `so` |
-| `summary()` | Six-number summary | `s` / `o` / `so` |
+| `summary()` | Summary statistics | `s` / `o` / `so` |
 | `all.equal()` | Near-equality test | `s` / `o` / `so` |
 
 ## Known limitations
@@ -297,18 +295,15 @@ attached caches (`hashcache()`, `sortcache()`, `ordercache()`,
   mode helpers do not recognize `"integer64"` as a native mode (and CRAN
   policy disallows `as.vector()` methods that return classed objects).
 
-## Historical background & performance notes
+## History and performance
 
-When **bit64** was introduced (versions 0.8-0.9), it demonstrated that an
-atomic S3 `integer64` vector could match or beat Base R's 32-bit `integer`
-algorithms while using far less memory and avoiding garbage-collection overhead
-compared to S4-based 64-bit representations:
+**bit64** was developed in two early stages:
 
-- **Version 0.8:** Replaced S4-based 64-bit vectors with contiguous atomic
-  64-bit storage (`REALSXP` + S3 class `"integer64"`), yielding major speedups
-  in object creation, arithmetic, coercion, and serialization.
-- **Version 0.9:** Added fast single-threaded C hashing and sorting
-  implementations (`match()`, `%in%`, `duplicated()`, `unique()`, `table()`,
-  `sort()`, `order()`, `rank()`, `quantile()`, `median()`, `summary()`) plus
-  optional in-memory caches (`hashcache()`, `sortcache()`, `ordercache()`,
+- **Version 0.8:** Stored 64-bit integers in contiguous atomic `double` vectors
+  with S3 class `"integer64"` instead of S4 objects, cutting memory use and
+  speeding up creation, coercion, arithmetic, and serialization.
+- **Version 0.9:** Added single-threaded C hashing and sorting methods
+  (`match()`, `%in%`, `duplicated()`, `unique()`, `table()`, `sort()`,
+  `order()`, `rank()`, `quantile()`, `median()`, `summary()`) along with
+  optional caches (`hashcache()`, `sortcache()`, `ordercache()`,
   `sortordercache()`). See `?benchmark64` for benchmarking utilities.
