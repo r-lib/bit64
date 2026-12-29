@@ -45,7 +45,7 @@ test_that("complete.cases() handles integer64 vectors, matrices, arrays, lists, 
 
   # Matrices and higher-dimensional arrays
   m32 = matrix(c(1L, NA_integer_, 3L, 4L, 5L, 6L), nrow=3L, ncol=2L)
-  m64 = matrix(as.integer64(m32), nrow=3L, ncol=2L)
+  m64 = matrix64(m32)
   expect_identical(complete.cases(m64), complete.cases(m32))
 
   a3_32 = array(c(1L, NA_integer_, 3:8), dim=c(2L, 2L, 2L))
@@ -73,8 +73,8 @@ test_that("complete.cases() handles integer64 vectors, matrices, arrays, lists, 
 
 test_that("complete.cases() handles empty inputs and error parity with stats::complete.cases()", {
   expect_identical(complete.cases(integer64()), logical())
-  expect_identical(complete.cases(matrix(integer64(), nrow=0L, ncol=2L)), logical())
-  expect_identical(complete.cases(matrix(integer64(), nrow=3L, ncol=0L)), c(TRUE, TRUE, TRUE))
+  expect_identical(complete.cases(matrix64(integer64(), nrow=0L, ncol=2L)), logical())
+  expect_identical(complete.cases(matrix64(integer64(), nrow=3L, ncol=0L)), c(TRUE, TRUE, TRUE))
   expect_identical(complete.cases(data.frame(a=integer64())), logical())
 
   expect_same_error(complete.cases(), stats::complete.cases())
