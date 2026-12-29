@@ -100,12 +100,10 @@ rowSums.integer64 = function(x, na.rm=FALSE, dims=1L) {
 #' @param group,reorder Arguments for [rowsum()].
 #' @exportS3Method rowsum integer64
 rowsum.integer64 = function(x, group, reorder=TRUE, na.rm=FALSE, ...) {
-  dx = dim(x)
-  if (length(dx) > 2L)
+  if (length(dim(x)) > 2L)
     stop("invalid 'x'", domain="R-base")
-  is_mat = is.matrix(x)
-  nr = if (is_mat) dx[1L] else length(x)
-  nc = if (is_mat) dx[2L] else 1L
+  nr = NROW(x)
+  nc = NCOL(x)
   if (length(group) != nr)
     stop("incorrect length for 'group'", domain="R-base")
   if (!is.logical(na.rm) || length(na.rm) != 1L || is.na(na.rm))
@@ -119,9 +117,9 @@ rowsum.integer64 = function(x, group, reorder=TRUE, na.rm=FALSE, ...) {
   ng = length(ugroup)
   g_idx = match(group, ugroup)
 
-  ret = .Call(C_rowsum_integer64, x, as.integer(nr), as.integer(nc), g_idx, as.integer(ng), na.rm, double(ng * nc))
+  ret = .Call(C_rowsum_integer64, x, nr, nc, g_idx, ng, na.rm, double(ng * nc))
   dim(ret) = c(ng, nc)
-  dimnames(ret) = list(as.character(ugroup), if (is_mat) colnames(x))
+  dimnames(ret) = list(as.character(ugroup), if (is.matrix(x)) colnames(x))
   oldClass(ret) = "integer64"
   ret
 }
