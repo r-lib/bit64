@@ -62,9 +62,13 @@ test_that("complete.cases() handles integer64 vectors, matrices, arrays, lists, 
   df_mat64 = data.frame(a=I(m64), b=c(1L, 2L, NA_integer_))
   expect_identical(complete.cases(df_mat64), complete.cases(df_mat32))
 
-  # Non-integer64 inputs pass through unchanged
+  # Non-integer64 inputs pass through unchanged without double-evaluating ...
   expect_identical(complete.cases(data.frame(row.names=1:3)), stats::complete.cases(data.frame(row.names=1:3)))
   expect_identical(complete.cases(c(1L, NA_integer_, 3L)), stats::complete.cases(c(1L, NA_integer_, 3L)))
+  expect_identical(
+    withr::with_seed(1L, complete.cases(sample(c(1L, NA_integer_, 3L)))),
+    withr::with_seed(1L, stats::complete.cases(sample(c(1L, NA_integer_, 3L))))
+  )
 })
 
 test_that("complete.cases() handles empty inputs and error parity with stats::complete.cases()", {

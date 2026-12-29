@@ -179,20 +179,10 @@ rowSums.default = function(x, na.rm=FALSE, dims=1L) {
 }
 
 .na_proxy_integer64 = function(x) {
-  if (is.integer64(x)) {
-    out = logical(length(x))
-    if (anyNA(x)) out[is.na(x)] = NA
-    dim(out) = dim(x)
-    return(out)
-  }
-  if (is.list(x)) {
-    idx = which(vapply(x, is.integer64, logical(1L)))
-    if (length(idx)) {
-      x = unclass(x)
-      for (i in idx) x[[i]] = .na_proxy_integer64(x[[i]])
-    }
-  }
-  x
+  out = logical(length(x))
+  if (anyNA(x)) out[is.na(x)] = NA
+  dim(out) = dim(x)
+  out
 }
 
 #' Find Complete Cases
@@ -210,7 +200,24 @@ rowSums.default = function(x, na.rm=FALSE, dims=1L) {
 #' complete.cases(data.frame(a = as.integer64(c(1, NA, 3)), b = c(1, 2, NA)))
 #' @export
 complete.cases = function(...) {
-  dots = lapply(list(...), .na_proxy_integer64)
+  dots = list(...)
+  has_int64 = FALSE
+  for (j in seq_along(dots)) {
+    dot = dots[[j]]
+    if (is.integer64(dot)) {
+      dots[[j]] = .na_proxy_integer64(dot)
+      has_int64 = TRUE
+    } else if (is.list(dot)) {
+      idx = which(vapply(dot, is.integer64, logical(1L)))
+      if (length(idx)) {
+        dot = unclass(dot)
+        for (i in idx) dot[[i]] = .na_proxy_integer64(dot[[i]])
+        dots[[j]] = dot
+        has_int64 = TRUE
+      }
+    }
+  }
+  if (!has_int64) return(stats::complete.cases(...))
   withCallingHandlers_and_choose_call(
     do.call(stats::complete.cases, dots),
     "complete.cases"
