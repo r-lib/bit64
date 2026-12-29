@@ -76,6 +76,16 @@
     changes may be lost during serialization. Thanks
     [@yucheng-du](https://github.com/yucheng-du).
 
+### BUG FIXES
+
+1.  [`bit::clone()`](https://rdrr.io/pkg/bit/man/clone.html) on a cached
+    `integer64` vector removes the invalidated cache from the copy
+    instead of leaving an outdated cache that warns on next access.
+2.  [`as.integer64()`](https://bit64.r-lib.org/reference/as.integer64.character.md)
+    on a plain `integer64` vector avoids copying and preserves any
+    attached cache ([\#272](https://github.com/r-lib/bit64/issues/272)).
+    Thanks [@hcirellu](https://github.com/hcirellu).
+
 ### NOTES
 
 1.  The long-form package overview previously in `?bit64-package` has

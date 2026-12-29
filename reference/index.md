@@ -62,6 +62,7 @@
   [`setcache()`](https://bit64.r-lib.org/reference/cache.md)
   [`getcache()`](https://bit64.r-lib.org/reference/cache.md)
   [`remcache()`](https://bit64.r-lib.org/reference/cache.md)
+  [`clone(`*`<integer64>`*`)`](https://bit64.r-lib.org/reference/cache.md)
   [`print(`*`<cache>`*`)`](https://bit64.r-lib.org/reference/cache.md) :
   Atomic Caching
 - [`complete.cases()`](https://bit64.r-lib.org/reference/complete.cases.md)

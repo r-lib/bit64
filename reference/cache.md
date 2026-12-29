@@ -17,6 +17,9 @@ getcache(x, which)
 
 remcache(x)
 
+# S3 method for class 'integer64'
+clone(x, ...)
+
 # S3 method for class 'cache'
 print(x, all.names = FALSE, pattern, ...)
 ```
@@ -36,14 +39,15 @@ print(x, all.names = FALSE, pattern, ...)
 
   An object to be stored in the cache
 
+- ...:
+
+  passed to [`bit::clone()`](https://rdrr.io/pkg/bit/man/clone.html) for
+  `clone.integer64()`, ignored for `print.cache()`
+
 - all.names, pattern:
 
   passed to [`ls()`](https://rdrr.io/r/base/ls.html) when listing the
   cache content
-
-- ...:
-
-  ignored
 
 ## Value
 
@@ -72,6 +76,9 @@ object carrying the cache has been modified meanwhile.
 - `getcache()`: gets cache value 'which' from `x`
 
 - `remcache()`: removes the cache from `x`
+
+- `clone(integer64)`: clones an `integer64` vector and clears any copied
+  (now outdated) cache
 
 ## See also
 

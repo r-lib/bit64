@@ -52,6 +52,9 @@
 <span></span>
 <span><span class="fu">remcache</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'integer64'</span></span>
+<span><span class="fu">clone</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'cache'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span>, all.names <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">pattern</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -72,12 +75,12 @@
 <dd><p>An object to be stored in the cache</p></dd>
 
 
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>passed to <code><a href="https://rdrr.io/pkg/bit/man/clone.html" class="external-link">bit::clone()</a></code> for <code>clone.integer64()</code>, ignored for <code>print.cache()</code></p></dd>
+
+
 <dt id="arg-all-names-pattern">all.names, pattern<a class="anchor" aria-label="anchor" href="#arg-all-names-pattern"></a></dt>
 <dd><p>passed to <code><a href="https://rdrr.io/r/base/ls.html" class="external-link">ls()</a></code> when listing the cache content</p></dd>
-
-
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>ignored</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -102,6 +105,7 @@ found to be outdated</p></li>
 <li><p><code>setcache()</code>: assigns a value into the cache of <code>x</code></p></li>
 <li><p><code>getcache()</code>: gets cache value 'which' from <code>x</code></p></li>
 <li><p><code>remcache()</code>: removes the cache from <code>x</code></p></li>
+<li><p><code>clone(integer64)</code>: clones an <code>integer64</code> vector and clears any copied (now outdated) cache</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
