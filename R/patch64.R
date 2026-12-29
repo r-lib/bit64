@@ -177,3 +177,41 @@ rowSums.default = function(x, na.rm=FALSE, dims=1L) {
     c("rowSums", "rowSums.default")
   )
 }
+
+.na_proxy_integer64 = function(x) {
+  if (is.integer64(x)) {
+    out = is.na(x)
+    is.na(out) = out
+    return(out)
+  }
+  if (is.list(x)) {
+    idx = which(vapply(x, is.integer64, logical(1L)))
+    if (length(idx)) {
+      x = unclass(x)
+      for (i in idx) x[[i]] = .na_proxy_integer64(x[[i]])
+    }
+  }
+  x
+}
+
+#' Find Complete Cases
+#'
+#' Return a logical vector indicating which cases are complete, i.e., have no
+#'   missing values, with support for [`integer64`] vectors, matrices, arrays,
+#'   lists, and `data.frame` columns.
+#'
+#' @param ... A sequence of vectors, matrices, lists, and data frames.
+#' @return A logical vector specifying which observations/rows have no missing
+#'   values across the entire sequence.
+#' @seealso [stats::complete.cases()]
+#' @examples
+#' complete.cases(as.integer64(c(1, NA, 3)))
+#' complete.cases(data.frame(a = as.integer64(c(1, NA, 3)), b = c(1, 2, NA)))
+#' @export
+complete.cases = function(...) {
+  dots = lapply(list(...), .na_proxy_integer64)
+  withCallingHandlers_and_choose_call(
+    do.call(stats::complete.cases, dots),
+    "complete.cases"
+  )
+}

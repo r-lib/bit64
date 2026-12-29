@@ -11,6 +11,7 @@
 
 ## NEW FEATURES
 
+1. `complete.cases()` gets a `bit64` wrapper so `NA_integer64_` is properly recognized in vectors, matrices, lists, and `data.frame` columns (#122).
 1. `bitwNot`, `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL` and `bitwShiftR` get an overload to work correctly with `integer64` (#33).
 
 ## BUG FIXES
