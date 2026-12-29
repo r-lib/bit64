@@ -70,16 +70,12 @@ test_that("integer64 coercion to/from other types works for NA", {
 })
 
 test_that("as.double() does not warn for exactly representable integer64 values", {
-  dmax = .Machine$double.base^.Machine$double.digits
-  ulp63 = .Machine$double.base^(63L - .Machine$double.digits)
-  largest_exact_dbl = 2.0^63.0 * (1.0 - .Machine$double.neg.eps)
-  largest_exact_i64 = lim.integer64()[2L] - as.integer64(ulp63 - 1.0)
-  x_exact = c(
-    as.integer64(dmax), -as.integer64(dmax),
-    as.integer64(2.0 * dmax), -as.integer64(2.0 * dmax),
-    largest_exact_i64, -largest_exact_i64
+  expected = c(
+    .Machine64$dbl_contiguous_max, -.Machine64$dbl_contiguous_max,
+    2.0 * .Machine64$dbl_contiguous_max, -2.0 * .Machine64$dbl_contiguous_max,
+    .Machine64$dbl_max_in_int64, -.Machine64$dbl_max_in_int64
   )
-  expected = c(dmax, -dmax, 2.0 * dmax, -2.0 * dmax, largest_exact_dbl, -largest_exact_dbl)
+  x_exact = as.integer64(expected)
   expect_no_warning(
     expect_identical(as.double(x_exact), expected)
   )
@@ -94,41 +90,36 @@ with_parameters_test_that(
       fixed = TRUE
     )
   },
-  .cases = local({
-    dmax = .Machine$double.base^.Machine$double.digits
-    ulp63 = .Machine$double.base^(63L - .Machine$double.digits)
-    half_ulp63 = ulp63 / 2.0
-    largest_exact_dbl = 2.0^63.0 * (1.0 - .Machine$double.neg.eps)
-    lim_max = lim.integer64()[2L]
-    data.frame(
-      .test_name = c(
-        "dmax + 1", "-(dmax + 1)", "2 * dmax + 1",
-        "2^63 - half_ulp - 1", "2^63 - half_ulp (rounds to +2^63)", "-(2^63 - half_ulp) (rounds to -2^63)",
-        "MAX_INTEGER64", "MIN_INTEGER64"
-      ),
-      x_str = as.character(c(
-        as.integer64(dmax) + 1L, -(as.integer64(dmax) + 1L), as.integer64(2.0 * dmax) + 1L,
-        lim_max - as.integer64(half_ulp63),
-        lim_max - as.integer64(half_ulp63 - 1.0),
-        -(lim_max - as.integer64(half_ulp63 - 1.0)),
-        lim_max, -lim_max
-      )),
-      expected = c(
-        dmax, -dmax, 2.0 * dmax,
-        largest_exact_dbl, 2.0^63.0, -2.0^63.0,
-        2.0^63.0, -2.0^63.0
-      ),
-      stringsAsFactors = FALSE
-    )
-  })
+  .cases = data.frame(
+    .test_name = c(
+      "dmax + 1", "-(dmax + 1)", "2 * dmax + 1",
+      "2^63 - half_ulp - 1", "2^63 - half_ulp (rounds to +2^63)", "-(2^63 - half_ulp) (rounds to -2^63)",
+      "MAX_INTEGER64", "MIN_INTEGER64"
+    ),
+    x_str = as.character(c(
+      as.integer64(.Machine64$dbl_contiguous_max) + 1L,
+      -(as.integer64(.Machine64$dbl_contiguous_max) + 1L),
+      as.integer64(2.0 * .Machine64$dbl_contiguous_max) + 1L,
+      .Machine64$int64_max - as.integer64(.Machine64$dbl_ulp63 / 2.0),
+      .Machine64$int64_max - as.integer64(.Machine64$dbl_ulp63 / 2.0 - 1.0),
+      -(.Machine64$int64_max - as.integer64(.Machine64$dbl_ulp63 / 2.0 - 1.0)),
+      .Machine64$int64_max,
+      .Machine64$int64_min
+    )),
+    expected = c(
+      .Machine64$dbl_contiguous_max, -.Machine64$dbl_contiguous_max, 2.0 * .Machine64$dbl_contiguous_max,
+      .Machine64$dbl_max_in_int64, 2.0^63.0, -2.0^63.0,
+      2.0^63.0, -2.0^63.0
+    ),
+    stringsAsFactors = FALSE
+  )
 )
 
 test_that("as.double() warns once across multiple inexact elements", {
-  dmax = .Machine$double.base^.Machine$double.digits
   expect_warning(
     expect_identical(
-      as.double(c(as.integer64(dmax) + 1L, lim.integer64()[2L])),
-      c(dmax, 2.0^63.0)
+      as.double(c(as.integer64(.Machine64$dbl_contiguous_max) + 1L, .Machine64$int64_max)),
+      c(.Machine64$dbl_contiguous_max, 2.0^63.0)
     ),
     "integer precision lost while converting to double",
     fixed = TRUE
@@ -321,13 +312,11 @@ with_parameters_test_that(
 )
 
 test_that("as.integer64() converts largest representable finite doubles without warning", {
-  largest_exact_dbl = 2.0^63.0 * (1.0 - .Machine$double.neg.eps)
-  ulp63 = .Machine$double.base^(63L - .Machine$double.digits)
-  largest_exact_i64 = lim.integer64()[2L] - as.integer64(ulp63 - 1.0)
+  expected = .Machine64$int64_max - as.integer64(.Machine64$dbl_ulp63 - 1.0)
   expect_no_warning(
     expect_identical(
-      as.integer64(c(largest_exact_dbl, -largest_exact_dbl)),
-      c(largest_exact_i64, -largest_exact_i64)
+      as.integer64(c(.Machine64$dbl_max_in_int64, -.Machine64$dbl_max_in_int64)),
+      c(expected, -expected)
     )
   )
 })

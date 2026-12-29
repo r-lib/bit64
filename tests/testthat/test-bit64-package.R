@@ -487,7 +487,7 @@ test_that("Cumulative functions", {
 })
 
 test_that("diff", {
-  d64 = diffinv(rep(.Machine$integer.max, 100L), lag=2.0, differences=2L)
+  d64 = diffinv(rep(.Machine64$int32_max, 100L), lag=2.0, differences=2L)
   i64 = as.integer64(d64)
   expect_identical(
     diff(d64, lag=2L, differences=2L),
