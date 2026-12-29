@@ -40,14 +40,14 @@ length(x) <- 13L
 x
 rep(x, 2L)
 seq(as.integer64(1L), 10L)
-seq(to = as.integer64(10L), 1L)
+seq(to = as.integer64(10L), from = 2L)
 ```
 
 `c.integer64()` dispatches when the first argument is `integer64`, coercing
 numeric arguments to `integer64`:
 
 ```{r}
-x <- c(x, seq_len(length(x)))
+x <- c(x, seq_along(x))
 names(x) <- letters[seq_along(x)]
 x
 ```
@@ -60,7 +60,7 @@ y["a", ] <- 1:2
 y
 y[1:2, -4L]
 
-cbind(E = 1:3, F = c(10, 20, 30), G = c("-1", "0", "1"), y)
+cbind(E = 1:3, F = c(10.0, 20.0, 30.0), G = c("-1", "0", "1"), y)
 
 d <- data.frame(x = as.integer64(1:5), y = seq(0.5, 2.5, by = 0.5))
 d
