@@ -425,13 +425,15 @@ test_that("rowsum() handles NA in x and group, large sums, and overflow", {
 })
 
 test_that("rowsum() error conditions match base::rowsum()", {
-  a3_32 = array(1:8, dim=c(2L, 2L, 2L))
-  a3_64 = array64(1:8, dim=c(2L, 2L, 2L))
-  expect_same_error(rowsum(a3_64, 1:2), rowsum(a3_32, 1:2))
   expect_same_error(rowsum(as.integer64(1:4), 1:3), rowsum(1:4, 1:3))
   expect_same_error(rowsum(as.integer64(1:4), c(1L, 1L, 2L, 2L), na.rm=NA), rowsum(1:4, c(1L, 1L, 2L, 2L), na.rm=NA))
   expect_same_error(
     rowsum(as.integer64(1:4), c(1L, 1L, 2L, 2L), reorder=NA),
     rowsum(1:4, c(1L, 1L, 2L, 2L), reorder=NA)
   )
+
+  a3_64 = array64(1:8, dim=c(2L, 2L, 2L))
+  expect_error(rowsum(a3_64, 1:2), "invalid 'x'", fixed=TRUE)
+  skip_unless_r(">= 4.4.0") # base::rowsum() refused >2D arrays starting in R 4.4.0 (PR#18560)
+  expect_same_error(rowsum(a3_64, 1:2), rowsum(array(1:8, dim=c(2L, 2L, 2L)), 1:2))
 })
