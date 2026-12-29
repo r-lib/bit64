@@ -37,6 +37,7 @@ test_that("complete.cases() handles integer64 vectors, matrices, arrays, lists, 
   y = c(10L, 20L, NA_integer_, 40L)
 
   expect_identical(complete.cases(x64), complete.cases(x32))
+  expect_identical(complete.cases(as.integer64(1:4)), rep(TRUE, 4L))
   expect_identical(complete.cases(x64, y), complete.cases(x32, y))
   expect_identical(complete.cases(y, x64), complete.cases(y, x32))
   expect_identical(complete.cases(a=x64, b=y), complete.cases(a=x32, b=y))

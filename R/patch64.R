@@ -180,8 +180,9 @@ rowSums.default = function(x, na.rm=FALSE, dims=1L) {
 
 .na_proxy_integer64 = function(x) {
   if (is.integer64(x)) {
-    out = is.na(x)
-    is.na(out) = out
+    out = logical(length(x))
+    if (anyNA(x)) out[is.na(x)] = NA
+    dim(out) = dim(x)
     return(out)
   }
   if (is.list(x)) {
