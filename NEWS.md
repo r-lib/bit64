@@ -11,6 +11,7 @@
 
 ## NEW FEATURES
 
+1. `rowsum()` gets an `integer64` method for vectors and matrices (#408).
 1. `bitwNot`, `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL` and `bitwShiftR` get an overload to work correctly with `integer64` (#33).
 
 ## BUG FIXES

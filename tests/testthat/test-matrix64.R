@@ -335,3 +335,105 @@ test_that("coercion to matrix and array", {
   )
   expect_identical(as.array(m64), m64)
 })
+
+test_that("rowsum() works on integer64 vectors, 1D arrays, and matrices", {
+  v = 1:10
+  v64 = as.integer64(v)
+  g = gl(2L, 5L)
+  expect_identical(rowsum(v64, g), matrix64(rowsum(v, g)))
+  expect_identical(rowsum(v64, g, reorder=FALSE), matrix64(rowsum(v, g, reorder=FALSE)))
+
+  a1 = array(1:4, dim=4L, dimnames=list(letters[1:4]))
+  a1_64 = array(as.integer64(1:4), dim=4L, dimnames=list(letters[1:4]))
+  expect_identical(rowsum(a1_64, c(2L, 1L, 2L, 1L)), matrix64(rowsum(a1, c(2L, 1L, 2L, 1L))))
+
+  m = matrix(1:12, nrow=4L, ncol=3L, dimnames=list(rows=letters[1:4], cols=LETTERS[1:3]))
+  m64 = matrix64(m)
+  expect_identical(rowsum(m64, c("b", "a", "b", "a")), matrix64(rowsum(m, c("b", "a", "b", "a"))))
+  expect_identical(
+    rowsum(m64, c("b", "a", "b", "a"), reorder=FALSE),
+    matrix64(rowsum(m, c("b", "a", "b", "a"), reorder=FALSE))
+  )
+})
+
+test_that("rowsum() handles empty integer64 vectors and matrices", {
+  expect_identical(
+    rowsum(integer64(), integer()),
+    matrix64(integer64(), nrow=0L, ncol=1L, dimnames=list(NULL, NULL))
+  )
+
+  m0r = matrix64(integer64(), nrow=0L, ncol=2L, dimnames=list(NULL, c("A", "B")))
+  expect_identical(rowsum(m0r, integer()), m0r)
+
+  m0c = matrix64(integer64(), nrow=3L, ncol=0L)
+  expect_identical(
+    rowsum(m0c, c("b", "a", "b")),
+    matrix64(integer64(), nrow=2L, ncol=0L, dimnames=list(c("a", "b"), NULL))
+  )
+})
+
+test_that("rowsum() handles factor and integer64 groups", {
+  v = 1:4
+  v64 = as.integer64(v)
+  f = factor(c("a", "b", "a", "b"), levels=c("c", "b", "a"))
+  expect_identical(rowsum(v64, f, reorder=TRUE), matrix64(rowsum(v, f, reorder=TRUE)))
+  expect_identical(rowsum(v64, f, reorder=FALSE), matrix64(rowsum(v, f, reorder=FALSE)))
+
+  g64 = as.integer64(c("9000000000000", "1000000000000", "9000000000000", "1000000000000"))
+  expect_identical(
+    rowsum(v64, g64),
+    matrix64(c(6L, 4L), nrow=2L, ncol=1L, dimnames=list(c("1000000000000", "9000000000000"), NULL))
+  )
+})
+
+test_that("rowsum() handles NA in x and group, large sums, and overflow", {
+  # Group "a" has no NA, "b" mixes NA and values, "c" is all NA (0 under na.rm = TRUE)
+  x_na = c(1L, NA_integer_, 4L, 5L, NA_integer_, NA_integer_)
+  x64_na = as.integer64(x_na)
+  g = c("a", "b", "a", "b", "c", "c")
+  expect_identical(rowsum(x64_na, g, na.rm=FALSE), matrix64(rowsum(x_na, g, na.rm=FALSE)))
+  expect_identical(rowsum(x64_na, g, na.rm=TRUE), matrix64(rowsum(x_na, g, na.rm=TRUE)))
+
+  g_na = c("b", NA_character_, "a", NA_character_)
+  expect_warning(
+    { res64 = rowsum(as.integer64(1:4), g_na) },
+    "missing values for 'group'",
+    fixed = TRUE
+  )
+  expect_warning(
+    { res32 = rowsum(1:4, g_na) },
+    "missing values for 'group'",
+    fixed = TRUE
+  )
+  expect_identical(res64, matrix64(res32))
+
+  big = as.integer64(2.0^(30:33))
+  expect_identical(
+    rowsum(big, c("a", "b", "a", "b")),
+    matrix64(c(2.0^30.0 + 2.0^32.0, 2.0^31.0 + 2.0^33.0), nrow=2L, ncol=1L, dimnames=list(c("a", "b"), NULL))
+  )
+
+  x_ovf = c(lim.integer64()[2L], as.integer64(c(1L, 5L, 7L)))
+  expect_warning(
+    expect_identical(
+      rowsum(x_ovf, c("a", "a", "a", "b")),
+      matrix64(c(NA_integer64_, as.integer64(7L)), nrow=2L, ncol=1L, dimnames=list(c("a", "b"), NULL))
+    ),
+    "NAs produced by integer64 overflow",
+    fixed = TRUE
+  )
+})
+
+test_that("rowsum() error conditions match base::rowsum()", {
+  expect_same_error(rowsum(as.integer64(1:4), 1:3), rowsum(1:4, 1:3))
+  expect_same_error(rowsum(as.integer64(1:4), c(1L, 1L, 2L, 2L), na.rm=NA), rowsum(1:4, c(1L, 1L, 2L, 2L), na.rm=NA))
+  expect_same_error(
+    rowsum(as.integer64(1:4), c(1L, 1L, 2L, 2L), reorder=NA),
+    rowsum(1:4, c(1L, 1L, 2L, 2L), reorder=NA)
+  )
+
+  a3_64 = array64(1:8, dim=c(2L, 2L, 2L))
+  expect_error(rowsum(a3_64, 1:2), "invalid 'x'", fixed=TRUE)
+  skip_unless_r(">= 4.4.0") # base::rowsum() refused >2D arrays starting in R 4.4.0 (PR#18560)
+  expect_same_error(rowsum(a3_64, 1:2), rowsum(array(1:8, dim=c(2L, 2L, 2L)), 1:2))
+})
