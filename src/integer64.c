@@ -163,8 +163,9 @@ SEXP as_integer64_character(SEXP x_, SEXP ret_) {
       base = 10; // default
       str = CHAR(x_el);
       const char *p = str;
-      while(isspace((unsigned char)*p)) p++;
-      if ((p[0]=='-' && p[1]=='0' && p[2]=='x') || (p[0]=='0' && p[1]=='x')) {
+      while (isspace((unsigned char)*p)) p++;
+      if (*p == '+' || *p == '-') p++;
+      if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
         base = 16;
       }
       endpointer = (char *)str; // thanks to Murray Stokely 28.1.2012
