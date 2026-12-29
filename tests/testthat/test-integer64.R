@@ -306,9 +306,14 @@ with_parameters_test_that(
 )
 
 test_that("as.integer64() converts largest representable finite doubles without warning", {
-  x = c(2.0^63.0 - 1024.0, -(2.0^63.0 - 1024.0))
+  largest_exact_dbl = 2.0^63.0 * (1.0 - .Machine$double.neg.eps)
+  ulp63 = .Machine$double.base^(63L - .Machine$double.digits)
+  largest_exact_i64 = lim.integer64()[2L] - as.integer64(ulp63 - 1.0)
   expect_no_warning(
-    expect_identical(as.integer64(x), as.integer64(c("9223372036854774784", "-9223372036854774784")))
+    expect_identical(
+      as.integer64(c(largest_exact_dbl, -largest_exact_dbl)),
+      c(largest_exact_i64, -largest_exact_i64)
+    )
   )
 })
 
