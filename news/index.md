@@ -38,6 +38,10 @@
     `#include <bit64.h>` for `INTEGER64()`, `INTEGER64_RO()`,
     `NA_INTEGER64`, and `ISNA_INTEGER64()` C/C++ accessors
     ([\#312](https://github.com/r-lib/bit64/issues/312)).
+4.  [`complete.cases()`](https://bit64.r-lib.org/reference/complete.cases.md)
+    gets a `bit64` wrapper so `NA_integer64_` is properly recognized in
+    vectors, matrices, lists, and `data.frame` columns
+    ([\#122](https://github.com/r-lib/bit64/issues/122)).
 
 ### BUG FIXES
 

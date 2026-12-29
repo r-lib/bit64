@@ -1042,6 +1042,6 @@ fastest algorithm.
 #>     }
 #>     ret
 #> }
-#> <bytecode: 0x55abcd1125c8>
+#> <bytecode: 0x55c945b40940>
 #> <environment: namespace:bit64>
 ```
