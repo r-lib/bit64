@@ -76,18 +76,20 @@ SEXP as_integer64_integer(SEXP x_, SEXP ret_) {
 
 SEXP as_double_integer64(SEXP x_, SEXP ret_) {
   long long i, n = LENGTH(x_);
-  long long * x = (long long *) REAL(x_);
+  const long long * x = (const long long *) REAL_RO(x_);
   double * ret = REAL(ret_);
-  double rmax = pow(FLT_RADIX, DBL_MANT_DIG) - 1;
-  double rmin = -rmax;
+  double imin = (double) MIN_INTEGER64;
+  double imax = (double) MAX_INTEGER64;
   Rboolean naflag = FALSE;
   for (i = 0; i < n; i++) {
     if (is_na64(x[i]))
       ret[i] = NA_REAL;
-    else{
-      if (x[i]<rmin || x[i]>rmax)
+    else {
+      double d = (double) x[i];
+      ret[i] = d;
+      // Check against +/-2^63 before casting back so (long long) d avoids UB.
+      if (!naflag && (d <= imin || d >= imax || (long long) d != x[i]))
         naflag = TRUE;
-      ret[i] = (double) x[i];
     }
   }
   if (naflag) warning(INTEGER64_TODOUBLE_WARNING);

@@ -62,14 +62,68 @@ test_that("integer64 coercion to/from other types works for NA", {
 
   # Boundary and warning conditions for conversions
   expect_warning(
-    expect_identical(as.double(as.integer64("18014398509481984")), 18014398509481984.0),
-    "integer precision lost while converting to double"
+    expect_identical(as.double(as.integer64("18014398509481985")), 18014398509481984.0),
+    "integer precision lost while converting to double",
+    fixed = TRUE
   )
   expect_warning(
     expect_identical(as.integer(as.integer64(2L)^33.0), NA_integer_),
-    "NAs produced by integer overflow"
+    "NAs produced by integer overflow",
+    fixed = TRUE
   )
   expect_identical(mean(as.integer64(1:5), na.rm = FALSE), as.integer64(3L))
+})
+
+test_that("as.double() does not warn for exactly representable integer64 values", {
+  x_exact = as.integer64(c(
+    "9007199254740992", "-9007199254740992",         # +/- 2^53
+    "18014398509481984", "-18014398509481984",       # +/- 2^54
+    "9223372036854774784", "-9223372036854774784"    # +/- (2^63 - 1024), largest exact doubles in int64
+  ))
+  expected = c(2.0^53.0, -2.0^53.0, 2.0^54.0, -2.0^54.0, 2.0^63.0 - 1024.0, -(2.0^63.0 - 1024.0))
+  expect_no_warning(
+    expect_identical(as.double(x_exact), expected)
+  )
+})
+
+with_parameters_test_that(
+  "as.double() warns when integer64 precision is lost ({.test_name})",
+  {
+    expect_warning(
+      expect_identical(as.double(as.integer64(x_str)), expected),
+      "integer precision lost while converting to double",
+      fixed = TRUE
+    )
+  },
+  .cases = data.frame(
+    .test_name = c(
+      "2^53 + 1", "-(2^53 + 1)",
+      "2^63 - 513", "2^63 - 512 (rounds to +2^63)", "-(2^63 - 512) (rounds to -2^63)",
+      "MAX_INTEGER64", "MIN_INTEGER64"
+    ),
+    x_str = c(
+      "9007199254740993", "-9007199254740993",
+      "9223372036854775295", "9223372036854775296", "-9223372036854775296",
+      "9223372036854775807", "-9223372036854775807"
+    ),
+    expected = c(
+      2.0^53.0, -2.0^53.0,
+      2.0^63.0 - 1024.0, 2.0^63.0, -2.0^63.0,
+      2.0^63.0, -2.0^63.0
+    ),
+    stringsAsFactors = FALSE
+  )
+)
+
+test_that("as.double() warns once across multiple inexact elements", {
+  expect_warning(
+    expect_identical(
+      as.double(as.integer64(c("9007199254740993", "9223372036854775807"))),
+      c(2.0^53.0, 2.0^63.0)
+    ),
+    "integer precision lost while converting to double",
+    fixed = TRUE
+  )
 })
 
 test_that("integer64 coercion to/from factor types works", {
