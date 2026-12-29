@@ -289,10 +289,26 @@ with_parameters_test_that(
   )
 )
 
-test_that("as.integer64.double handles 2^63", {
-  expect_warning(
-    expect_identical(as.integer64(2.0^63.0), NA_integer64_),
-    "NAs produced by integer64 overflow"
+with_parameters_test_that(
+  "as.integer64() warns on double overflow at +/- 2^63 and Inf ({.test_name})",
+  {
+    expect_warning(
+      expect_identical(as.integer64(x), NA_integer64_),
+      "NAs produced by integer64 overflow",
+      fixed = TRUE
+    )
+  },
+  .cases = data.frame(
+    .test_name = c("+2^63", "-2^63", "+Inf", "-Inf"),
+    x = c(2.0^63.0, -2.0^63.0, Inf, -Inf),
+    stringsAsFactors = FALSE
+  )
+)
+
+test_that("as.integer64() converts largest representable finite doubles without warning", {
+  x = c(2.0^63.0 - 1024.0, -(2.0^63.0 - 1024.0))
+  expect_no_warning(
+    expect_identical(as.integer64(x), as.integer64(c("9223372036854774784", "-9223372036854774784")))
   )
 })
 
