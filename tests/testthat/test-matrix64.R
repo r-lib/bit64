@@ -337,24 +337,47 @@ test_that("coercion to matrix and array", {
 })
 
 test_that("rowsum() works on integer64 vectors, 1D arrays, and matrices", {
+  as_mat64 = function(m) {
+    matrix(as.integer64(m), nrow=nrow(m), ncol=ncol(m), dimnames=dimnames(m))
+  }
+
   v = 1:10
+  v64 = as.integer64(v)
   g = gl(2L, 5L)
-  expect_s3_class(rowsum(as.integer64(v), g), "integer64")
-  expect_int_32_64_equivalent(rowsum(v, g))
-  expect_int_32_64_equivalent(rowsum(v, g, reorder=FALSE))
+  expect_identical(rowsum(v64, g), as_mat64(rowsum(v, g)))
+  expect_identical(rowsum(v64, g, reorder=FALSE), as_mat64(rowsum(v, g, reorder=FALSE)))
 
   v_named = stats::setNames(1:4, letters[1:4])
-  expect_int_32_64_equivalent(rowsum(v_named, c("b", "a", "b", "a")))
+  v64_named = stats::setNames(as.integer64(1:4), letters[1:4])
+  expect_identical(
+    rowsum(v64_named, c("b", "a", "b", "a")),
+    as_mat64(rowsum(v_named, c("b", "a", "b", "a")))
+  )
 
   a1 = array(1:4, dim=4L, dimnames=list(letters[1:4]))
-  expect_int_32_64_equivalent(rowsum(a1, c(2L, 1L, 2L, 1L)))
+  a1_64 = array(as.integer64(1:4), dim=4L, dimnames=list(letters[1:4]))
+  expect_identical(
+    rowsum(a1_64, c(2L, 1L, 2L, 1L)),
+    as_mat64(rowsum(a1, c(2L, 1L, 2L, 1L)))
+  )
 
   m = matrix(1:12, nrow=4L, ncol=3L, dimnames=list(rows=letters[1:4], cols=LETTERS[1:3]))
-  expect_int_32_64_equivalent(rowsum(m, c("b", "a", "b", "a")))
-  expect_int_32_64_equivalent(rowsum(m, c("b", "a", "b", "a"), reorder=FALSE))
+  m64 = matrix(as.integer64(1:12), nrow=4L, ncol=3L, dimnames=list(rows=letters[1:4], cols=LETTERS[1:3]))
+  expect_identical(
+    rowsum(m64, c("b", "a", "b", "a")),
+    as_mat64(rowsum(m, c("b", "a", "b", "a")))
+  )
+  expect_identical(
+    rowsum(m64, c("b", "a", "b", "a"), reorder=FALSE),
+    as_mat64(rowsum(m, c("b", "a", "b", "a"), reorder=FALSE))
+  )
 
   m_unnamed = matrix(1:6, nrow=3L, ncol=2L)
-  expect_int_32_64_equivalent(rowsum(m_unnamed, c(2L, 1L, 2L)))
+  m64_unnamed = matrix(as.integer64(1:6), nrow=3L, ncol=2L)
+  expect_identical(
+    rowsum(m64_unnamed, c(2L, 1L, 2L)),
+    as_mat64(rowsum(m_unnamed, c(2L, 1L, 2L)))
+  )
 })
 
 test_that("rowsum() handles empty integer64 vectors and matrices", {
@@ -371,17 +394,27 @@ test_that("rowsum() handles empty integer64 vectors and matrices", {
   m0r = matrix(integer64(), nrow=0L, ncol=2L, dimnames=list(NULL, c("A", "B")))
   expect_identical(rowsum(m0r, integer()), m0r)
 
-  m0c = matrix(integer(), nrow=3L, ncol=0L)
-  expect_int_32_64_equivalent(rowsum(m0c, c("b", "a", "b")))
+  m0c = matrix(integer64(), nrow=3L, ncol=0L)
+  expect_identical(
+    rowsum(m0c, c("b", "a", "b")),
+    matrix(integer64(), nrow=2L, ncol=0L, dimnames=list(c("a", "b"), NULL))
+  )
 })
 
 test_that("rowsum() handles varied group types including factors and integer64", {
+  as_mat64 = function(m) {
+    matrix(as.integer64(m), nrow=nrow(m), ncol=ncol(m), dimnames=dimnames(m))
+  }
+
   v = 1:4
+  v64 = as.integer64(v)
   f = factor(c("a", "b", "a", "b"), levels=c("c", "b", "a"))
-  expect_int_32_64_equivalent(rowsum(v, f, reorder=TRUE))
-  expect_int_32_64_equivalent(rowsum(v, f, reorder=FALSE))
-  expect_int_32_64_equivalent(rowsum(v, c(TRUE, FALSE, TRUE, FALSE)))
-  expect_int_32_64_equivalent(rowsum(v, as.Date(c("2020-01-02", "2020-01-01", "2020-01-02", "2020-01-01"))))
+  expect_identical(rowsum(v64, f, reorder=TRUE), as_mat64(rowsum(v, f, reorder=TRUE)))
+  expect_identical(rowsum(v64, f, reorder=FALSE), as_mat64(rowsum(v, f, reorder=FALSE)))
+  expect_identical(rowsum(v64, c(TRUE, FALSE, TRUE, FALSE)), as_mat64(rowsum(v, c(TRUE, FALSE, TRUE, FALSE))))
+
+  dates = as.Date(c("2020-01-02", "2020-01-01", "2020-01-02", "2020-01-01"))
+  expect_identical(rowsum(v64, dates), as_mat64(rowsum(v, dates)))
 
   g64 = as.integer64(c("9000000000000", "1000000000000", "9000000000000", "1000000000000"))
   expected = matrix(
@@ -390,20 +423,26 @@ test_that("rowsum() handles varied group types including factors and integer64",
     ncol = 1L,
     dimnames = list(c("1000000000000", "9000000000000"), NULL)
   )
-  expect_identical(rowsum(as.integer64(v), g64), expected)
+  expect_identical(rowsum(v64, g64), expected)
 })
 
 test_that("rowsum() handles NA in x and group with na.rm and overflow", {
+  as_mat64 = function(m) {
+    matrix(as.integer64(m), nrow=nrow(m), ncol=ncol(m), dimnames=dimnames(m))
+  }
+
   x_na = c(1L, NA_integer_, NA_integer_, 4L, 5L)
+  x64_na = as.integer64(x_na)
   g = c("a", "b", "b", "a", "b")
-  expect_int_32_64_equivalent(rowsum(x_na, g, na.rm=FALSE))
-  expect_int_32_64_equivalent(rowsum(x_na, g, na.rm=TRUE))
+  expect_identical(rowsum(x64_na, g, na.rm=FALSE), as_mat64(rowsum(x_na, g, na.rm=FALSE)))
+  expect_identical(rowsum(x64_na, g, na.rm=TRUE), as_mat64(rowsum(x_na, g, na.rm=TRUE)))
 
   # All-NA group returns 0 under na.rm = TRUE
   x_all_na = c(1L, NA_integer_, NA_integer_, 4L)
+  x64_all_na = as.integer64(x_all_na)
   g_all_na = c("a", "b", "b", "a")
-  expect_int_32_64_equivalent(rowsum(x_all_na, g_all_na, na.rm=FALSE))
-  expect_int_32_64_equivalent(rowsum(x_all_na, g_all_na, na.rm=TRUE))
+  expect_identical(rowsum(x64_all_na, g_all_na, na.rm=FALSE), as_mat64(rowsum(x_all_na, g_all_na, na.rm=FALSE)))
+  expect_identical(rowsum(x64_all_na, g_all_na, na.rm=TRUE), as_mat64(rowsum(x_all_na, g_all_na, na.rm=TRUE)))
 
   # NA in group warns and preserves NA_character_ rowname
   g_na = c("b", NA_character_, "a", NA_character_)
@@ -417,8 +456,7 @@ test_that("rowsum() handles NA in x and group with na.rm and overflow", {
     "missing values for 'group'",
     fixed = TRUE
   )
-  expect_identical(as.integer(res64), as.integer(res32))
-  expect_identical(dimnames(res64), dimnames(res32))
+  expect_identical(res64, as_mat64(res32))
 
   # Out-of-32-bit-range sums
   big = as.integer64(2.0^(30:33))
