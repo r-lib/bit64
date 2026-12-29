@@ -8,20 +8,17 @@ array64 = function(x, dim) {
 
 # Derived integer / IEEE-754 double / integer64 boundary constants (parallel to .Machine)
 .Machine64 = local({
-  dbl_contiguous_max = .Machine$double.base^.Machine$double.digits
   dbl_ulp63 = .Machine$double.base^(63L - .Machine$double.digits)
   int64_lim = lim.integer64()
   list(
     # Largest representable 32-bit signed integer (typically 2^31 - 1 = 2147483647).
     int32_max = .Machine$integer.max,
-    # Smallest representable 64-bit signed integer -(2^63 - 1) = -9223372036854775807).
+    # Smallest representable 64-bit signed integer (-(2^63 - 1) = -9223372036854775807).
     int64_min = int64_lim[1L],
     # Largest representable 64-bit signed integer (2^63 - 1 = 9223372036854775807).
     int64_max = int64_lim[2L],
-    # Largest contiguous exact integer in double as double (2^53 = 9007199254740992).
-    dbl_contiguous_max = dbl_contiguous_max,
-    # Largest contiguous exact integer in double as integer64 (2^53 = 9007199254740992).
-    int64_contiguous_max = as.integer64(dbl_contiguous_max),
+    # Largest contiguous exact integer in double (2^53 = 9007199254740992).
+    dbl_contiguous_max = .Machine$double.base^.Machine$double.digits,
     # Spacing (ULP) between consecutive doubles just below 2^63 (2^10 = 1024).
     dbl_ulp63 = dbl_ulp63,
     # Half-ULP rounding threshold for doubles just below 2^63 (2^9 = 512).

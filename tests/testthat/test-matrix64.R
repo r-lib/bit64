@@ -216,7 +216,7 @@ test_that("out-of-integer-range inputs are handled correctly", {
   expect_int_32_64_equivalent(rowSums(neg3d))
   expect_int_32_64_equivalent(colSums(neg3d, dims=2L))
 
-  big3d_val = .Machine64$int64_contiguous_max + 1L
+  big3d_val = as.integer64(.Machine64$dbl_contiguous_max) + 1L
   big3d = array64(rep(big3d_val, 8L), dim=c(2L, 2L, 2L))
   expect_identical(rowSums(big3d), rep(4L * big3d_val, 2L))
   expect_identical(colSums(big3d, dims=2L), rep(4L * big3d_val, 2L))

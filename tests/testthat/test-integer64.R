@@ -71,8 +71,8 @@ test_that("integer64 coercion to/from other types works for NA", {
 
 test_that("as.double() does not warn for exactly representable integer64 values", {
   x_exact = c(
-    .Machine64$int64_contiguous_max, -.Machine64$int64_contiguous_max,
-    2L * .Machine64$int64_contiguous_max, -2L * .Machine64$int64_contiguous_max,
+    as.integer64(.Machine64$dbl_contiguous_max), -as.integer64(.Machine64$dbl_contiguous_max),
+    as.integer64(2.0 * .Machine64$dbl_contiguous_max), -as.integer64(2.0 * .Machine64$dbl_contiguous_max),
     .Machine64$int64_max_in_dbl, -.Machine64$int64_max_in_dbl
   )
   expected = c(
@@ -101,9 +101,9 @@ with_parameters_test_that(
       "MAX_INTEGER64", "MIN_INTEGER64"
     ),
     x_str = as.character(c(
-      .Machine64$int64_contiguous_max + 1L,
-      -(.Machine64$int64_contiguous_max + 1L),
-      2L * .Machine64$int64_contiguous_max + 1L,
+      as.integer64(.Machine64$dbl_contiguous_max) + 1L,
+      -(as.integer64(.Machine64$dbl_contiguous_max) + 1L),
+      as.integer64(2.0 * .Machine64$dbl_contiguous_max) + 1L,
       .Machine64$int64_max - as.integer64(.Machine64$dbl_half_ulp63),
       .Machine64$int64_max - as.integer64(.Machine64$dbl_half_ulp63 - 1.0),
       -(.Machine64$int64_max - as.integer64(.Machine64$dbl_half_ulp63 - 1.0)),
@@ -122,7 +122,7 @@ with_parameters_test_that(
 test_that("as.double() warns once across multiple inexact elements", {
   expect_warning(
     expect_identical(
-      as.double(c(.Machine64$int64_contiguous_max + 1L, .Machine64$int64_max)),
+      as.double(c(as.integer64(.Machine64$dbl_contiguous_max) + 1L, .Machine64$int64_max)),
       c(.Machine64$dbl_contiguous_max, 2.0^63.0)
     ),
     "integer precision lost while converting to double",
