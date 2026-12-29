@@ -210,6 +210,15 @@ test_that("out-of-integer-range inputs are handled correctly", {
 
   expect_identical(rowSums(A64), as.integer64(2L^30L*c(1L+8L, 2L+16L, 4L+32L)))
   expect_identical(colSums(A64), as.integer64(2L^30L*c(1L+2L+4L, 8L+16L+32L)))
+
+  # >=3D arrays where apply() slices are >=2D must preserve integer64 semantics
+  neg3d = array(-1:-8, dim=c(2L, 2L, 2L))
+  expect_int_32_64_equivalent(rowSums(neg3d))
+  expect_int_32_64_equivalent(colSums(neg3d, dims=2L))
+
+  big3d = array64(rep("9007199254740993", 8L), dim=c(2L, 2L, 2L))
+  expect_identical(rowSums(big3d), as.integer64(rep("36028797018963972", 2L)))
+  expect_identical(colSums(big3d, dims=2L), as.integer64(rep("36028797018963972", 2L)))
 })
 
 test_that("dimnames with colSums and rowSums", {

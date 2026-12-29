@@ -15,6 +15,7 @@
 
 ## BUG FIXES
 
+1. `rowSums()` and `colSums()` on 3D and higher-dimensional `integer64` arrays now preserve `integer64` semantics across multi-dimensional slices instead of silently corrupting `NA_integer64_`, negative values, and values beyond `2^53`.
 1. `order()` on an integer64 vector preserves the permutation when saved or sent to another R process, including when using an order cache (#392). In-place ordering methods (`ramorder()`, `ramsortorder()`, and the algorithm-specific `*order()` / `*sortorder()` methods) now warn when given an ALTREP index such as `seq_along(x)`, whose in-place changes may be lost during serialization. Thanks @yucheng-du.
 
 ## NOTES
