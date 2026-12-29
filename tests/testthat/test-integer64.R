@@ -75,12 +75,16 @@ test_that("integer64 coercion to/from other types works for NA", {
 })
 
 test_that("as.double() does not warn for exactly representable integer64 values", {
-  x_exact = as.integer64(c(
-    "9007199254740992", "-9007199254740992",         # +/- 2^53
-    "18014398509481984", "-18014398509481984",       # +/- 2^54
-    "9223372036854774784", "-9223372036854774784"    # +/- (2^63 - 1024), largest exact doubles in int64
-  ))
-  expected = c(2.0^53.0, -2.0^53.0, 2.0^54.0, -2.0^54.0, 2.0^63.0 - 1024.0, -(2.0^63.0 - 1024.0))
+  dmax = .Machine$double.base^.Machine$double.digits
+  ulp63 = .Machine$double.base^(63L - .Machine$double.digits)
+  largest_exact_dbl = 2.0^63.0 * (1.0 - .Machine$double.neg.eps)
+  largest_exact_i64 = lim.integer64()[2L] - as.integer64(ulp63 - 1.0)
+  x_exact = c(
+    as.integer64(dmax), -as.integer64(dmax),
+    as.integer64(2.0 * dmax), -as.integer64(2.0 * dmax),
+    largest_exact_i64, -largest_exact_i64
+  )
+  expected = c(dmax, -dmax, 2.0 * dmax, -2.0 * dmax, largest_exact_dbl, -largest_exact_dbl)
   expect_no_warning(
     expect_identical(as.double(x_exact), expected)
   )
@@ -95,31 +99,41 @@ with_parameters_test_that(
       fixed = TRUE
     )
   },
-  .cases = data.frame(
-    .test_name = c(
-      "2^53 + 1", "-(2^53 + 1)",
-      "2^63 - 513", "2^63 - 512 (rounds to +2^63)", "-(2^63 - 512) (rounds to -2^63)",
-      "MAX_INTEGER64", "MIN_INTEGER64"
-    ),
-    x_str = c(
-      "9007199254740993", "-9007199254740993",
-      "9223372036854775295", "9223372036854775296", "-9223372036854775296",
-      "9223372036854775807", "-9223372036854775807"
-    ),
-    expected = c(
-      2.0^53.0, -2.0^53.0,
-      2.0^63.0 - 1024.0, 2.0^63.0, -2.0^63.0,
-      2.0^63.0, -2.0^63.0
-    ),
-    stringsAsFactors = FALSE
-  )
+  .cases = local({
+    dmax = .Machine$double.base^.Machine$double.digits
+    ulp63 = .Machine$double.base^(63L - .Machine$double.digits)
+    half_ulp63 = ulp63 / 2.0
+    largest_exact_dbl = 2.0^63.0 * (1.0 - .Machine$double.neg.eps)
+    lim_max = lim.integer64()[2L]
+    data.frame(
+      .test_name = c(
+        "dmax + 1", "-(dmax + 1)",
+        "2^63 - half_ulp - 1", "2^63 - half_ulp (rounds to +2^63)", "-(2^63 - half_ulp) (rounds to -2^63)",
+        "MAX_INTEGER64", "MIN_INTEGER64"
+      ),
+      x_str = as.character(c(
+        as.integer64(dmax) + 1L, -(as.integer64(dmax) + 1L),
+        lim_max - as.integer64(half_ulp63),
+        lim_max - as.integer64(half_ulp63 - 1.0),
+        -(lim_max - as.integer64(half_ulp63 - 1.0)),
+        lim_max, -lim_max
+      )),
+      expected = c(
+        dmax, -dmax,
+        largest_exact_dbl, 2.0^63.0, -2.0^63.0,
+        2.0^63.0, -2.0^63.0
+      ),
+      stringsAsFactors = FALSE
+    )
+  })
 )
 
 test_that("as.double() warns once across multiple inexact elements", {
+  dmax = .Machine$double.base^.Machine$double.digits
   expect_warning(
     expect_identical(
-      as.double(as.integer64(c("9007199254740993", "9223372036854775807"))),
-      c(2.0^53.0, 2.0^63.0)
+      as.double(c(as.integer64(dmax) + 1L, lim.integer64()[2L])),
+      c(dmax, 2.0^63.0)
     ),
     "integer precision lost while converting to double",
     fixed = TRUE
