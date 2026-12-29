@@ -208,10 +208,10 @@ complete.cases = function(...) {
       dots[[j]] = .na_proxy_integer64(dot)
       has_int64 = TRUE
     } else if (is.list(dot)) {
-      idx = which(vapply(dot, is.integer64, logical(1L)))
-      if (length(idx)) {
+      is_i64 = vapply(dot, is.integer64, logical(1L))
+      if (any(is_i64)) {
         dot = unclass(dot)
-        for (i in idx) dot[[i]] = .na_proxy_integer64(dot[[i]])
+        for (i in which(is_i64)) dot[[i]] = .na_proxy_integer64(dot[[i]])
         dots[[j]] = dot
         has_int64 = TRUE
       }
