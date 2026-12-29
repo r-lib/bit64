@@ -123,7 +123,8 @@
 - [`match(`*`<integer64>`*`)`](https://bit64.r-lib.org/reference/match.integer64.md)
   [`` `%in%`( ``*`<integer64>`*`)`](https://bit64.r-lib.org/reference/match.integer64.md)
   : 64-bit integer matching
-- [`aperm(`*`<integer64>`*`)`](https://bit64.r-lib.org/reference/matrix64.md)
+- [`rowsum(`*`<integer64>`*`)`](https://bit64.r-lib.org/reference/matrix64.md)
+  [`aperm(`*`<integer64>`*`)`](https://bit64.r-lib.org/reference/matrix64.md)
   [`matrix()`](https://bit64.r-lib.org/reference/matrix64.md)
   [`array()`](https://bit64.r-lib.org/reference/matrix64.md)
   [`colSums()`](https://bit64.r-lib.org/reference/matrix64.md)

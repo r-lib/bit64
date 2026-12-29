@@ -28,7 +28,10 @@
 
 ### NEW FEATURES
 
-1.  `bitwNot`, `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL` and
+1.  [`rowsum()`](https://rdrr.io/r/base/rowsum.html) gets an `integer64`
+    method for vectors and matrices
+    ([\#408](https://github.com/r-lib/bit64/issues/408)).
+2.  `bitwNot`, `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL` and
     `bitwShiftR` get an overload to work correctly with `integer64`
     ([\#33](https://github.com/r-lib/bit64/issues/33)).
 

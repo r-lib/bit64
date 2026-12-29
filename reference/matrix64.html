@@ -64,6 +64,9 @@ leading to unexpected and/or incorrect results.</p>
 <span><span class="fu">rowSums</span><span class="op">(</span><span class="va">x</span>, na.rm <span class="op">=</span> <span class="cn">FALSE</span>, dims <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'integer64'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/rowsum.html" class="external-link">rowsum</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">group</span>, reorder <span class="op">=</span> <span class="cn">TRUE</span>, na.rm <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'integer64'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/aperm.html" class="external-link">aperm</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">perm</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">matrix</span><span class="op">(</span>data <span class="op">=</span> <span class="cn">NA</span>, nrow <span class="op">=</span> <span class="fl">1L</span>, ncol <span class="op">=</span> <span class="fl">1L</span>, byrow <span class="op">=</span> <span class="cn">FALSE</span>, dimnames <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
@@ -101,6 +104,10 @@ leading to unexpected and/or incorrect results.</p>
 <dd><p>Same interpretation as in <code>colSums()</code>.</p></dd>
 
 
+<dt id="arg-group-reorder">group, reorder<a class="anchor" aria-label="anchor" href="#arg-group-reorder"></a></dt>
+<dd><p>Arguments for <code><a href="https://rdrr.io/r/base/rowsum.html" class="external-link">rowsum()</a></code>.</p></dd>
+
+
 <dt id="arg-a-perm">a, perm<a class="anchor" aria-label="anchor" href="#arg-a-perm"></a></dt>
 <dd><p>Passed on to <code><a href="https://rdrr.io/r/base/aperm.html" class="external-link">aperm()</a></code>.</p></dd>
 
@@ -131,6 +138,11 @@ that of <code>colSums()</code> for integers; feature requests and PRs welcome.</
 <span class="r-in"><span><span class="fu">rowSums</span><span class="op">(</span><span class="va">A</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> integer64</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 7 9</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/rowsum.html" class="external-link">rowsum</a></span><span class="op">(</span><span class="va">A</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> integer64</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [,1] [,2]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a 4    10  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> b 2    5   </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/aperm.html" class="external-link">aperm</a></span><span class="op">(</span><span class="va">A</span>, <span class="fl">2</span><span class="op">:</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> integer64</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      [,1] [,2] [,3]</span>

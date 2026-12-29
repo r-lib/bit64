@@ -22,6 +22,9 @@ colSums(x, na.rm = FALSE, dims = 1L)
 rowSums(x, na.rm = FALSE, dims = 1L)
 
 # S3 method for class 'integer64'
+rowsum(x, group, reorder = TRUE, na.rm = FALSE, ...)
+
+# S3 method for class 'integer64'
 aperm(a, perm, ...)
 
 matrix(data = NA, nrow = 1L, ncol = 1L, byrow = FALSE, dimnames = NULL)
@@ -57,6 +60,10 @@ rowSums(x, na.rm = FALSE, dims = 1L)
 
   Same interpretation as in `colSums()`.
 
+- group, reorder:
+
+  Arguments for [`rowsum()`](https://rdrr.io/r/base/rowsum.html).
+
 - a, perm:
 
   Passed on to [`aperm()`](https://rdrr.io/r/base/aperm.html).
@@ -90,6 +97,11 @@ colSums(A)
 rowSums(A)
 #> integer64
 #> [1] 5 7 9
+rowsum(A, c("a", "b", "a"))
+#> integer64
+#>   [,1] [,2]
+#> a 4    10  
+#> b 2    5   
 aperm(A, 2:1)
 #> integer64
 #>      [,1] [,2] [,3]
