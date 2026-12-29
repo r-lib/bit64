@@ -56,6 +56,12 @@
 <div class="section level3">
 <h3 id="bug-fixes-4-8-99">BUG FIXES<a class="anchor" aria-label="anchor" href="#bug-fixes-4-8-99"></a></h3>
 <ol style="list-style-type: decimal"><li>
+<code><a href="../reference/as.integer64.character.html">as.integer64()</a></code> now accepts uppercase <code>"0X"</code> and explicitly positive <code>"+0x"</code> / <code>"+0X"</code> hexadecimal prefixes in character input, matching <code><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer()</a></code> (<a href="https://github.com/r-lib/bit64/issues/257" class="external-link">#257</a>).</li>
+<li>
+<code><a href="../reference/as.integer64.character.html">as.integer64()</a></code> now warns about overflow when coercing <code>-2^63</code> (matching <code>2^63</code>) instead of silently returning <code>NA_integer64_</code> (<a href="https://github.com/r-lib/bit64/issues/187" class="external-link">#187</a>).</li>
+<li>
+<code><a href="https://rdrr.io/r/base/double.html" class="external-link">as.double()</a></code> on <code>integer64</code> only warns about precision loss when the value cannot be represented exactly as a double (e.g., <code>as.double(as.integer64(2^53))</code> no longer warns; <a href="https://github.com/r-lib/bit64/issues/397" class="external-link">#397</a>).</li>
+<li>
 <code><a href="../reference/matrix64.html">rowSums()</a></code> and <code><a href="../reference/matrix64.html">colSums()</a></code> on 3D and higher-dimensional <code>integer64</code> arrays now preserve <code>integer64</code> semantics across multi-dimensional slices instead of silently corrupting <code>NA_integer64_</code>, negative values, and values beyond <code>2^53</code>.</li>
 <li>
 <code><a href="../reference/bit64S3.html">order()</a></code> on an integer64 vector preserves the permutation when saved or sent to another R process, including when using an order cache (<a href="https://github.com/r-lib/bit64/issues/392" class="external-link">#392</a>). In-place ordering methods (<code><a href="https://rdrr.io/pkg/bit/man/Sorting.html" class="external-link">ramorder()</a></code>, <code><a href="https://rdrr.io/pkg/bit/man/Sorting.html" class="external-link">ramsortorder()</a></code>, and the algorithm-specific <code>*order()</code> / <code>*sortorder()</code> methods) now warn when given an ALTREP index such as <code>seq_along(x)</code>, whose in-place changes may be lost during serialization. Thanks <a href="https://github.com/yucheng-du" class="external-link">@yucheng-du</a>.</li>

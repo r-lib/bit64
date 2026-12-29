@@ -45,13 +45,26 @@
 
 ### BUG FIXES
 
-1.  [`rowSums()`](https://bit64.r-lib.org/reference/matrix64.md) and
+1.  [`as.integer64()`](https://bit64.r-lib.org/reference/as.integer64.character.md)
+    now accepts uppercase `"0X"` and explicitly positive `"+0x"` /
+    `"+0X"` hexadecimal prefixes in character input, matching
+    [`as.integer()`](https://rdrr.io/r/base/integer.html)
+    ([\#257](https://github.com/r-lib/bit64/issues/257)).
+2.  [`as.integer64()`](https://bit64.r-lib.org/reference/as.integer64.character.md)
+    now warns about overflow when coercing `-2^63` (matching `2^63`)
+    instead of silently returning `NA_integer64_`
+    ([\#187](https://github.com/r-lib/bit64/issues/187)).
+3.  [`as.double()`](https://rdrr.io/r/base/double.html) on `integer64`
+    only warns about precision loss when the value cannot be represented
+    exactly as a double (e.g., `as.double(as.integer64(2^53))` no longer
+    warns; [\#397](https://github.com/r-lib/bit64/issues/397)).
+4.  [`rowSums()`](https://bit64.r-lib.org/reference/matrix64.md) and
     [`colSums()`](https://bit64.r-lib.org/reference/matrix64.md) on 3D
     and higher-dimensional `integer64` arrays now preserve `integer64`
     semantics across multi-dimensional slices instead of silently
     corrupting `NA_integer64_`, negative values, and values beyond
     `2^53`.
-2.  [`order()`](https://bit64.r-lib.org/reference/bit64S3.md) on an
+5.  [`order()`](https://bit64.r-lib.org/reference/bit64S3.md) on an
     integer64 vector preserves the permutation when saved or sent to
     another R process, including when using an order cache
     ([\#392](https://github.com/r-lib/bit64/issues/392)). In-place
