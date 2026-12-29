@@ -1,4 +1,4 @@
-matrix64 = function(x, nrow=1L, ncol=1L, byrow=FALSE, dimnames=NULL) {
+matrix64 = function(x, nrow=NROW(x), ncol=NCOL(x), byrow=FALSE, dimnames=if (is.matrix(x)) base::dimnames(x)) {
   matrix(as.integer64(x), nrow=nrow, ncol=ncol, byrow=byrow, dimnames=dimnames)
 }
 

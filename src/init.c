@@ -77,6 +77,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"power_integer64_integer64",        (DL_FUNC) &power_integer64_integer64,        3},
     {"prod_integer64",                   (DL_FUNC) &prod_integer64,                   3},
     {"range_integer64",                  (DL_FUNC) &range_integer64,                  3},
+    {"rowsum_integer64",                 (DL_FUNC) &rowsum_integer64,                 7},
     {"runif_integer64",                  (DL_FUNC) &runif_integer64,                  3},
     {"r_init_order_index",               (DL_FUNC) &r_init_order_index,               1},
     {"r_is_altrep",                      (DL_FUNC) &r_is_altrep,                      1},
