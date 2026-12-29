@@ -277,10 +277,6 @@ attached caches (`hashcache()`, `sortcache()`, `ordercache()`,
 - **`identical()`:** Default `base::identical()` may not distinguish every raw
   64-bit pattern stored inside doubles (e.g. `NaN` payloads). Use
   `identical.integer64()` for bit-exact comparison.
-- **`:` (colon operator):** **bit64** makes `:` generic so
-  `as.integer64(1L):10L` works, but it only dispatches on its first argument
-  `from`, not on its second argument `to` (e.g. `1L:as.integer64(10L)` falls
-  back to Base R's `:`).
 - **`c()` and `unlist()`:** `c.integer64()` only dispatches when the first
   argument is `integer64` (prepend `integer64()` when combining lists
   recursively, e.g. `c(integer64(), list(a, b), recursive = TRUE)`).
