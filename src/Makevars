@@ -1,5 +1,6 @@
 # just for R CMD check
 #PKG_CFLAGS=-flto -fsanitize=undefined
 #PKG_LIBS=-lm -lubsan
+PKG_CPPFLAGS=-I../inst/include
 # Pull request: Link with math library on Linux. #4
 PKG_LIBS=-lm

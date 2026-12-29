@@ -33,9 +33,10 @@
 #include <R_ext/Arith.h>
 #include <R_ext/Boolean.h>
 
-#define NA_INTEGER64 LLONG_MIN
+#include <bit64.h>
+
 static inline bool is_na64(long long x) {
-  return x == NA_INTEGER64;
+  return ISNA_INTEGER64(x);
 }
 
 #define MIN_INTEGER64 (LLONG_MIN + 1)
