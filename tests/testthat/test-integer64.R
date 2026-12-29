@@ -239,8 +239,16 @@ test_that("integer64 coercion from character works for numbers near +/- 2^63", {
 
 test_that("Conversion from hex is supported", {
   expect_identical(
-    as.integer64(c("0x1", "0xF", "0x7FFFFFFFFFFFFFFF", "-0x1", "-0xF", "-0x7FFFFFFFFFFFFFFF", "0x0")),
-    as.integer64(c(1L, 15L, "9223372036854775807", -1L, -15L, "-9223372036854775807", 0L))
+    as.integer64(c(
+      "0x1", "0xF", "0x7FFFFFFFFFFFFFFF", "-0x1", "-0xF", "-0x7FFFFFFFFFFFFFFF", "0x0",
+      "0X1", "0XF", "0X7FFFFFFFFFFFFFFF", "-0X1", "-0XF", "-0X7FFFFFFFFFFFFFFF", "0X0",
+      "+0x1", "+0X1", "+0x7FFFFFFFFFFFFFFF", "+0X7FFFFFFFFFFFFFFF"
+    )),
+    as.integer64(c(
+      1L, 15L, "9223372036854775807", -1L, -15L, "-9223372036854775807", 0L,
+      1L, 15L, "9223372036854775807", -1L, -15L, "-9223372036854775807", 0L,
+      1L, 1L, "9223372036854775807", "9223372036854775807"
+    ))
   )
 })
 
@@ -250,6 +258,7 @@ test_that("as.integer64 can trim whitespace", {
   expect_identical(as.integer64("123   "), as.integer64("123"))
   expect_identical(as.integer64(c("  1", "2  ", " 3 ")), as.integer64(1:3))
   expect_identical(as.integer64("  0xAAA   "), as.integer64("0xAAA"))
+  expect_identical(as.integer64("  0XAAA   "), as.integer64("0xAAA"))
   expect_identical(as.integer64("  0xBBB"), as.integer64("0xBBB"))
   expect_identical(as.integer64("0xCCC   "), as.integer64("0xCCC"))
   expect_identical(as.integer64(c("  0x1", "0x2  ", " 0x3 ")), as.integer64(c("0x1", "0x2", "0x3")))
@@ -280,8 +289,14 @@ with_parameters_test_that(
   string = c(
     "-0x8000000000000000",
     "0x8000000000000000",
+    "-0X8000000000000000",
+    "0X8000000000000000",
     "0x",
     "-0x",
+    "+0x",
+    "0X",
+    "-0X",
+    "+0X",
     "0xx",
     " 0x",
     "0x ",

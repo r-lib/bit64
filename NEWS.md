@@ -18,6 +18,7 @@
 
 ## BUG FIXES
 
+1. `as.integer64()` now accepts uppercase `"0X"` and explicitly positive `"+0x"` / `"+0X"` hexadecimal prefixes in character input, matching `as.integer()` (#257).
 1. `as.integer64()` now warns about overflow when coercing `-2^63` (matching `2^63`) instead of silently returning `NA_integer64_` (#187).
 1. `as.double()` on `integer64` only warns about precision loss when the value cannot be represented exactly as a double (e.g., `as.double(as.integer64(2^53))` no longer warns; #397).
 1. `rowSums()` and `colSums()` on 3D and higher-dimensional `integer64` arrays now preserve `integer64` semantics across multi-dimensional slices instead of silently corrupting `NA_integer64_`, negative values, and values beyond `2^53`.
