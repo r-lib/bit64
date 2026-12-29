@@ -201,23 +201,23 @@ rowSums.default = function(x, na.rm=FALSE, dims=1L) {
 #' @export
 complete.cases = function(...) {
   dots = list(...)
-  has_int64 = FALSE
+  has_i64 = FALSE
   for (j in seq_along(dots)) {
     dot = dots[[j]]
     if (is.integer64(dot)) {
       dots[[j]] = .na_proxy_integer64(dot)
-      has_int64 = TRUE
+      has_i64 = TRUE
     } else if (is.list(dot)) {
       is_i64 = vapply(dot, is.integer64, logical(1L))
       if (any(is_i64)) {
         dot = unclass(dot)
         for (i in which(is_i64)) dot[[i]] = .na_proxy_integer64(dot[[i]])
         dots[[j]] = dot
-        has_int64 = TRUE
+        has_i64 = TRUE
       }
     }
   }
-  if (!has_int64) return(stats::complete.cases(...))
+  if (!has_i64) return(stats::complete.cases(...))
   withCallingHandlers_and_choose_call(
     do.call(stats::complete.cases, dots),
     "complete.cases"
