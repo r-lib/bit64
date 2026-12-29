@@ -56,6 +56,12 @@ array.integer64 = function(data=NA_integer64_, ...) {
   ret
 }
 
+# base::apply() strips the integer64 class when reshaping >=2D margin slices via base::array()
+sum_apply_slice_integer64 = function(v, na.rm) {
+  oldClass(v) = "integer64"
+  sum(v, na.rm=na.rm)
+}
+
 #' @rdname matrix64
 #' @export
 colSums.integer64 = function(x, na.rm=FALSE, dims=1L) {
@@ -71,7 +77,7 @@ colSums.integer64 = function(x, na.rm=FALSE, dims=1L) {
       call=choose_sys_call(c("colSums", "colSums.integer64"))
     ))
 
-  ret = apply(x, seq_along(dn)[-seq_len(dims)], sum, na.rm=na.rm)
+  ret = apply(x, seq_along(dn)[-seq_len(dims)], sum_apply_slice_integer64, na.rm=na.rm)
   class(ret) = class(x)
   ret
 }
@@ -91,7 +97,7 @@ rowSums.integer64 = function(x, na.rm=FALSE, dims=1L) {
       call=choose_sys_call(c("rowSums", "rowSums.integer64"))
     ))
 
-  ret = apply(x, seq_len(dims), sum, na.rm=na.rm)
+  ret = apply(x, seq_len(dims), sum_apply_slice_integer64, na.rm=na.rm)
   class(ret) = class(x)
   ret
 }

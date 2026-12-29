@@ -29,12 +29,13 @@ expect_int_32_64_equivalent = function(expr) {
   for (key in evar) {
     val = get(key, parent_)
     if (!is.integer(val)) next
-    assign(key, as.integer64(val), envir=int64_env)
-    attributes(int64_env[[key]]) = attributes(val)
+    val64 = as.integer64(val)
+    attributes(val64) = c(attributes(val), list(class="integer64"))
+    assign(key, val64, envir=int64_env)
   }
 
-  int_result = eval(expr, parent_)
-  int64_result = eval(expr, int64_env)
+  int_result = eval(esub, parent_)
+  int64_result = eval(esub, int64_env)
   int64_result_as_int = methods::as(int64_result, typeof(int_result))
   # ignore class (which includes integer64)
   a64 = attributes(int64_result)
