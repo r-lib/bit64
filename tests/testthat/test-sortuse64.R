@@ -317,24 +317,7 @@ test_that("non-numeric empty/NA probs match stats::quantile() errors on R >= 4.0
   expect_same_error(quantile(integer64(), probs=NA_character_), quantile(integer(), probs=NA_character_))
 })
 
-test_that("quantile, qtile, sortqtl, and orderqtl strip names, dim, and subclasses", {
-  x_named = setNames(as.integer64(1:5), letters[1:5])
-  expect_identical(quantile(x_named, names=FALSE, type=0L), as.integer64(1:5))
-  expect_identical(quantile(x_named, names=FALSE, type=7L), as.integer64(1:5))
-  expect_identical(qtile(x_named, names=FALSE, type=0L), as.integer64(1:5))
-  expect_identical(sortqtl(x_named, 0L, 0.5, type=0L), as.integer64(3L))
-  expect_identical(orderqtl(x_named, 1:5, 0L, 0.5, type=0L), as.integer64(3L))
-
-  x1d = array64(1:5, dim=5L)
-  expect_identical(quantile(x1d, c(0.25, 0.75), names=FALSE, type=0L), as.integer64(c(2L, 4L)))
-  expect_identical(quantile(x1d, c(0.25, 0.75), names=FALSE, type=7L), as.integer64(c(2L, 4L)))
-  expect_identical(quantile(x1d, c(0.25, 0.75), type=0L), setNames(as.integer64(c(2L, 4L)), c("25%", "75%")))
-
-  x_s3 = as.integer64(1:5)
-  class(x_s3) = c("my64", "integer64")
-  expect_identical(quantile(x_s3, c(0.25, 0.75), names=FALSE, type=0L), as.integer64(c(2L, 4L)))
-  expect_identical(quantile(x_s3, c(0.25, 0.75), names=FALSE, type=7L), as.integer64(c(2L, 4L)))
-
+test_that("quantile strips S4 integer64 subclasses", {
   s4_env = new.env(parent=globalenv())
   className = "bit64_qtl_s4_test"
   cls = methods::setClass(className, contains="integer64", where=s4_env)
@@ -397,8 +380,20 @@ with_parameters_test_that(
   )
 )
 
+test_that("quantile handles relative fuzz and negative h clamping", {
+  # nppm * (1 + fuzz) rounds up past nppm so h = nppm - j < 0 and must clamp to 0
+  expect_identical(quantile(as.integer64(1:50), probs=0.58, type=4L, names=FALSE), as.integer64(29L))
+  expect_identical(quantile(as.integer64(1:45), probs=0.7, type=5L, names=FALSE), as.integer64(32L))
+  # Relative fuzz for discontinuous types 1..3 (matching R >= 4.5 stats::quantile)
+  expect_identical(quantile(as.integer64(10L * (1:90)), probs=0.7, type=1L, names=FALSE), as.integer64(630L))
+  expect_identical(quantile(as.integer64(10L * (1:90)), probs=0.7, type=2L, names=FALSE), as.integer64(635L))
+  expect_identical(quantile(as.integer64(1:45), probs=0.7, type=3L, names=FALSE), as.integer64(32L))
+  # Exact hit at lo with h == 0 is not poisoned by NA at hi
+  expect_identical(sortqtl(as.integer64(c(1L, NA)), 0L, 0.5, type=4L), as.integer64(1L))
+})
+
 with_parameters_test_that(
-  "quantile handles 64-bit wide spans without overflow for type={type}",
+  "quantile handles 64-bit wide spans without overflow and NA upper endpoints for type={type}",
   {
     lim = lim.integer64()
     q = quantile(lim, probs=c(0.0, 0.25, 0.5, 0.75, 1.0), names=FALSE, type=type)
@@ -407,23 +402,37 @@ with_parameters_test_that(
     expect_identical(q[5L], lim[2L])
     if (type %in% c(2L, 5L, 6L, 7L, 8L, 9L)) {
       expect_identical(q[3L], as.integer64(0L))
+    } else {
+      expect_identical(q[3L], lim[1L])
     }
+    expect_identical(sortqtl(as.integer64(c(1L, NA)), 0L, 0.0, type=type), as.integer64(1L))
   },
   type = 1:9
 )
 
 with_parameters_test_that(
-  "quantile, sortqtl, and orderqtl strip input names across type={type}",
+  "quantile, qtile, sortqtl, and orderqtl strip names, dim, and S3 subclasses across type={type}",
   {
-    x = setNames(as.integer64(1:5), letters[1:5])
     if (type == 0L) {
       q_expected = as.integer64(1:5)
     } else {
       q_expected = as.integer64(round(stats::quantile(1:5, names=FALSE, type=type)))
     }
-    expect_identical(quantile(x, names=FALSE, type=type), q_expected)
-    expect_identical(sortqtl(x, 0L, seq(0.0, 1.0, 0.25), type=type), q_expected)
-    expect_identical(orderqtl(x, 1:5, 0L, seq(0.0, 1.0, 0.25), type=type), q_expected)
+    x_named = setNames(as.integer64(1:5), letters[1:5])
+    expect_identical(quantile(x_named, names=FALSE, type=type), q_expected)
+    expect_identical(qtile(x_named, names=FALSE, type=type), q_expected)
+    expect_identical(sortqtl(x_named, 0L, seq(0.0, 1.0, 0.25), type=type), q_expected)
+    expect_identical(orderqtl(x_named, 1:5, 0L, seq(0.0, 1.0, 0.25), type=type), q_expected)
+
+    x1d = array64(1:5, dim=5L)
+    expect_identical(quantile(x1d, names=FALSE, type=type), q_expected)
+    expect_identical(
+      quantile(x1d, type=type),
+      setNames(q_expected, c("0%", "25%", "50%", "75%", "100%"))
+    )
+
+    x_s3 = structure(as.integer64(1:5), class=c("my64", "integer64"))
+    expect_identical(quantile(x_s3, names=FALSE, type=type), q_expected)
   },
   type = 0:9
 )
