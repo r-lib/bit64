@@ -278,8 +278,8 @@ test_that("sortqtl and orderqtl handle type=0, empty inputs, and invalid argumen
 
   # Non-numeric probs error even on empty/all-NA inputs
   expect_same_error(quantile(integer64(), probs="0.5"), quantile(integer(), probs="0.5"))
-  expect_same_error(quantile(integer64(), probs=character()), quantile(integer(), probs=character()))
-  expect_same_error(quantile(integer64(), probs=NA_character_), quantile(integer(), probs=NA_character_))
+  expect_error(quantile(integer64(), probs=character()), "non-numeric argument", fixed=TRUE)
+  expect_error(quantile(integer64(), probs=NA_character_), "non-numeric argument", fixed=TRUE)
   expect_error(quantile(x, probs=factor("0.5")), "non-numeric argument", fixed=TRUE)
   expect_same_error(quantile(x, probs=1.0 + 0i), quantile(1:2, probs=1.0 + 0i))
 
@@ -307,6 +307,13 @@ test_that("sortqtl and orderqtl handle type=0, empty inputs, and invalid argumen
   expect_identical(sortqtl(as.integer64(c(1L, 2L, NA)), 0L, 0.75), NA_integer64_)
   expect_error(sortqtl(as.integer64(c(10L, 0L)), 0L, 0.5), "endpoints must be sorted (lo <= hi)", fixed=TRUE)
   expect_error(orderqtl(as.integer64(1:2), 2:1, 0L, 0.5), "endpoints must be sorted (lo <= hi)", fixed=TRUE)
+})
+
+test_that("non-numeric empty/NA probs match stats::quantile() errors on R >= 4.0.3", {
+  # Before R 4.0.3 (PR#17899), stats::quantile() skipped arithmetic when n == 0 or np == 0.
+  skip_unless_r(">= 4.0.3")
+  expect_same_error(quantile(integer64(), probs=character()), quantile(integer(), probs=character()))
+  expect_same_error(quantile(integer64(), probs=NA_character_), quantile(integer(), probs=NA_character_))
 })
 
 test_that("quantile, qtile, sortqtl, and orderqtl strip names, dim, and subclasses", {
