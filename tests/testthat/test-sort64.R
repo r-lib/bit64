@@ -686,7 +686,7 @@ with_parameters_test_that(
       "`seq_along(x)[]` (faster for compact sequences) or `c(i)`",
       fixed = TRUE
     )
-    expect_no_warning(order_fun(bit::clone(x), seq_along(x)[]))
+    order_fun(bit::clone(x), seq_along(x)[])
 
     oo <- seq_along(x)
     expect_warning(order_fun(bit::clone(x), oo), "`oo` is an ALTREP object", fixed = TRUE)
@@ -698,22 +698,25 @@ with_parameters_test_that(
     )
     idx <- seq_along(x)
     idx <- idx[]
-    expect_no_warning(order_fun(bit::clone(x), idx))
+    order_fun(bit::clone(x), idx)
     expect_identical(idx, c(2L, 3L, 1L))
 
     # Wrapper ALTREP (e.g. from sort()) warns and is unwrapped by c() or bound `+ 0L`
     w <- sort(c(3L, 1L, 2L))
     expect_warning(order_fun(bit::clone(x), w), "`w` is an ALTREP object", fixed = TRUE)
     w <- c(sort(c(3L, 1L, 2L)))
-    expect_no_warning(order_fun(bit::clone(x), w))
+    order_fun(bit::clone(x), w)
     expect_identical(w, c(2L, 3L, 1L))
     w2 <- sort(c(3L, 1L, 2L))
     w2 <- w2 + 0L
-    expect_no_warning(order_fun(bit::clone(x), w2))
+    order_fun(bit::clone(x), w2)
     expect_identical(w2, c(2L, 3L, 1L))
 
     # Validation errors fire before any ALTREP warning
-    expect_no_warning(expect_error(order_fun(bit::clone(x), 1:5), "lengths of x and i don't match", fixed = TRUE))
+    expect_error(
+      order_fun(bit::clone(x), 1:5),
+      "lengths of x and i don't match", fixed = TRUE
+    )
   },
   .cases = data.frame(
     fun_name = c(

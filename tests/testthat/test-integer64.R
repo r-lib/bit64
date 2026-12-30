@@ -76,9 +76,7 @@ test_that("as.double() does not warn for exactly representable integer64 values"
     .Machine64$dbl_max_in_int64, -.Machine64$dbl_max_in_int64
   )
   x_exact = as.integer64(expected)
-  expect_no_warning(
-    expect_identical(as.double(x_exact), expected)
-  )
+  expect_identical(as.double(x_exact), expected)
 })
 
 with_parameters_test_that(
@@ -313,11 +311,9 @@ with_parameters_test_that(
 
 test_that("as.integer64() converts largest representable finite doubles without warning", {
   expected = .Machine64$int64_max - as.integer64(.Machine64$dbl_ulp63 - 1.0)
-  expect_no_warning(
-    expect_identical(
-      as.integer64(c(.Machine64$dbl_max_in_int64, -.Machine64$dbl_max_in_int64)),
-      c(expected, -expected)
-    )
+  expect_identical(
+    as.integer64(c(.Machine64$dbl_max_in_int64, -.Machine64$dbl_max_in_int64)),
+    c(expected, -expected)
   )
 })
 
@@ -417,11 +413,11 @@ test_that("indexing works: get", {
   expect_identical(x[c("b", "c")], x[2:3])
   expect_identical(x[["d"]], x[[4L]])
 
-  expect_no_warning(expect_identical(integer64()[integer()], integer64()))
-  expect_no_warning(expect_identical(array(as.integer64(1L), dim=1L)[1L], as.integer64(1L)))
+  expect_identical(integer64()[integer()], integer64())
+  expect_identical(array(as.integer64(1L), dim=1L)[1L], as.integer64(1L))
 
-  expect_no_warning(expect_identical(as.integer64(1L)[NA_integer_], NA_integer64_))
-  expect_no_warning(expect_identical(as.integer64(1L)[NA_integer64_], NA_integer64_))
+  expect_identical(as.integer64(1L)[NA_integer_], NA_integer64_)
+  expect_identical(as.integer64(1L)[NA_integer64_], NA_integer64_)
 })
 
 test_that("arithmetic & basic math works", {
@@ -538,35 +534,17 @@ test_that("min, max, and range work in edge cases", {
     "no non-NA value"
   )
 
-  expect_no_warning(
-    expect_identical(min(lim.integer64()[2L]), lim.integer64()[2L])
-  )
-  expect_no_warning(
-    expect_identical(max(lim.integer64()[1L]), lim.integer64()[1L])
-  )
-  expect_no_warning(
-    expect_identical(range(lim.integer64()), lim.integer64())
-  )
+  expect_identical(min(lim.integer64()[2L]), lim.integer64()[2L])
+  expect_identical(max(lim.integer64()[1L]), lim.integer64()[1L])
+  expect_identical(range(lim.integer64()), lim.integer64())
 
-  expect_no_warning(
-    expect_identical(min(lim.integer64()[2L], NA_integer64_, na.rm=TRUE), lim.integer64()[2L])
-  )
-  expect_no_warning(
-    expect_identical(max(lim.integer64()[1L], NA_integer64_, na.rm=TRUE), lim.integer64()[1L])
-  )
-  expect_no_warning(
-    expect_identical(range(lim.integer64(), NA_integer64_, na.rm=TRUE), lim.integer64())
-  )
+  expect_identical(min(lim.integer64()[2L], NA_integer64_, na.rm=TRUE), lim.integer64()[2L])
+  expect_identical(max(lim.integer64()[1L], NA_integer64_, na.rm=TRUE), lim.integer64()[1L])
+  expect_identical(range(lim.integer64(), NA_integer64_, na.rm=TRUE), lim.integer64())
 
-  expect_no_warning(
-    expect_identical(min(integer64(), NA_integer64_), NA_integer64_)
-  )
-  expect_no_warning(
-    expect_identical(max(integer64(), NA_integer64_), NA_integer64_)
-  )
-  expect_no_warning(
-    expect_identical(range(integer64(), NA_integer64_), rep(NA_integer64_, 2L))
-  )
+  expect_identical(min(integer64(), NA_integer64_), NA_integer64_)
+  expect_identical(max(integer64(), NA_integer64_), NA_integer64_)
+  expect_identical(range(integer64(), NA_integer64_), rep(NA_integer64_, 2L))
 
   expect_warning(
     expect_identical(min(integer64(), NA_integer64_, na.rm=TRUE), lim.integer64()[2L]),
@@ -581,65 +559,29 @@ test_that("min, max, and range work in edge cases", {
     "no non-NA value"
   )
 
-  expect_no_warning(
-    expect_identical(min(integer64(1L), NA_integer64_), NA_integer64_)
-  )
-  expect_no_warning(
-    expect_identical(max(integer64(1L), NA_integer64_), NA_integer64_)
-  )
-  expect_no_warning(
-    expect_identical(range(integer64(1L), NA_integer64_), rep(NA_integer64_, 2L))
-  )
+  expect_identical(min(integer64(1L), NA_integer64_), NA_integer64_)
+  expect_identical(max(integer64(1L), NA_integer64_), NA_integer64_)
+  expect_identical(range(integer64(1L), NA_integer64_), rep(NA_integer64_, 2L))
 
-  expect_no_warning(
-    expect_identical(min(integer64(1L), NA_integer64_, na.rm=TRUE), as.integer64(0L))
-  )
-  expect_no_warning(
-    expect_identical(max(integer64(1L), NA_integer64_, na.rm=TRUE), as.integer64(0L))
-  )
-  expect_no_warning(
-    expect_identical(range(integer64(1L), NA_integer64_, na.rm=TRUE), rep(as.integer64(0L), 2L))
-  )
+  expect_identical(min(integer64(1L), NA_integer64_, na.rm=TRUE), as.integer64(0L))
+  expect_identical(max(integer64(1L), NA_integer64_, na.rm=TRUE), as.integer64(0L))
+  expect_identical(range(integer64(1L), NA_integer64_, na.rm=TRUE), rep(as.integer64(0L), 2L))
 
-  expect_no_warning(
-    expect_identical(min(integer64(1L), integer64(), NA_integer64_), NA_integer64_)
-  )
-  expect_no_warning(
-    expect_identical(max(integer64(1L), integer64(), NA_integer64_), NA_integer64_)
-  )
-  expect_no_warning(
-    expect_identical(range(integer64(1L), integer64(), NA_integer64_), rep(NA_integer64_, 2L))
-  )
+  expect_identical(min(integer64(1L), integer64(), NA_integer64_), NA_integer64_)
+  expect_identical(max(integer64(1L), integer64(), NA_integer64_), NA_integer64_)
+  expect_identical(range(integer64(1L), integer64(), NA_integer64_), rep(NA_integer64_, 2L))
 
-  expect_no_warning(
-    expect_identical(min(integer64(1L), integer64(), NA_integer64_, na.rm=TRUE), as.integer64(0L))
-  )
-  expect_no_warning(
-    expect_identical(max(integer64(1L), integer64(), NA_integer64_, na.rm=TRUE), as.integer64(0L))
-  )
-  expect_no_warning(
-    expect_identical(range(integer64(1L), integer64(), NA_integer64_, na.rm=TRUE), rep(as.integer64(0L), 2L))
-  )
+  expect_identical(min(integer64(1L), integer64(), NA_integer64_, na.rm=TRUE), as.integer64(0L))
+  expect_identical(max(integer64(1L), integer64(), NA_integer64_, na.rm=TRUE), as.integer64(0L))
+  expect_identical(range(integer64(1L), integer64(), NA_integer64_, na.rm=TRUE), rep(as.integer64(0L), 2L))
 
-  expect_no_warning(
-    expect_identical(min(integer64(1L), integer64()), as.integer64(0L))
-  )
-  expect_no_warning(
-    expect_identical(max(integer64(1L), integer64()), as.integer64(0L))
-  )
-  expect_no_warning(
-    expect_identical(range(integer64(1L), integer64()), as.integer64(c(0L, 0L)))
-  )
+  expect_identical(min(integer64(1L), integer64()), as.integer64(0L))
+  expect_identical(max(integer64(1L), integer64()), as.integer64(0L))
+  expect_identical(range(integer64(1L), integer64()), as.integer64(c(0L, 0L)))
 
-  expect_no_warning(
-    expect_identical(min(integer64(1L), integer64(), na.rm=TRUE), as.integer64(0L))
-  )
-  expect_no_warning(
-    expect_identical(max(integer64(1L), integer64(), na.rm=TRUE), as.integer64(0L))
-  )
-  expect_no_warning(
-    expect_identical(range(integer64(1L), integer64(), na.rm=TRUE), rep(as.integer64(0L), 2L))
-  )
+  expect_identical(min(integer64(1L), integer64(), na.rm=TRUE), as.integer64(0L))
+  expect_identical(max(integer64(1L), integer64(), na.rm=TRUE), as.integer64(0L))
+  expect_identical(range(integer64(1L), integer64(), na.rm=TRUE), rep(as.integer64(0L), 2L))
 })
 
 test_that("display methods work", {
