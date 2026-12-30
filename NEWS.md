@@ -21,6 +21,7 @@
    - Lossy coercions of `from`, `to`, or `by` to `integer64` and non-integer `by` truncation under `length.out=` / `along.with=` now emit warnings.
    - Sequences that would overflow `integer64` or exceed R's 32-bit length limit now error cleanly instead of overflowing.
 1. `:` now dispatches to `integer64` when only the second argument is `integer64` (e.g., `1:as.integer64(9)`).
+1. `quantile()`, `qtile()`, `sortqtl()`, and `orderqtl()` now support all nine quantile algorithms (`type=1` through `type=9`) from `stats::quantile()`, in addition to the legacy `type=0`. `quantile()` and `qtile()` also support the `digits` argument (default `7`) for percentage name formatting, matching `stats::quantile()`.
 
 ## BUG FIXES
 
