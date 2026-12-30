@@ -326,11 +326,11 @@ test_that("quantile, qtile, sortqtl, and orderqtl strip names, dim, and subclass
   expect_identical(quantile(x_s3, c(0.25, 0.75), names=FALSE, type=0L), as.integer64(c(2L, 4L)))
   expect_identical(quantile(x_s3, c(0.25, 0.75), names=FALSE, type=7L), as.integer64(c(2L, 4L)))
 
-  s4_env = new.env(parent=emptyenv())
-  cls = "bit64_qtl_s4_test"
-  methods::setClass(cls, contains="integer64", where=s4_env)
-  withr::defer(methods::removeClass(cls, where=s4_env))
-  x_s4 = methods::new(cls, as.integer64(1:5))
+  s4_env = new.env(parent=globalenv())
+  className = "bit64_qtl_s4_test"
+  cls = methods::setClass(className, contains="integer64", where=s4_env)
+  withr::defer(methods::removeClass(className, where=s4_env))
+  x_s4 = cls(as.integer64(1:5))
   expect_identical(quantile(x_s4, c(0.25, 0.75), names=FALSE, type=0L), as.integer64(c(2L, 4L)))
   expect_identical(quantile(x_s4, c(0.25, 0.75), names=FALSE, type=7L), as.integer64(c(2L, 4L)))
 })
