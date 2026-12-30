@@ -143,9 +143,17 @@ input dimensions</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>If at least one argument of <code>...</code> is integer64 and the remaining arguments of <code>...</code>
-are integer64 or integer the <code>table.integer64</code> method is used. Only this method
-supports the arguments <code>return</code>, <code>order</code>, <code>nunique</code>, and <code>method</code>.</p>
+    <p>If at least one argument of <code>...</code> is <code>integer64</code>, <code>table.integer64</code> is used.
+When all arguments are <code>integer64</code> or <code>integer</code>, the fast 64-bit tabulation
+implementation is used and supports <code>return</code>, <code>order</code>, <code>nunique</code>, and
+<code>method</code>. When other types (e.g., <code>character</code>, <code>factor</code>, <code>logical</code>,
+<code>double</code>) are mixed with <code>integer64</code>, <code>integer64</code> inputs are coerced to
+<code>factor</code> (preserving numeric <code>integer64</code> ordering) and delegated to
+<code><a href="https://rdrr.io/r/base/table.html" class="external-link">base::table()</a></code>. In this mixed-type path, <code>return = "data.frame"</code> returns
+observed combinations (<code>Freq &gt; 0</code>) via <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> with factor
+columns (and is subject to <code><a href="https://rdrr.io/r/base/table.html" class="external-link">base::table()</a></code>'s <code>2^31</code> cell limit),
+<code>return = "list"</code> is an error, and <code>nunique</code>, <code>method</code>, and
+<code>order = "counts"</code> (with <code>return = "table"</code>) are ignored with a warning.</p>
 <p>This function automatically chooses from several low-level functions considering
 the size of <code>x</code> and the availability of a cache.</p>
 <p>Suitable methods are</p><ul><li><p><code><a href="hashmap.html">hashmaptab</a></code> (simultaneously creating and using a hashmap)</p></li>

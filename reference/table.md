@@ -115,10 +115,20 @@ With `return="list"` you also get a *dense* representation as a simple
 
 ## Details
 
-If at least one argument of `...` is integer64 and the remaining
-arguments of `...` are integer64 or integer the `table.integer64` method
-is used. Only this method supports the arguments `return`, `order`,
-`nunique`, and `method`.
+If at least one argument of `...` is `integer64`, `table.integer64` is
+used. When all arguments are `integer64` or `integer`, the fast 64-bit
+tabulation implementation is used and supports `return`, `order`,
+`nunique`, and `method`. When other types (e.g., `character`, `factor`,
+`logical`, `double`) are mixed with `integer64`, `integer64` inputs are
+coerced to `factor` (preserving numeric `integer64` ordering) and
+delegated to [`base::table()`](https://rdrr.io/r/base/table.html). In
+this mixed-type path, `return = "data.frame"` returns observed
+combinations (`Freq > 0`) via
+[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) with
+factor columns (and is subject to
+[`base::table()`](https://rdrr.io/r/base/table.html)'s `2^31` cell
+limit), `return = "list"` is an error, and `nunique`, `method`, and
+`order = "counts"` (with `return = "table"`) are ignored with a warning.
 
 This function automatically chooses from several low-level functions
 considering the size of `x` and the availability of a cache.

@@ -42,6 +42,12 @@
     gets a `bit64` wrapper so `NA_integer64_` is properly recognized in
     vectors, matrices, lists, and `data.frame` columns
     ([\#122](https://github.com/r-lib/bit64/issues/122)).
+5.  The result of
+    [`table()`](https://bit64.r-lib.org/reference/table.md) with
+    multiple inputs including `integer64` is now ordered according to
+    `integer64` values for the corresponding input
+    ([\#236](https://github.com/r-lib/bit64/issues/236)). Thanks
+    [@hcirellu](https://github.com/hcirellu).
 
 ### BUG FIXES
 
