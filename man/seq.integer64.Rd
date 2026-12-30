@@ -4,17 +4,10 @@
 \alias{seq.integer64}
 \title{Generating sequence of integer64 values}
 \usage{
-\method{seq}{integer64}(
-  from = NULL,
-  to = NULL,
-  by = NULL,
-  length.out = NULL,
-  along.with = NULL,
-  ...
-)
+\method{seq}{integer64}(from = 1L, to = 1L, by = 1L, length.out = NULL, along.with = NULL, ...)
 }
 \arguments{
-\item{from}{integer64 scalar (in order to dispatch the integer64 method of \code{\link[=seq]{seq()}})}
+\item{from}{integer64 (in order to dispatch the integer64 method of \code{\link[=seq]{seq()}})}
 
 \item{to}{scalar}
 
@@ -22,7 +15,7 @@
 
 \item{length.out}{scalar}
 
-\item{along.with}{scalar}
+\item{along.with}{R object}
 
 \item{...}{ignored}
 }
@@ -33,11 +26,17 @@ An integer64 vector with the generated sequence
 Generating sequence of integer64 values
 }
 \details{
-\code{seq.integer64} coerces its arguments \code{from}, \code{to}, and \code{by} to \code{integer64}. Consistency
-with \code{\link[=seq]{seq()}} is typically maintained, though results may differ when mixing \code{integer64} and
-\code{double} inputs, for the same reason that any arithmetic with these mixed types can be
-ambiguous. Whereas \code{seq(1L, 10L, length.out=8L)} can back up to double storage to give an
-exact result, this not possible for generic inputs \code{seq(i64, dbl, length.out=n)}.
+\code{seq.integer64} coerces its arguments \code{from}, \code{to}, and \code{by} to \code{integer64},
+warning when coercion may lose information, such as fractional \code{double}
+values, \code{double} values exceeding \code{2^53} (consult \code{\link{.Machine}} for exact
+machine values), or non-numeric inputs other than exact integer strings
+for \code{from}/\code{to}. Consistency with \code{\link[=seq]{seq()}} is typically
+maintained, though results may differ when mixing \code{integer64} and \code{double}
+inputs, for the same reason that any arithmetic with these mixed types can
+be ambiguous. Whereas \code{seq(1L, 10L, length.out=8L)} can back up to double
+storage to give an exact result, \code{seq.integer64} truncates the computed
+step \code{by} toward zero with a warning. If the resulting sequence would
+exceed \code{\link[=lim.integer64]{lim.integer64()}}, an error is raised rather than overflowing.
 }
 \examples{
 seq(as.integer64(1), 12, 2)

@@ -16,6 +16,9 @@
 1. Downstream packages using `LinkingTo: bit64` can now `#include <bit64.h>` for `INTEGER64()`, `INTEGER64_RO()`, `NA_INTEGER64`, and `ISNA_INTEGER64()` C/C++ accessors (#312).
 1. `complete.cases()` gets a `bit64` wrapper so `NA_integer64_` is properly recognized in vectors, matrices, lists, and `data.frame` columns (#122).
 1. The result of `table()` with multiple inputs including `integer64` is now ordered according to `integer64` values for the corresponding input (#236). Thanks @hcirellu.
+1. `seq()` and `:` for `integer64` match base R more closely on argument validation, edge cases, and warnings (#211). Thanks @hcirellu.
+   - Lossy coercions of `from`, `to`, or `by` to `integer64` and non-integer `by` truncation under `length.out=` / `along.with=` now emit warnings.
+   - Sequences that would overflow `integer64` or exceed R's 32-bit length limit now error cleanly instead of overflowing.
 
 ## BUG FIXES
 
