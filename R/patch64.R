@@ -46,8 +46,8 @@
 #' @return [invisible()]
 #' @note
 #'  - [is.double()] returns `FALSE` for [`integer64`]
-#'  - [`:`] currently only dispatches at its first argument, thus
-#'    `as.integer64(1):9` works but `1:as.integer64(9)` doesn't
+#'  - [`:`] dispatches to [`integer64`] when either argument is [`integer64`],
+#'    so both `as.integer64(1):9` and `1:as.integer64(9)` work when `bit64` is attached
 #'  - [match()] currently only dispatches at its first argument and expects
 #'    its second argument also to be integer64, otherwise throws an error.
 #'    Beware of something like `match(2, as.integer64(0:3))`
@@ -62,6 +62,7 @@
 #' @examples
 #' is.double(as.integer64(1))
 #' as.integer64(1):9
+#' 1:as.integer64(9)
 #' match(as.integer64(2), as.integer64(0:3))
 #' as.integer64(2) %in% as.integer64(0:3)
 #'
@@ -83,7 +84,13 @@ NULL
 
 `:` <- function(from, to) UseMethod(":")
 #' @export
-`:.default` <- function(from, to) base::`:`(from, to)
+`:.default` <- function(from, to) {
+  if (is.object(to) && is.integer64(to)) {
+    withCallingHandlers_and_choose_call(`:.integer64`(from, to), c(":", ":.default"))
+  } else {
+    base::`:`(from, to)
+  }
+}
 
 is.double <- function(x) UseMethod("is.double")
 #' @rdname bit64S3
