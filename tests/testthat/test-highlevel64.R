@@ -415,6 +415,14 @@ test_that("summary() works as intended", {
   names(x_summary) = c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.", "NA's")
   expect_identical(summary(x), x_summary)
   expect_identical(summary(x[-5L]), x_summary[-7L])
+
+  # Differentiate type=7 interpolation from legacy type=0 (2600, 5000, 7500)
+  y = as.integer64(100L * (1:100))
+  y_summary = setNames(
+    as.integer64(c(100L, 2575L, 5050L, 5050L, 7525L, 10000L)),
+    c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.")
+  )
+  expect_identical(summary(y), y_summary)
 })
 
 test_that("prank() works as intended", {

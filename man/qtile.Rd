@@ -60,7 +60,8 @@ Function \code{\link[=prank.integer64]{prank.integer64()}}  projects the values 
 }
 \details{
 \code{qtile.integer64} is the inverse function of 'prank.integer64' and projects
-\verb{[0..1]} to \verb{[min..max]}.
+\verb{[0..1]} to \verb{[min..max]} (pass \code{type=0} for exact inversion when values
+span more than \code{2^53}, since \code{prank} returns double-precision ranks).
 
 Functions \code{quantile.integer64} and \code{median.integer64} are convenience wrappers
 to \code{qtile}.
@@ -70,15 +71,17 @@ linearly interpolate between adjacent order statistics like
 \code{\link[stats:quantile]{stats::quantile()}}'s default \code{type=7}, rounding non-integer results to the
 nearest \code{integer64} using IEC 60559 round-to-even (matching \code{\link[=round]{round()}}).
 
-Pass \code{type=0} for the legacy non-interpolating algorithm, which selects
+Pass \code{type=0} to \code{qtile()}, \code{quantile.integer64()}, \code{sortqtl()}, or
+\code{orderqtl()} for the legacy non-interpolating algorithm, which selects
 existing elements from \code{x} at \code{round(1 + probs * (n - 1))}.
+\code{median.integer64()} and \code{summary.integer64()} always use \code{type=7}.
 
 Midpoint interpolation (including \code{median.integer64}) is exact across the
 full 64-bit range. Other fractional weights scale the gap between adjacent
 order statistics in double precision, admitting up to ~1 ULP of double
 rounding error on the step (relative error at most \code{2^-52} on the gap) when
-adjacent order statistics differ by more than \code{2^53} (consult \code{\link{.Machine}}
-for exact machine values).
+the scaled step exceeds \code{2^52} or adjacent order statistics differ by more
+than \code{2^53} (consult \code{\link{.Machine}} for exact machine values).
 
 This function automatically chooses from several low-level functions
 considering the size of \code{x} and the availability of a cache.

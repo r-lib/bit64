@@ -1239,11 +1239,20 @@ SEXP rowsum_integer64(SEXP x_, SEXP nr_, SEXP nc_, SEXP g_idx_, SEXP ng_, SEXP n
 }
 
 static inline long long interp_one_integer64(long long lo, long long hi, double h) {
-  if (ISNAN(h) || is_na64(lo) || is_na64(hi)) {
+  if (ISNAN(h) || is_na64(lo)) {
     return NA_INTEGER64;
   }
-  if (h == 0.0 || lo == hi) {
+  if (h == 0.0) {
     return lo;
+  }
+  if (is_na64(hi)) {
+    return NA_INTEGER64;
+  }
+  if (lo == hi) {
+    return lo;
+  }
+  if (lo > hi) {
+    error("endpoints must be sorted (lo <= hi)");
   }
   // Unsigned difference avoids signed overflow when hi - lo >= 2^63 (e.g. lim.integer64()).
   uint64_t diff = (uint64_t) hi - (uint64_t) lo;
@@ -1255,7 +1264,7 @@ static inline long long interp_one_integer64(long long lo, long long hi, double 
     }
   } else {
     // Double precision avoids 128-bit multiplication: exact for h == 0.5 above,
-    // and within ~1 ULP of double on diff * h (relative error <= 2^-52) for diff > 2^53.
+    // and within ~1 ULP of double on diff * h (relative error <= 2^-52 on diff).
     double step = (double) diff * h;
     double k_dbl = floor(step);
     double f = step - k_dbl;

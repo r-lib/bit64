@@ -544,6 +544,8 @@ validate_qtl_type = function(type) {
 }
 
 validate_qtl_probs = function(probs) {
+  if (!is.null(probs) && !is.numeric(probs) && !is.logical(probs) && !is.complex(probs))
+    stop("non-numeric argument to binary operator", domain="R")
   eps = 100.0 * .Machine$double.eps
   p_ok = !is.na(probs)
   if (any(p_ok & (probs < -eps | probs > 1.0 + eps)))
@@ -551,30 +553,42 @@ validate_qtl_probs = function(probs) {
   pmax(0.0, pmin(1.0, probs))
 }
 
+validate_qtl_na_count = function(na.count, nx) {
+  if (length(na.count) != 1L || !is.numeric(na.count) || !is.finite(na.count) ||
+      na.count < 0L || na.count > nx || trunc(na.count) != na.count)
+    stop("'na.count' must be an integer in 0..length(x)")
+  as.integer(na.count)
+}
+
 compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
   type = validate_qtl_type(type)
   probs = validate_qtl_probs(probs)
+  nx = length(x)
+  na.count = validate_qtl_na_count(na.count, nx)
+  if (!is.null(order) && (!is.numeric(order) || is.object(order) || length(order) != nx))
+    stop("'order' must be an integer vector of length length(x)")
   np = length(probs)
   if (!np)
     return(integer64())
-  n = length(x) - na.count # nvalid
+  n = nx - na.count # nvalid
   if (n <= 0L)
     return(rep(NA_integer64_, np))
+  fetch = function(idx) {
+    pos = na.count + idx
+    if (!is.null(order)) {
+      pos = order[pos]
+      if (any(pos < 1L | pos > nx, na.rm=TRUE))
+        stop("'order' must contain valid 1-based indices")
+    }
+    as.integer64(x[pos])
+  }
   if (type == 0L) {
-    idx = na.count + round(1L + probs * (n - 1L))
-    return(unname(if (is.null(order)) x[idx] else x[order[idx]]))
+    return(fetch(round(1L + probs * (n - 1L))))
   }
   sel = 1.0 + probs * (n - 1L)
   lo_idx = floor(sel)
   hi_idx = ceiling(sel)
-  if (is.null(order)) {
-    lo = x[na.count + lo_idx]
-    hi = x[na.count + hi_idx]
-  } else {
-    lo = x[order[na.count + lo_idx]]
-    hi = x[order[na.count + hi_idx]]
-  }
-  ret = .Call(C_interp_integer64, lo, hi, sel - lo_idx)
+  ret = .Call(C_interp_integer64, fetch(lo_idx), fetch(hi_idx), sel - lo_idx)
   oldClass(ret) = "integer64"
   ret
 }

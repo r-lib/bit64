@@ -2680,7 +2680,8 @@ rank.integer64 = function(x, method = NULL, ...) {
 #' Function `prank.integer64`  projects the values `[min..max]` via ranks
 #'   `[1..n]` to `[0..1]`.
 #' [qtile.integer64()] is the inverse function of 'prank.integer64' and
-#'   projects `[0..1]` to `[min..max]`.
+#'   projects `[0..1]` to `[min..max]` (pass `type=0` for exact inversion when
+#'   values span more than `2^53`, since `prank` returns double-precision ranks).
 #'
 #' @param x a integer64 vector
 #' @param method NULL for automatic method selection or a suitable low-level
@@ -2714,7 +2715,8 @@ prank.integer64 = function(x, method = NULL, ...) {
 #'   `[1..n]` to `[0..1]`.
 #'
 #' `qtile.integer64` is the inverse function of 'prank.integer64' and projects
-#'   `[0..1]` to `[min..max]`.
+#'   `[0..1]` to `[min..max]` (pass `type=0` for exact inversion when values
+#'   span more than `2^53`, since `prank` returns double-precision ranks).
 #'
 #' @param x a integer64 vector
 #' @param probs numeric vector of probabilities with values in `[0, 1]` - possibly containing `NA`s
@@ -2730,15 +2732,17 @@ prank.integer64 = function(x, method = NULL, ...) {
 #'   [stats::quantile()]'s default `type=7`, rounding non-integer results to the
 #'   nearest `integer64` using IEC 60559 round-to-even (matching [round()]).
 #'
-#' Pass `type=0` for the legacy non-interpolating algorithm, which selects
+#' Pass `type=0` to `qtile()`, `quantile.integer64()`, `sortqtl()`, or
+#'   `orderqtl()` for the legacy non-interpolating algorithm, which selects
 #'   existing elements from `x` at `round(1 + probs * (n - 1))`.
+#'   `median.integer64()` and `summary.integer64()` always use `type=7`.
 #'
 #' Midpoint interpolation (including `median.integer64`) is exact across the
 #'   full 64-bit range. Other fractional weights scale the gap between adjacent
 #'   order statistics in double precision, admitting up to ~1 ULP of double
 #'   rounding error on the step (relative error at most `2^-52` on the gap) when
-#'   adjacent order statistics differ by more than `2^53` (consult [`.Machine`]
-#'   for exact machine values).
+#'   the scaled step exceeds `2^52` or adjacent order statistics differ by more
+#'   than `2^53` (consult [`.Machine`] for exact machine values).
 #'
 #' This function automatically chooses from several low-level functions
 #'   considering the size of `x` and the availability of a cache.
@@ -2777,53 +2781,53 @@ qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method 
   withCallingHandlers_and_choose_call({
     type = validate_qtl_type(type)
     probs = validate_qtl_probs(probs)
+    cache_env = cache(x)
+    if (is.null(method)) {
+      if (is.null(cache_env))
+        method = "sortqtl"
+      else if (!is.null(cache_env$sort))
+        method = "sortqtl"
+      else if (!is.null(cache_env$order))
+        method = "orderqtl"
+      else
+        method = "sortqtl"
+    }
+    method = match.arg(method, c("sortqtl", "orderqtl"))
+    switch(method,
+      sortqtl={
+        if (is.null(cache_env) || is.null(cache_env$sort)) {
+          s <- clone(x)
+          na.count <- ramsort(s, na.last=FALSE)
+        } else {
+          s <- get("sort", cache_env, inherits=FALSE)
+          na.count <- get("na.count", cache_env, inherits=FALSE)
+        }
+        qs = sortqtl(s, na.count, probs, type=type)
+      },
+      orderqtl={
+        if (is.null(cache_env) || is.null(cache_env$order)) {
+          o <- init_order_index(x)
+          na.count <- ramorder(x, o, na.last=FALSE)
+        } else {
+          o <- get("order", cache_env, inherits=FALSE)
+          na.count <- get("na.count", cache_env, inherits=FALSE)
+        }
+        qs = orderqtl(x, o, na.count, probs, type=type)
+      }
+    )
+    np = length(probs)
+    if (names && np > 0L) {
+      dig = max(2L, getOption("digits"))
+      if (np < 100L) {
+        nms = paste0(formatC(100.0 * probs, format = "fg", width = 1L, digits = dig), "%")
+      } else {
+        nms = paste0(format(100.0 * probs, trim = TRUE, digits = dig), "%")
+      }
+      nms[is.na(probs)] = ""
+      names(qs) = nms
+    }
+    qs
   }, c("qtile", "qtile.integer64"))
-  cache_env = cache(x)
-  if (is.null(method)) {
-    if (is.null(cache_env))
-      method = "sortqtl"
-    else if (!is.null(cache_env$sort))
-      method = "sortqtl"
-    else if (!is.null(cache_env$order))
-      method = "orderqtl"
-    else
-      method = "sortqtl"
-  }
-  method = match.arg(method, c("sortqtl", "orderqtl"))
-  switch(method,
-    sortqtl={
-      if (is.null(cache_env) || is.null(cache_env$sort)) {
-        s <- clone(x)
-        na.count <- ramsort(s, na.last=FALSE)
-      } else {
-        s <- get("sort", cache_env, inherits=FALSE)
-        na.count <- get("na.count", cache_env, inherits=FALSE)
-      }
-      qs = sortqtl(s, na.count, probs, type=type)
-    },
-    orderqtl={
-      if (is.null(cache_env) || is.null(cache_env$order)) {
-        o <- init_order_index(x)
-        na.count <- ramorder(x, o, na.last=FALSE)
-      } else {
-        o <- get("order", cache_env, inherits=FALSE)
-        na.count <- get("na.count", cache_env, inherits=FALSE)
-      }
-      qs = orderqtl(x, o, na.count, probs, type=type)
-    }
-  )
-  np = length(probs)
-  if (names && np > 0L) {
-    dig = max(2L, getOption("digits"))
-    if (np < 100L) {
-      nms = paste0(formatC(100.0 * probs, format = "fg", width = 1L, digits = dig), "%")
-    } else {
-      nms = paste0(format(100.0 * probs, trim = TRUE, digits = dig), "%")
-    }
-    nms[is.na(probs)] = ""
-    names(qs) = nms
-  }
-  qs
 }
 
 #' @rdname qtile
@@ -2842,9 +2846,11 @@ quantile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), na.rm = FALSE, nam
 #' @rdname qtile
 #' @export
 median.integer64 = function(x, na.rm=FALSE, ...) {
-  if (!na.rm && na.count(x)>0L) return(NA_integer64_)
-  if (!length(x)) return(NA_integer64_)
-  qtile(x, probs = 0.5, names = FALSE, type = 7L)
+  withCallingHandlers_and_choose_call({
+    if (!na.rm && na.count(x)>0L) return(NA_integer64_)
+    if (!length(x)) return(NA_integer64_)
+    qtile(x, probs = 0.5, names = FALSE, type = 7L)
+  }, c("median", "median.integer64"))
 }
 
 #' @rdname qtile
