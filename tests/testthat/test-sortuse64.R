@@ -378,7 +378,9 @@ with_parameters_test_that(
     probs = c(0.0, 0.1, 0.25, 0.375, 0.5, 0.625, 0.75, 0.9, 1.0, NA_real_)
     expected = stats::quantile(x32, probs=probs, na.rm=TRUE, type=type)
     # stats::quantile(..., type = 8) evaluates n + 1 - a - b, drifting ~1e-16 off exact half-integers (e.g. 1.5, 2.5)
-    expected = setNames(as.integer64(round(round(expected, 12L))), names(expected))
+    if (type == 8L)
+      expected = round(expected, 12L)
+    expected = setNames(as.integer64(round(expected)), names(expected))
 
     expect_identical(quantile(x64, probs=probs, na.rm=TRUE, type=type), expected)
     expect_identical(qtile(x64, probs=probs, method="orderqtl", type=type), expected)
