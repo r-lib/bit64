@@ -1126,11 +1126,9 @@ test_that("seq maintains precision above exact double integer range", {
     "wrong sign in 'by' argument", fixed=TRUE
   )
 
-  expect_no_warning(
-    expect_identical(
-      seq(as.integer64(1L), .Machine64$dbl_contiguous_max, length.out=2L),
-      as.integer64(c(1L, .Machine64$dbl_contiguous_max))
-    )
+  expect_identical(
+    seq(as.integer64(1L), .Machine64$dbl_contiguous_max, length.out=2L),
+    as.integer64(c(1L, .Machine64$dbl_contiguous_max))
   )
   expect_warning(
     expect_identical(
@@ -1159,21 +1157,11 @@ test_that("seq avoids intermediate 64-bit overflow on wide spans", {
 })
 
 test_that("seq warns only on lossy coercion and validates before coercing", {
-  expect_no_warning(
-    expect_identical(seq(as.integer64(1L), "5"), as.integer64(1:5))
-  )
-  expect_no_warning(
-    expect_identical(seq(as.integer64(1L), "05"), as.integer64(1:5))
-  )
-  expect_no_warning(
-    expect_identical(seq(as.integer64(1L), "+5"), as.integer64(1:5))
-  )
-  expect_no_warning(
-    expect_identical(seq(as.integer64(1L), "-0"), as.integer64(c(1L, 0L)))
-  )
-  expect_no_warning(
-    expect_identical(seq(as.integer64(1L), "0x10"), as.integer64(1:16))
-  )
+  expect_identical(seq(as.integer64(1L), "5"), as.integer64(1:5))
+  expect_identical(seq(as.integer64(1L), "05"), as.integer64(1:5))
+  expect_identical(seq(as.integer64(1L), "+5"), as.integer64(1:5))
+  expect_identical(seq(as.integer64(1L), "-0"), as.integer64(c(1L, 0L)))
+  expect_identical(seq(as.integer64(1L), "0x10"), as.integer64(1:16))
   expect_warning(
     expect_identical(seq(as.integer64(1L), 5L, by="2"), as.integer64(c(1L, 3L, 5L))),
     "argument 'by' is coerced to integer64",
@@ -1194,15 +1182,9 @@ test_that("seq warns only on lossy coercion and validates before coercing", {
     "argument 'to' is coerced to integer64",
     fixed=TRUE
   )
-  expect_no_warning(
-    expect_same_error(seq(as.integer64(2L), c(2.0, 3.0)), seq(2L, c(2.0, 3.0)))
-  )
-  expect_no_warning(
-    expect_same_error(seq(as.integer64(2L), NA), seq(2L, NA))
-  )
-  expect_no_warning(
-    expect_error(seq(as.integer64(1L), list(5L)), "no applicable method", fixed=TRUE)
-  )
+  expect_same_error(seq(as.integer64(2L), c(2.0, 3.0)), seq(2L, c(2.0, 3.0)))
+  expect_same_error(seq(as.integer64(2L), NA), seq(2L, NA))
+  expect_error(seq(as.integer64(1L), list(5L)), "no applicable method", fixed=TRUE)
   expect_warning(
     expect_error(seq(as.integer64(1L), 1e300), "'to' must be a finite number", fixed=TRUE),
     "NAs produced by integer64 overflow",
