@@ -1254,6 +1254,8 @@ static inline long long interp_one_integer64(long long lo, long long hi, double 
       ubase += 1ULL;
     }
   } else {
+    // Double precision avoids 128-bit multiplication: exact for h == 0.5 above,
+    // and within ~1 ULP of double on diff * h (relative error <= 2^-52) for diff > 2^53.
     double step = (double) diff * h;
     double k_dbl = floor(step);
     double f = step - k_dbl;

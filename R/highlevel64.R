@@ -2733,6 +2733,13 @@ prank.integer64 = function(x, method = NULL, ...) {
 #' Pass `type=0` for the legacy non-interpolating algorithm, which selects
 #'   existing elements from `x` at `round(1 + probs * (n - 1))`.
 #'
+#' Midpoint interpolation (including `median.integer64`) is exact across the
+#'   full 64-bit range. Other fractional weights scale the gap between adjacent
+#'   order statistics in double precision, admitting up to ~1 ULP of double
+#'   rounding error on the step (relative error at most `2^-52` on the gap) when
+#'   adjacent order statistics differ by more than `2^53` (consult [`.Machine`]
+#'   for exact machine values).
+#'
 #' This function automatically chooses from several low-level functions
 #'   considering the size of `x` and the availability of a cache.
 #'

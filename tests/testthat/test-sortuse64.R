@@ -245,7 +245,8 @@ test_that("median and quantile maintain 64-bit precision and avoid overflow", {
     median(as.integer64(c("0", "9000000000000000002"))),
     as.integer64("4500000000000000001")
   )
-  # Full 64-bit span [-2^63 + 1, 2^63 - 1] must not overflow diff = hi - lo
+  # Full 64-bit span [-2^63 + 1, 2^63 - 1] must not overflow diff = hi - lo.
+  # Note (double) diff rounds 2^64 - 2 up to 2^64, shifting 25%/75% by +1 from +/-2^62.
   lim = lim.integer64()
   expect_identical(median(lim), as.integer64(0L))
   expect_identical(

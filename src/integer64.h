@@ -532,7 +532,10 @@ SEXP rowsum_integer64(SEXP x_, SEXP nr_, SEXP nc_, SEXP g_idx_, SEXP ng_, SEXP n
 
 // Compute round_to_even(lo + h * (hi - lo)) element-wise for sorted integer64
 // endpoints lo <= hi and weights h in [0, 1). NA weights or NA endpoints
-// produce NA_INTEGER64.
+// produce NA_INTEGER64. Midpoints (h == 0.5) are exact across the full 64-bit
+// span; other weights evaluate (double)(hi - lo) * h, admitting up to ~1 ULP
+// of double rounding error in the step (relative error <= 2^-52 on hi - lo)
+// when hi - lo exceeds double exact integer precision (2^53).
 SEXP interp_integer64(SEXP lo_, SEXP hi_, SEXP h_);
 
 #endif  // BIT64_SRC_INTEGER64_H_
