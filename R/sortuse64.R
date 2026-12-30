@@ -605,10 +605,11 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
     fuzz = if (type == 7L) 0.0 else 4.0 * .Machine$double.eps
     a = c(0.0, 0.5, 0.0, 1.0, 1.0 / 3.0, 3.0 / 8.0)[type - 3L]
     b = c(1.0, 0.5, 0.0, 1.0, 1.0 / 3.0, 3.0 / 8.0)[type - 3L]
-    nppm = a + probs * (n + 1.0 - a - b)
+    nppm = a + probs * (n + 1.0 - (a + b))
     j = floor(nppm * (1.0 + fuzz))
     h = nppm - j
     if (fuzz > 0.0)
+      # Clamp negative h (when n * fuzz pushes j > nppm) as well as tiny positive h before C uint64_t conversion.
       h[which(h < fuzz)] = 0.0
     lo_idx = pmin(pmax(j, 1L), n)
     hi_idx = pmin(pmax(j + 1L, 1L), n)

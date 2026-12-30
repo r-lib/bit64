@@ -402,6 +402,25 @@ with_parameters_test_that(
     expect_false(anyNA(q))
     expect_identical(q[1L], lim[1L])
     expect_identical(q[5L], lim[2L])
+    if (type %in% c(2L, 5L, 6L, 7L, 8L, 9L)) {
+      expect_identical(q[3L], as.integer64(0L))
+    }
   },
   type = 1:9
+)
+
+with_parameters_test_that(
+  "quantile, sortqtl, and orderqtl strip input names across type={type}",
+  {
+    x = setNames(as.integer64(1:5), letters[1:5])
+    if (type == 0L) {
+      q_expected = as.integer64(1:5)
+    } else {
+      q_expected = as.integer64(round(stats::quantile(1:5, names=FALSE, type=type)))
+    }
+    expect_identical(quantile(x, names=FALSE, type=type), q_expected)
+    expect_identical(sortqtl(x, 0L, seq(0.0, 1.0, 0.25), type=type), q_expected)
+    expect_identical(orderqtl(x, 1:5, 0L, seq(0.0, 1.0, 0.25), type=type), q_expected)
+  },
+  type = 0:9
 )
