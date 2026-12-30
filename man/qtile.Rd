@@ -11,7 +11,15 @@
 \usage{
 qtile(x, probs = seq(0, 1, 0.25), ...)
 
-\method{qtile}{integer64}(x, probs = seq(0, 1, 0.25), names = TRUE, method = NULL, type = 7L, ...)
+\method{qtile}{integer64}(
+  x,
+  probs = seq(0, 1, 0.25),
+  names = TRUE,
+  method = NULL,
+  type = 7L,
+  digits = 7L,
+  ...
+)
 
 \method{quantile}{integer64}(
   x,
@@ -19,6 +27,7 @@ qtile(x, probs = seq(0, 1, 0.25), ...)
   na.rm = FALSE,
   names = TRUE,
   type = 7L,
+  digits = 7L,
   ...
 )
 
@@ -43,6 +52,9 @@ qtile(x, probs = seq(0, 1, 0.25), ...)
 \code{1} through \code{9} match \code{\link[stats:quantile]{stats::quantile()}} (default \code{7}, rounding non-integer
 interpolated results to even \code{integer64}), and \code{0} selects the legacy
 non-interpolating index rounding.}
+
+\item{digits}{Used only when \code{names} is \code{TRUE}: the precision to use when
+formatting the percentages (matching \code{\link[stats:quantile]{stats::quantile()}}).}
 
 \item{na.rm}{logical; if \code{TRUE}, any \code{NA} and \code{NaN}'s are removed from
 \code{x} before the quantiles are computed.}

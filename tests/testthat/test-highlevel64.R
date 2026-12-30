@@ -978,6 +978,41 @@ test_that("qtile and quantile handle invalid, NA, empty, and long probs and empt
   expect_named(q101, paste0(0:100, "%"))
 })
 
+test_that("qtile and quantile format percentage names using digits=", {
+  x = as.integer64(1:3)
+  p = c(1.0 / 3.0, 2.0 / 3.0)
+  withr::with_options(list(digits = 2L), {
+    expect_named(quantile(x, probs=p), c("33.33333%", "66.66667%"))
+    expect_named(qtile(x, probs=p), c("33.33333%", "66.66667%"))
+  })
+  expect_named(quantile(x, probs=p, digits=3L), c("33.3%", "66.7%"))
+  expect_named(qtile(x, probs=p, digits=3L), c("33.3%", "66.7%"))
+
+  # np >= 100 uses format() branch
+  p100 = seq(0.0, 1.0, length.out=100L)
+  nms100 = names(quantile(x, probs=p100, digits=3L))
+  expect_identical(nms100[c(1L, 2L, 100L)], c("0.00%", "1.01%", "100.00%"))
+
+  # Invalid digits error when names=TRUE and are ignored when names=FALSE
+  expect_error(quantile(x, digits=0L), "digits >= 1", fixed=TRUE)
+  expect_error(quantile(x, digits="3"), "is.numeric(digits)", fixed=TRUE)
+  expect_error(qtile(x, digits=NA_real_), "digits >= 1", fixed=TRUE)
+  expect_identical(quantile(x, names=FALSE, digits=0L), as.integer64(c(1L, 2L, 2L, 2L, 3L)))
+  err_d = tryCatch(quantile(x, digits=0L), error=identity)
+  expect_identical(conditionCall(err_d)[[1L]], as.name("quantile"))
+})
+
+test_that("quantile digits= matches stats::quantile() on R >= 4.1.0", {
+  skip_unless_r(">= 4.1.0")
+  x = as.integer64(1:3)
+  p = c(1.0 / 3.0, 2.0 / 3.0, NA_real_)
+  p100 = seq(0.0, 1.0, length.out=100L)
+  expect_identical(names(quantile(x, probs=p, digits=3L)), names(stats::quantile(1:3, probs=p, digits=3L)))
+  expect_identical(names(quantile(x, probs=p100, digits=3L)), names(stats::quantile(1:3, probs=p100, digits=3L)))
+  expect_same_error(quantile(x, digits=0L), stats::quantile(1:3, digits=0L))
+  expect_same_error(quantile(x, digits="3"), stats::quantile(1:3, digits="3"))
+})
+
 test_that("order.integer64 multiple vectors error", {
   x = as.integer64(1:3)
   y = as.integer64(3:1)
