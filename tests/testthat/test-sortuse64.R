@@ -265,4 +265,29 @@ test_that("sortqtl and orderqtl handle type=0, empty inputs, and invalid type", 
   expect_identical(sortqtl(integer64(), 0L, c(0.0, 0.5, 1.0)), rep(NA_integer64_, 3L))
   expect_identical(orderqtl(NA_integer64_, 1L, 1L, c(0.0, 0.5)), rep(NA_integer64_, 2L))
   expect_error(sortqtl(x, 0L, 0.5, type=1L), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
+  expect_same_error(sortqtl(x, 0L, -0.1), quantile(1:3, probs=-0.1))
+  expect_same_error(orderqtl(x, 1:2, 0L, 1.1), quantile(1:3, probs=1.1))
+  expect_identical(sortqtl(x, 0L, c(-1e-16, 1.0 + 1e-16)), x)
+  # NA endpoints in interpolation return NA_integer64_ rather than corrupting LLONG_MIN
+  expect_identical(sortqtl(as.integer64(c(NA, 1L, 2L)), 0L, 0.25), NA_integer64_)
+  expect_identical(sortqtl(as.integer64(c(1L, 2L, NA)), 0L, 0.75), NA_integer64_)
+})
+
+test_that("quantile, qtile, sortqtl, and orderqtl strip input names when names=FALSE", {
+  x = setNames(as.integer64(1:5), letters[1:5])
+  expect_identical(quantile(x, names=FALSE, type=0L), as.integer64(1:5))
+  expect_identical(quantile(x, names=FALSE, type=7L), as.integer64(1:5))
+  expect_identical(qtile(x, names=FALSE, type=0L), as.integer64(1:5))
+  expect_identical(sortqtl(x, 0L, 0.5, type=0L), as.integer64(3L))
+  expect_identical(orderqtl(x, 1:5, 0L, 0.5, type=0L), as.integer64(3L))
+})
+
+test_that("quantile, qtile, and sortqtl attribute validation errors to the public call", {
+  x = as.integer64(1:3)
+  err_q = tryCatch(quantile(x, type=10L), error=identity)
+  expect_identical(conditionCall(err_q)[[1L]], as.name("quantile"))
+  err_qt = tryCatch(qtile(x, type=10L), error=identity)
+  expect_identical(conditionCall(err_qt)[[1L]], as.name("qtile"))
+  err_sq = tryCatch(sortqtl(x, 0L, 0.5, type=10L), error=identity)
+  expect_identical(conditionCall(err_sq)[[1L]], as.name("sortqtl"))
 })

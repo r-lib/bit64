@@ -531,8 +531,8 @@ SEXP matmult_integer64_double(SEXP x_, SEXP y_, SEXP ret_);
 SEXP rowsum_integer64(SEXP x_, SEXP nr_, SEXP nc_, SEXP g_idx_, SEXP ng_, SEXP na_rm_, SEXP ret_);
 
 // Compute round_to_even(lo + h * (hi - lo)) element-wise for sorted integer64
-// endpoints lo <= hi and weights h in [0, 1). NA weights produce NA_INTEGER64;
-// callers ensure lo and hi are non-NA wherever h is finite.
+// endpoints lo <= hi and weights h in [0, 1). NA weights or NA endpoints
+// produce NA_INTEGER64.
 SEXP interp_integer64(SEXP lo_, SEXP hi_, SEXP h_);
 
 #endif  // BIT64_SRC_INTEGER64_H_

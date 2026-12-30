@@ -1239,7 +1239,7 @@ SEXP rowsum_integer64(SEXP x_, SEXP nr_, SEXP nc_, SEXP g_idx_, SEXP ng_, SEXP n
 }
 
 static inline long long interp_one_integer64(long long lo, long long hi, double h) {
-  if (ISNAN(h)) {
+  if (ISNAN(h) || is_na64(lo) || is_na64(hi)) {
     return NA_INTEGER64;
   }
   if (h == 0.0 || lo == hi) {

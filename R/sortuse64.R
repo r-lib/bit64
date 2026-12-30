@@ -543,8 +543,17 @@ validate_qtl_type = function(type) {
   as.integer(type)
 }
 
+validate_qtl_probs = function(probs) {
+  eps = 100.0 * .Machine$double.eps
+  p_ok = !is.na(probs)
+  if (any(p_ok & (probs < -eps | probs > 1.0 + eps)))
+    stop("'probs' outside [0,1]", domain="R-stats")
+  pmax(0.0, pmin(1.0, probs))
+}
+
 compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
   type = validate_qtl_type(type)
+  probs = validate_qtl_probs(probs)
   np = length(probs)
   if (!np)
     return(integer64())
@@ -553,7 +562,7 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
     return(rep(NA_integer64_, np))
   if (type == 0L) {
     idx = na.count + round(1L + probs * (n - 1L))
-    return(if (is.null(order)) x[idx] else x[order[idx]])
+    return(unname(if (is.null(order)) x[idx] else x[order[idx]]))
   }
   sel = 1.0 + probs * (n - 1L)
   lo_idx = floor(sel)
@@ -581,7 +590,10 @@ sortqtl = function(sorted, na.count, probs, ...) UseMethod("sortqtl")
 #'   (legacy non-interpolating index rounding).
 #' @export
 sortqtl.integer64 = function(sorted, na.count, probs, type=7L, ...) {
-  compute_qtl(sorted, na.count, probs, type=type)
+  withCallingHandlers_and_choose_call(
+    compute_qtl(sorted, na.count, probs, type=type),
+    c("sortqtl", "sortqtl.integer64")
+  )
 }
 
 #' @rdname sortnut
@@ -591,5 +603,8 @@ orderqtl = function(table, order, na.count, probs, ...) UseMethod("orderqtl")
 #' @rdname sortnut
 #' @export
 orderqtl.integer64 = function(table, order, na.count, probs, type=7L, ...) {
-  compute_qtl(table, na.count, probs, type=type, order=order)
+  withCallingHandlers_and_choose_call(
+    compute_qtl(table, na.count, probs, type=type, order=order),
+    c("orderqtl", "orderqtl.integer64")
+  )
 }

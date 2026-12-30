@@ -2767,12 +2767,10 @@ qtile = function(x, probs = seq(0.0, 1.0, 0.25), ...) UseMethod("qtile")
 #'   (legacy non-interpolating index rounding).
 #' @export
 qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method = NULL, type = 7L, ...) {
-  type = validate_qtl_type(type)
-  eps = 100.0 * .Machine$double.eps
-  p_ok = !is.na(probs)
-  if (any(p_ok & (probs < -eps | probs > 1.0 + eps)))
-    stop("'probs' outside [0,1]", domain="R-stats")
-  probs = pmax(0.0, pmin(1.0, probs))
+  withCallingHandlers_and_choose_call({
+    type = validate_qtl_type(type)
+    probs = validate_qtl_probs(probs)
+  }, c("qtile", "qtile.integer64"))
   cache_env = cache(x)
   if (is.null(method)) {
     if (is.null(cache_env))
@@ -2815,7 +2813,7 @@ qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method 
     } else {
       nms = paste0(format(100.0 * probs, trim = TRUE, digits = dig), "%")
     }
-    nms[!p_ok] = ""
+    nms[is.na(probs)] = ""
     names(qs) = nms
   }
   qs
@@ -2826,10 +2824,12 @@ qtile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), names = TRUE, method 
 #'   `x` before the quantiles are computed.
 #' @export
 quantile.integer64 = function(x, probs = seq(0.0, 1.0, 0.25), na.rm = FALSE, names = TRUE, type=7L, ...) {
-  type = validate_qtl_type(type)
-  if (!na.rm && na.count(x)>0L)
-    stop("missing values not allowed with 'na.rm='==FALSE")
-  qtile(x, probs = probs, names = names, type = type, ...)
+  withCallingHandlers_and_choose_call({
+    type = validate_qtl_type(type)
+    if (!na.rm && na.count(x)>0L)
+      stop("missing values not allowed with 'na.rm='==FALSE")
+    qtile(x, probs = probs, names = names, type = type, ...)
+  }, c("quantile", "quantile.integer64"))
 }
 
 #' @rdname qtile
