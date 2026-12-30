@@ -54,6 +54,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"hashuni_integer64",                (DL_FUNC) &hashuni_integer64,                5},
     {"hashupo_integer64",                (DL_FUNC) &hashupo_integer64,                5},
     {"intdiv_integer64",                 (DL_FUNC) &intdiv_integer64,                 3},
+    {"interp_integer64",                 (DL_FUNC) &interp_integer64,                 3},
     {"isna_integer64",                   (DL_FUNC) &isna_integer64,                   2},
     {"LE_integer64",                     (DL_FUNC) &LE_integer64,                     3},
     {"lim_integer64",                    (DL_FUNC) &lim_integer64,                    1},

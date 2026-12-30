@@ -11,14 +11,14 @@
 \usage{
 qtile(x, probs = seq(0, 1, 0.25), ...)
 
-\method{qtile}{integer64}(x, probs = seq(0, 1, 0.25), names = TRUE, method = NULL, ...)
+\method{qtile}{integer64}(x, probs = seq(0, 1, 0.25), names = TRUE, method = NULL, type = 7L, ...)
 
 \method{quantile}{integer64}(
   x,
   probs = seq(0, 1, 0.25),
   na.rm = FALSE,
   names = TRUE,
-  type = 0L,
+  type = 7L,
   ...
 )
 
@@ -39,19 +39,20 @@ qtile(x, probs = seq(0, 1, 0.25), ...)
 
 \item{method}{NULL for automatic method selection or a suitable low-level method, see details}
 
+\item{type}{An integer selecting the quantile algorithm: \code{7} (default,
+matching \code{\link[stats:quantile]{stats::quantile()}} with round-to-even to \code{integer64}) or \code{0}
+(legacy non-interpolating index rounding).}
+
 \item{na.rm}{logical; if \code{TRUE}, any \code{NA} and \code{NaN}'s are removed from
 \code{x} before the quantiles are computed.}
-
-\item{type}{an integer selecting the quantile algorithm, currently only
-0 is supported, see details}
 
 \item{object}{a integer64 vector}
 }
 \value{
 \code{prank} returns a numeric vector of the same length as \code{x}.
 
-\code{qtile} returns a vector with elements from \code{x}
-at the relative positions specified by \code{probs}.
+\code{qtile} returns an \code{integer64} vector of quantiles at the relative positions
+specified by \code{probs}.
 }
 \description{
 Function \code{\link[=prank.integer64]{prank.integer64()}}  projects the values \verb{[min..max]} via ranks
@@ -59,18 +60,28 @@ Function \code{\link[=prank.integer64]{prank.integer64()}}  projects the values 
 }
 \details{
 \code{qtile.integer64} is the inverse function of 'prank.integer64' and projects
-\verb{[0..1]} to \verb{[min..max]}.
+\verb{[0..1]} to \verb{[min..max]} (pass \code{type=0} for exact inversion when values
+span more than \code{2^53}, since \code{prank} returns double-precision ranks).
 
-Functions \code{quantile.integer64} with \code{type=0} and \code{median.integer64} are
-convenience wrappers to \code{qtile}.
+Functions \code{quantile.integer64} and \code{median.integer64} are convenience wrappers
+to \code{qtile}.
 
-Function \code{qtile} behaves very similar to \code{quantile.default} with \code{type=1}
-in that it only returns existing values, it is mostly symmetric but it is
-using 'round' rather than 'floor'.
+By default (\code{type=7}), \code{qtile}, \code{quantile.integer64}, and \code{median.integer64}
+linearly interpolate between adjacent order statistics like
+\code{\link[stats:quantile]{stats::quantile()}}'s default \code{type=7}, rounding non-integer results to the
+nearest \code{integer64} using IEC 60559 round-to-even (matching \code{\link[=round]{round()}}).
 
-Note that this implies that \code{median.integer64} does not interpolate for even
-number of values (interpolation would create values that could not be
-represented as 64-bit integers).
+Pass \code{type=0} to \code{qtile()}, \code{quantile.integer64()}, \code{sortqtl()}, or
+\code{orderqtl()} for the legacy non-interpolating algorithm, which selects
+existing elements from \code{x} at \code{round(1 + probs * (n - 1))}.
+\code{median.integer64()} and \code{summary.integer64()} always use \code{type=7}.
+
+Midpoint interpolation (including \code{median.integer64}) is exact across the
+full 64-bit range. Other fractional weights scale the gap between adjacent
+order statistics in double precision, admitting up to ~1 ULP of double
+rounding error on the step (relative error at most \code{2^-52} on the gap) when
+the scaled step exceeds \code{2^52} or adjacent order statistics differ by more
+than \code{2^53} (consult \code{\link{.Machine}} for exact machine values).
 
 This function automatically chooses from several low-level functions
 considering the size of \code{x} and the availability of a cache.

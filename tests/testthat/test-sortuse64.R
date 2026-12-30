@@ -197,3 +197,174 @@ test_that("orderdup and sortorderdup edge cases", {
   sorted = table[order]
   expect_identical(sortorderdup(sorted, seq_along(sorted)), c(FALSE, TRUE, FALSE, TRUE, FALSE))
 })
+
+with_parameters_test_that(
+  "quantile, median, sortqtl, and orderqtl match base R type=7 rounded to even",
+  {
+    x32 = as.integer(x)
+    x64 = as.integer64(x32)
+    q_expected = stats::quantile(x32, probs=probs, na.rm=TRUE, type=7L)
+    q_expected = setNames(as.integer64(round(q_expected)), names(q_expected))
+    m_expected = as.integer64(round(stats::median(x32, na.rm=TRUE)))
+
+    expect_identical(quantile(x64, probs=probs, na.rm=TRUE), q_expected)
+    expect_identical(median(x64, na.rm=TRUE), m_expected)
+
+    s = bit::clone(x64)
+    na_cnt = bit::ramsort(s, na.last=FALSE)
+    expect_identical(sortqtl(s, na_cnt, probs), unname(q_expected))
+
+    o = seq_along(x64)[]
+    na_cnt_o = bit::ramorder(x64, o, na.last=FALSE)
+    expect_identical(orderqtl(x64, o, na_cnt_o, probs), unname(q_expected))
+  },
+  .cases = expand.grid(
+    x = I(list(
+      c(1L, 5L, 7L, NA_integer_, 1L),
+      1:2,
+      2:3,
+      -2:-1,
+      -3:-2,
+      1:3,
+      c(1L, 3L),
+      c(-5L, -2L, 0L, 2L),
+      42L
+    )),
+    probs = I(list(c(0.0, 0.25, 0.5, 0.75, 1.0), c(0.1, 0.6, 0.9), c(0.5, NA_real_)))
+  )
+)
+
+test_that("median and quantile maintain 64-bit precision and avoid overflow", {
+  # 2^60 and 2^60 + 256: exact midpoint is 2^60 + 128 (lost in double)
+  expect_identical(
+    median(as.integer64(c("1152921504606846976", "1152921504606847232"))),
+    as.integer64("1152921504606847104")
+  )
+  # Large diff > 2^53 must stay exact even on 53-bit long double platforms (ARM64/MSVC)
+  expect_identical(
+    median(as.integer64(c("0", "9000000000000000002"))),
+    as.integer64("4500000000000000001")
+  )
+  # Exact round-to-even tie-breaking for h != 0.5 (1.5 -> 2, 2.5 -> 2)
+  expect_identical(quantile(as.integer64(c(1L, 3L)), probs=0.25, names=FALSE), as.integer64(2L))
+  expect_identical(quantile(as.integer64(c(2L, 4L)), probs=0.25, names=FALSE), as.integer64(2L))
+  # Full 64-bit span [-2^63 + 1, 2^63 - 1] must not overflow diff = hi - lo.
+  lim = lim.integer64()
+  expect_identical(median(lim), as.integer64(0L))
+  # Note (double) diff rounds 2^64 - 2 up to 2^64 on 53-bit IEEE doubles, shifting 25%/75% by +1 from +/-2^62.
+  skip_if(.Machine$double.digits != 53L, "requires 53-bit IEEE double")
+  expect_identical(
+    quantile(lim, names=FALSE),
+    as.integer64(c(lim[1L], "-4611686018427387903", 0L, "4611686018427387905", lim[2L]))
+  )
+})
+
+test_that("sortqtl and orderqtl handle type=0, empty inputs, and invalid arguments", {
+  x = as.integer64(c(1L, 3L))
+  expect_identical(sortqtl(x, 0L, 0.5, type=0L), as.integer64(3L))
+  expect_identical(orderqtl(x, 1:2, 0L, 0.5, type=0L), as.integer64(3L))
+  expect_identical(sortqtl(x, 0L, numeric()), integer64())
+  expect_identical(sortqtl(integer64(), 0L, c(0.0, 0.5, 1.0)), rep(NA_integer64_, 3L))
+  expect_identical(orderqtl(NA_integer64_, 1L, 1L, c(0.0, 0.5)), rep(NA_integer64_, 2L))
+  expect_error(sortqtl(x, 0L, 0.5, type=1L), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type=7.5), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type=NA_integer_), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type="7"), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type=TRUE), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
+  expect_error(sortqtl(x, 0L, 0.5, type=c(0L, 7L)), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
+  expect_same_error(sortqtl(x, 0L, -0.1), quantile(1:3, probs=-0.1))
+  expect_same_error(orderqtl(x, 1:2, 0L, 1.1), quantile(1:3, probs=1.1))
+  expect_identical(sortqtl(x, 0L, c(-1e-16, 1.0 + 1e-16)), x)
+
+  # Non-numeric probs error even on empty/all-NA inputs
+  expect_same_error(quantile(integer64(), probs="0.5"), quantile(integer(), probs="0.5"))
+  expect_error(quantile(integer64(), probs=character()), "non-numeric argument", fixed=TRUE)
+  expect_error(quantile(integer64(), probs=NA_character_), "non-numeric argument", fixed=TRUE)
+  expect_error(quantile(x, probs=factor("0.5")), "non-numeric argument", fixed=TRUE)
+  expect_same_error(quantile(x, probs=1.0 + 0i), quantile(1:2, probs=1.0 + 0i))
+
+  # na.count validation (including integer64 coercion)
+  expect_identical(
+    sortqtl(as.integer64(c(NA, 10L, 20L, 30L)), as.integer64(1L), 0.5),
+    as.integer64(20L)
+  )
+  expect_error(sortqtl(x, -1L, 0.5), "'na.count' must be an integer in 0..length(x)", fixed=TRUE)
+  expect_error(sortqtl(x, 3L, 0.5), "'na.count' must be an integer in 0..length(x)", fixed=TRUE)
+  expect_error(sortqtl(x, 0.5, 0.5), "'na.count' must be an integer in 0..length(x)", fixed=TRUE)
+  expect_error(sortqtl(x, NA_integer_, 0.5), "'na.count' must be an integer in 0..length(x)", fixed=TRUE)
+  expect_error(sortqtl(x, c(0L, 1L), 0.5), "'na.count' must be an integer in 0..length(x)", fixed=TRUE)
+
+  # order validation prevents out-of-bounds reads in C
+  expect_error(orderqtl(x, c(0L, 1L), 0L, 0.5), "'order' must contain valid 1-based indices", fixed=TRUE)
+  expect_error(orderqtl(x, c(-1L, 2L), 0L, 0.5), "'order' must contain valid 1-based indices", fixed=TRUE)
+  expect_error(orderqtl(x, c(1L, 5L), 0L, 0.5), "'order' must contain valid 1-based indices", fixed=TRUE)
+  expect_error(orderqtl(x, c(TRUE, FALSE), 0L, 0.5), "'order' must be an integer vector", fixed=TRUE)
+  expect_error(orderqtl(x, integer(), 0L, 0.5), "'order' must be an integer vector", fixed=TRUE)
+
+  # NA endpoints and unsorted endpoints in interpolation
+  expect_identical(sortqtl(as.integer64(c(1L, NA)), 0L, 0.0), as.integer64(1L))
+  expect_identical(sortqtl(as.integer64(c(NA, 1L, 2L)), 0L, 0.25), NA_integer64_)
+  expect_identical(sortqtl(as.integer64(c(1L, 2L, NA)), 0L, 0.75), NA_integer64_)
+  expect_error(sortqtl(as.integer64(c(10L, 0L)), 0L, 0.5), "endpoints must be sorted (lo <= hi)", fixed=TRUE)
+  expect_error(orderqtl(as.integer64(1:2), 2:1, 0L, 0.5), "endpoints must be sorted (lo <= hi)", fixed=TRUE)
+})
+
+test_that("non-numeric empty/NA probs match stats::quantile() errors on R >= 4.0.3", {
+  # Before R 4.0.3 (PR#17899), stats::quantile() skipped arithmetic when n == 0 or np == 0.
+  skip_unless_r(">= 4.0.3")
+  expect_same_error(quantile(integer64(), probs=character()), quantile(integer(), probs=character()))
+  expect_same_error(quantile(integer64(), probs=NA_character_), quantile(integer(), probs=NA_character_))
+})
+
+test_that("quantile, qtile, sortqtl, and orderqtl strip names, dim, and subclasses", {
+  x_named = setNames(as.integer64(1:5), letters[1:5])
+  expect_identical(quantile(x_named, names=FALSE, type=0L), as.integer64(1:5))
+  expect_identical(quantile(x_named, names=FALSE, type=7L), as.integer64(1:5))
+  expect_identical(qtile(x_named, names=FALSE, type=0L), as.integer64(1:5))
+  expect_identical(sortqtl(x_named, 0L, 0.5, type=0L), as.integer64(3L))
+  expect_identical(orderqtl(x_named, 1:5, 0L, 0.5, type=0L), as.integer64(3L))
+
+  x1d = array64(1:5, dim=5L)
+  expect_identical(quantile(x1d, c(0.25, 0.75), names=FALSE, type=0L), as.integer64(c(2L, 4L)))
+  expect_identical(quantile(x1d, c(0.25, 0.75), names=FALSE, type=7L), as.integer64(c(2L, 4L)))
+  expect_identical(quantile(x1d, c(0.25, 0.75), type=0L), setNames(as.integer64(c(2L, 4L)), c("25%", "75%")))
+
+  x_s3 = as.integer64(1:5)
+  class(x_s3) = c("my64", "integer64")
+  expect_identical(quantile(x_s3, c(0.25, 0.75), names=FALSE, type=0L), as.integer64(c(2L, 4L)))
+  expect_identical(quantile(x_s3, c(0.25, 0.75), names=FALSE, type=7L), as.integer64(c(2L, 4L)))
+
+  s4_env = new.env(parent=globalenv())
+  className = "bit64_qtl_s4_test"
+  cls = methods::setClass(className, contains="integer64", where=s4_env)
+  withr::defer(methods::removeClass(className, where=s4_env))
+  x_s4 = cls(as.integer64(1:5))
+  expect_identical(quantile(x_s4, c(0.25, 0.75), names=FALSE, type=0L), as.integer64(c(2L, 4L)))
+  expect_identical(quantile(x_s4, c(0.25, 0.75), names=FALSE, type=7L), as.integer64(c(2L, 4L)))
+})
+
+test_that("quantile, median, qtile, sortqtl, and orderqtl attribute conditions to the public call", {
+  x = as.integer64(1:3)
+  err_q = tryCatch(quantile(x, type=10L), error=identity)
+  expect_identical(conditionCall(err_q)[[1L]], as.name("quantile"))
+  err_qt = tryCatch(qtile(x, type=10L), error=identity)
+  expect_identical(conditionCall(err_qt)[[1L]], as.name("qtile"))
+  err_qm = tryCatch(qtile(x, method="_unknown_"), error=identity)
+  expect_identical(conditionCall(err_qm)[[1L]], as.name("qtile"))
+  err_sq = tryCatch(sortqtl(x, 0L, 0.5, type=10L), error=identity)
+  expect_identical(conditionCall(err_sq)[[1L]], as.name("sortqtl"))
+  err_oq = tryCatch(orderqtl(x, 1:3, 0L, 0.5, type=10L), error=identity)
+  expect_identical(conditionCall(err_oq)[[1L]], as.name("orderqtl"))
+
+  # Outdated cache warnings attribute to qtile() and median()
+  xc = as.integer64(1:3)
+  sortcache(xc)
+  xc_copy = bit::clone(as.double(xc))
+  attributes(xc_copy) = attributes(xc)
+  warn_qt = tryCatch(qtile(xc_copy, names=FALSE), warning=identity)
+  expect_identical(conditionCall(warn_qt)[[1L]], as.name("qtile"))
+  attributes(xc_copy) = attributes(xc)
+  warn_med = tryCatch(median(xc_copy, na.rm=TRUE), warning=identity)
+  expect_identical(conditionCall(warn_med)[[1L]], as.name("median"))
+  remcache(xc)
+})

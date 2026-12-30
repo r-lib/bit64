@@ -17,6 +17,7 @@
 #include <math.h> // floor
 #include <stdint.h>
 #include <stdlib.h> // strtoll
+#include <string.h> // memcpy
 #include <errno.h> // ERANGE
 
 #include <R.h>
@@ -1234,5 +1235,59 @@ SEXP rowsum_integer64(SEXP x_, SEXP nr_, SEXP nc_, SEXP g_idx_, SEXP ng_, SEXP n
     }
   }
   if (naflag) warning(INTEGER64_OVERFLOW_WARNING);
+  return ret_;
+}
+
+static inline long long interp_one_integer64(long long lo, long long hi, double h) {
+  if (ISNAN(h) || is_na64(lo)) {
+    return NA_INTEGER64;
+  }
+  if (h == 0.0) {
+    return lo;
+  }
+  if (is_na64(hi)) {
+    return NA_INTEGER64;
+  }
+  if (lo == hi) {
+    return lo;
+  }
+  if (lo > hi) {
+    error("endpoints must be sorted (lo <= hi)");
+  }
+  // Unsigned difference avoids signed overflow when hi - lo >= 2^63 (e.g. lim.integer64()).
+  uint64_t diff = (uint64_t) hi - (uint64_t) lo;
+  uint64_t ubase;
+  if (h == 0.5) {
+    ubase = (uint64_t) lo + (diff >> 1);
+    if ((diff & 1ULL) && (ubase & 1ULL)) {
+      ubase += 1ULL;
+    }
+  } else {
+    // Double precision avoids 128-bit multiplication: exact for h == 0.5 above,
+    // and within ~1 ULP of double on diff * h (relative error <= 2^-52 on diff).
+    double step = (double) diff * h;
+    double k_dbl = floor(step);
+    double f = step - k_dbl;
+    ubase = (uint64_t) lo + (uint64_t) k_dbl;
+    if (f > 0.5 || (f == 0.5 && (ubase & 1ULL))) {
+      ubase += 1ULL;
+    }
+  }
+  long long ret;
+  memcpy(&ret, &ubase, sizeof(ret));
+  return ret;
+}
+
+SEXP interp_integer64(SEXP lo_, SEXP hi_, SEXP h_) {
+  R_xlen_t n = XLENGTH(h_);
+  SEXP ret_ = PROTECT(allocVector(REALSXP, n));
+  const long long *lo = (const long long *) REAL_RO(lo_);
+  const long long *hi = (const long long *) REAL_RO(hi_);
+  const double *h = REAL_RO(h_);
+  long long *ret = (long long *) REAL(ret_);
+  for (R_xlen_t i = 0; i < n; i++) {
+    ret[i] = interp_one_integer64(lo[i], hi[i], h[i]);
+  }
+  UNPROTECT(1);
   return ret_;
 }

@@ -328,7 +328,11 @@ test_that("sorting methods work", {
   expect_identical(quantile(x), q)
   expect_identical(quantile(x, 0.2, names=FALSE), as.integer64(21L))
 
-  expect_error(quantile(x, type=7L), "only.*qtile.*supported")
+  x100 = as.integer64(100L * (1:100))
+  expect_identical(quantile(x100, names=FALSE), as.integer64(c(100L, 2575L, 5050L, 7525L, 10000L)))
+  expect_identical(quantile(x100, type=0L, names=FALSE), as.integer64(c(100L, 2600L, 5000L, 7500L, 10000L)))
+
+  expect_error(quantile(x, type=3L), "only type == 0 ('qtile') and type == 7 supported", fixed=TRUE)
   expect_error(quantile(NA_integer64_), "missing values not allowed")
 
   x = as.integer64(1:100)
@@ -336,6 +340,10 @@ test_that("sorting methods work", {
   names(q) = c('0%', '25%', '50%', '75%', '100%')
   expect_identical(qtile(x, method="sortqtl"), q)
   expect_identical(qtile(x, method="orderqtl"), q)
+  expect_identical(
+    qtile(x100, type=0L, method="orderqtl", names=FALSE),
+    as.integer64(c(100L, 2600L, 5000L, 7500L, 10000L))
+  )
 
   x = as.integer64(c(1L, 1L, 2L, 3L, 2L, 4L))
   x_tiepos = c(1L, 2L, 3L, 5L)
@@ -407,6 +415,14 @@ test_that("summary() works as intended", {
   names(x_summary) = c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.", "NA's")
   expect_identical(summary(x), x_summary)
   expect_identical(summary(x[-5L]), x_summary[-7L])
+
+  # Differentiate type=7 interpolation from legacy type=0 (2600, 5000, 7500)
+  y = as.integer64(100L * (1:100))
+  y_summary = setNames(
+    as.integer64(c(100L, 2575L, 5050L, 5050L, 7525L, 10000L)),
+    c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.")
+  )
+  expect_identical(summary(y), y_summary)
 })
 
 test_that("prank() works as intended", {
@@ -914,7 +930,7 @@ test_that("keypos, tiepos, rank, qtile with sortordercache", {
   remcache(x)
 })
 
-test_that("qtile with sortcache", {
+test_that("qtile with sortcache and hashcache", {
   x = as.integer64(c(5L, 2L, 5L, 3L, 2L, 4L))
   sortcache(x)
 
@@ -924,6 +940,9 @@ test_that("qtile with sortcache", {
   expected_q_sort = qtile(x_no_cache, probs=seq(0.0, 1.0, 0.25), names=FALSE)
   expect_identical(expected_q, expected_q_sort)
 
+  remcache(x)
+  hashcache(x)
+  expect_identical(qtile(x, probs=seq(0.0, 1.0, 0.25), names=FALSE), expected_q_sort)
   remcache(x)
 })
 
@@ -940,11 +959,23 @@ test_that("highlevel S3 methods incomparables error", {
   expect_error(duplicated(x, incomparables=TRUE), '`incomparables=TRUE`.*not yet supported')
 })
 
-test_that("qtile invalid probs error", {
+test_that("qtile and quantile handle invalid, NA, empty, and long probs and empty inputs", {
   x = as.integer64(1:3)
-  expect_error(qtile(x, probs=-0.1), "p outside")
-  expect_error(qtile(x, probs=1.1), "p outside")
-  expect_error(qtile(x, probs=NA_real_), "p outside")
+  expect_same_error(qtile(x, probs=-0.1), quantile(1:3, probs=-0.1))
+  expect_same_error(qtile(x, probs=1.1), quantile(1:3, probs=1.1))
+  expect_identical(qtile(x, probs=NA_real_), setNames(NA_integer64_, ""))
+  expect_identical(quantile(x, probs=c(0.5, NA_real_)), setNames(as.integer64(c(2L, NA)), c("50%", "")))
+  expect_identical(quantile(x, probs=numeric()), integer64())
+  expect_identical(quantile(integer64()), setNames(rep(NA_integer64_, 5L), c("0%", "25%", "50%", "75%", "100%")))
+  expect_identical(quantile(NA_integer64_, na.rm=TRUE, names=FALSE), rep(NA_integer64_, 5L))
+  expect_identical(
+    qtile(x, probs=c(-1e-16, 1.0 + 1e-16), names=FALSE),
+    as.integer64(c(1L, 3L))
+  )
+  p101 = seq(0.0, 1.0, length.out=101L)
+  q101 = quantile(as.integer64(0:100), probs=p101)
+  expect_identical(unname(q101), as.integer64(0:100))
+  expect_named(q101, paste0(0:100, "%"))
 })
 
 test_that("order.integer64 multiple vectors error", {

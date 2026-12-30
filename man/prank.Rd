@@ -24,7 +24,8 @@ method, see details}
 Function \code{prank.integer64}  projects the values \verb{[min..max]} via ranks
 \verb{[1..n]} to \verb{[0..1]}.
 \code{\link[=qtile.integer64]{qtile.integer64()}} is the inverse function of 'prank.integer64' and
-projects \verb{[0..1]} to \verb{[min..max]}.
+projects \verb{[0..1]} to \verb{[min..max]} (pass \code{type=0} for exact inversion when
+values span more than \code{2^53}, since \code{prank} returns double-precision ranks).
 }
 \details{
 Function \code{prank.integer64} is based on \code{\link[=rank.integer64]{rank.integer64()}}.

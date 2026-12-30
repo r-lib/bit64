@@ -537,19 +537,77 @@ sortorderrnk.integer64 = function(sorted, order, na.count, ...) {
   )
 }
 
+validate_qtl_type = function(type) {
+  if (length(type) != 1L || is.na(type) || !is.numeric(type) || !(type %in% c(0L, 7L)))
+    stop("only type == 0 ('qtile') and type == 7 supported")
+  as.integer(type)
+}
+
+validate_qtl_probs = function(probs) {
+  if (!is.null(probs) && !is.numeric(probs) && !is.logical(probs) && !is.complex(probs))
+    stop("non-numeric argument to binary operator", domain="R")
+  eps = 100.0 * .Machine$double.eps
+  p_ok = !is.na(probs)
+  if (any(p_ok & (probs < -eps | probs > 1.0 + eps)))
+    stop("'probs' outside [0,1]", domain="R-stats")
+  pmax(0.0, pmin(1.0, probs))
+}
+
+validate_qtl_na_count = function(na.count, nx) {
+  if (length(na.count) != 1L || !is.numeric(na.count) || !is.finite(na.count) ||
+      na.count < 0L || na.count > nx || trunc(na.count) != na.count)
+    stop("'na.count' must be an integer in 0..length(x)")
+  as.integer(na.count)
+}
+
+compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
+  type = validate_qtl_type(type)
+  probs = validate_qtl_probs(probs)
+  nx = length(x)
+  na.count = validate_qtl_na_count(na.count, nx)
+  if (!is.null(order) && (!is.numeric(order) || is.object(order) || length(order) != nx))
+    stop("'order' must be an integer vector of length length(x)")
+  np = length(probs)
+  if (!np)
+    return(integer64())
+  n = nx - na.count # nvalid
+  if (n <= 0L)
+    return(rep(NA_integer64_, np))
+  fetch = function(idx) {
+    pos = na.count + idx
+    if (!is.null(order)) {
+      pos = order[pos]
+      if (any(pos < 1L | pos > nx, na.rm=TRUE))
+        stop("'order' must contain valid 1-based indices")
+    }
+    as.integer64(x[pos])
+  }
+  if (type == 0L) {
+    return(fetch(round(1L + probs * (n - 1L))))
+  }
+  sel = 1.0 + probs * (n - 1L)
+  lo_idx = floor(sel)
+  hi_idx = ceiling(sel)
+  ret = .Call(C_interp_integer64, fetch(lo_idx), fetch(hi_idx), sel - lo_idx)
+  oldClass(ret) = "integer64"
+  ret
+}
+
 #' @rdname sortnut
 #' @param probs vector of probabilities in `[0..1]` for which we seek quantiles
 #' @export
 sortqtl = function(sorted, na.count, probs, ...) UseMethod("sortqtl")
 
 #' @rdname sortnut
+#' @param type An integer selecting the quantile algorithm: `7` (default,
+#'   linear interpolation matching [stats::quantile()] rounded to even) or `0`
+#'   (legacy non-interpolating index rounding).
 #' @export
-sortqtl.integer64 = function(sorted, na.count, probs, ...) {
-  n = length(sorted) - na.count  # nvalid
-  ret = sorted[na.count + round(1L + probs * (n - 1L))]
-  # TODO(#31): Remove this once `[` can return NA for integer64 directly
-  ret[is.na(probs)] = NA
-  ret
+sortqtl.integer64 = function(sorted, na.count, probs, type=7L, ...) {
+  withCallingHandlers_and_choose_call(
+    compute_qtl(sorted, na.count, probs, type=type),
+    c("sortqtl", "sortqtl.integer64")
+  )
 }
 
 #' @rdname sortnut
@@ -558,11 +616,9 @@ orderqtl = function(table, order, na.count, probs, ...) UseMethod("orderqtl")
 
 #' @rdname sortnut
 #' @export
-orderqtl.integer64 = function(table, order, na.count, probs, ...) {
-  n = length(table) - na.count  # nvalid
-  idx = na.count + round(1L + probs * (n - 1L))
-  ret = table[order[idx]]
-  # TODO(#31): Remove this once `[` can return NA for integer64 directly
-  ret[is.na(probs)] = NA
-  ret
+orderqtl.integer64 = function(table, order, na.count, probs, type=7L, ...) {
+  withCallingHandlers_and_choose_call(
+    compute_qtl(table, na.count, probs, type=type, order=order),
+    c("orderqtl", "orderqtl.integer64")
+  )
 }

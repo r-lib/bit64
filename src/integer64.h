@@ -530,4 +530,13 @@ SEXP matmult_integer64_double(SEXP x_, SEXP y_, SEXP ret_);
 // (g_idx in 1..ng) into the pre-allocated zero-initialized ng x nc output ret_.
 SEXP rowsum_integer64(SEXP x_, SEXP nr_, SEXP nc_, SEXP g_idx_, SEXP ng_, SEXP na_rm_, SEXP ret_);
 
+// Compute round_to_even(lo + h * (hi - lo)) element-wise for sorted integer64
+// endpoints lo <= hi and weights h in [0, 1). NA weights or NA lo produce
+// NA_INTEGER64; h == 0.0 returns lo without inspecting hi; otherwise NA hi
+// produces NA_INTEGER64 and lo > hi errors. Midpoints (h == 0.5) are exact
+// across the full 64-bit span; other weights evaluate (double)(hi - lo) * h,
+// admitting up to ~1 ULP of double rounding error in the step (relative error
+// <= 2^-52 on hi - lo) when the scaled step exceeds 2^52 or hi - lo > 2^53.
+SEXP interp_integer64(SEXP lo_, SEXP hi_, SEXP h_);
+
 #endif  // BIT64_SRC_INTEGER64_H_
