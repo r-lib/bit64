@@ -322,7 +322,8 @@ test_that("quantile, qtile, sortqtl, and orderqtl strip names, dim, and subclass
   expect_identical(quantile(x1d, c(0.25, 0.75), names=FALSE, type=7L), as.integer64(c(2L, 4L)))
   expect_identical(quantile(x1d, c(0.25, 0.75), type=0L), setNames(as.integer64(c(2L, 4L)), c("25%", "75%")))
 
-  x_s3 = structure(as.integer64(1:5), class=c("my64", "integer64"))
+  x_s3 = as.integer64(1:5)
+  class(x_s3) = c("my64", "integer64")
   expect_identical(quantile(x_s3, c(0.25, 0.75), names=FALSE, type=0L), as.integer64(c(2L, 4L)))
   expect_identical(quantile(x_s3, c(0.25, 0.75), names=FALSE, type=7L), as.integer64(c(2L, 4L)))
 
