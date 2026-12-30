@@ -431,7 +431,8 @@ with_parameters_test_that(
       setNames(q_expected, c("0%", "25%", "50%", "75%", "100%"))
     )
 
-    x_s3 = structure(as.integer64(1:5), class=c("my64", "integer64"))
+    x_s3 = as.integer64(1:5)
+    class(x_s3) = c("my64", "integer64")
     expect_identical(quantile(x_s3, names=FALSE, type=type), q_expected)
   },
   type = 0:9
