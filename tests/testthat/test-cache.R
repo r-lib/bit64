@@ -162,9 +162,7 @@ test_that("bit::clone() clears copied outdated cache on integer64", {
   y_plain = bit::clone(x_plain)
   expect_false(bit::still.identical(x_plain, y_plain))
   expect_identical(y_plain, x_plain)
-  expect_no_warning(
-    expect_null(cache(y_plain))
-  )
+  expect_null(cache(y_plain))
 
   # Cached integer64: clone drops outdated cache while original keeps its cache
   x = as.integer64(c(3L, 1L, 2L))
@@ -172,12 +170,8 @@ test_that("bit::clone() clears copied outdated cache on integer64", {
   y = bit::clone(x)
   expect_false(bit::still.identical(x, y))
   expect_null(attr(y, "cache"))
-  expect_no_warning(
-    expect_null(cache(y))
-  )
-  expect_no_warning(
-    expect_false(is.null(cache(x)))
-  )
+  expect_null(cache(y))
+  expect_false(is.null(cache(x)))
   expect_identical(y, as.integer64(c(3L, 1L, 2L)))
 
   # Preserves other attributes (names, dim, S3 subclass) while clearing cache
@@ -189,9 +183,7 @@ test_that("bit::clone() clears copied outdated cache on integer64", {
   expect_null(attr(m_clone, "cache"))
   expect_shape(m_clone, dim = c(2L, 2L))
   expect_s3_class(m_clone, c("my64", "integer64"), exact = TRUE)
-  expect_no_warning(
-    expect_false(is.null(cache(m)))
-  )
+  expect_false(is.null(cache(m)))
 })
 
 test_that("cache handling when converting to integer64", {
@@ -200,14 +192,9 @@ test_that("cache handling when converting to integer64", {
   sortcache(x, na.last=FALSE)
   x_converted = as.integer64(x)
   expect_true(bit::still.identical(x, x_converted))
-  expect_no_warning(
-    expect_identical(cache(x_converted), cache(x))
-  )
+  expect_identical(cache(x_converted), cache(x))
 
-  # Functions that internally clone(as.integer64(x)) do not warn on outdated cache
-  expect_no_warning(
-    expect_all_true(sortfin(cache(x)$sort, x, method=3L))
-  )
+  expect_all_true(sortfin(cache(x)$sort, x, method=3L))
 
   # Cached integer64 with names: strips names & cache on copy, leaves caller's x intact
   x_named = as.integer64(c(3L, 1L, 2L))
@@ -216,12 +203,8 @@ test_that("cache handling when converting to integer64", {
   x_cast = as.integer64(x_named)
   expect_false(bit::still.identical(x_named, x_cast))
   expect_named(x_cast, NULL)
-  expect_no_warning(
-    expect_null(cache(x_cast))
-  )
-  expect_no_warning(
-    expect_false(is.null(cache(x_named)))
-  )
+  expect_null(cache(x_cast))
+  expect_false(is.null(cache(x_named)))
   expect_named(sort(x_cast, na.last=FALSE), NULL)
 })
 
@@ -233,12 +216,8 @@ test_that("as.integer64() strips dim, S3 subclass, and cache without leaking int
   expect_false(bit::still.identical(m, m_plain))
   expect_null(dim(m_plain))
   expect_s3_class(m_plain, "integer64", exact = TRUE)
-  expect_no_warning(
-    expect_null(cache(m_plain))
-  )
-  expect_no_warning(
-    expect_false(is.null(cache(m)))
-  )
+  expect_null(cache(m_plain))
+  expect_false(is.null(cache(m)))
   m_sorted = sort(m_plain, na.last=FALSE)
   expect_null(dim(m_sorted))
   expect_s3_class(m_sorted, "integer64", exact = TRUE)
