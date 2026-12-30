@@ -1327,26 +1327,23 @@ rep.integer64 = function(x, ...) {
 }
 
 is_lossless_seq_arg = function(arg, allow_char=TRUE) {
-  if (is.integer(arg) || is.integer64(arg)) return(TRUE)
-  if (is.na(arg)) return(TRUE)
+  if (is.integer64(arg)) return(TRUE)
+  if (is.object(arg)) return(FALSE)
+  if (is.integer(arg)) return(TRUE)
   if (is.double(arg)) {
     return(abs(arg) <= .Machine$double.base^.Machine$double.digits && trunc(arg) == arg)
   }
-  if (allow_char && is.character(arg)) {
-    arg = trimws(arg)
-    val64 = suppressWarnings(as.integer64(arg))
-    return(is.na(val64) || isTRUE(val64 == arg))
-  }
-  FALSE
+  allow_char && is.character(arg)
 }
 
 coerce_seq_arg = function(arg, allow_char=TRUE) {
-  if (is.double(arg) && !is.finite(arg))
+  if (!is.object(arg) && is.double(arg) && !is.finite(arg))
     return(NA_integer64_)
-  if (!is_lossless_seq_arg(arg, allow_char=allow_char)) {
+  res = as.integer64(arg)
+  if (!is.na(res) && !is_lossless_seq_arg(arg, allow_char=allow_char)) {
     warning(sprintf("argument '%s' is coerced to integer64", deparse(substitute(arg))[1L]))
   }
-  as.integer64(arg)
+  res
 }
 
 # Exact floor((hi - lo) / d) for integer64 hi >= lo and d > 0 without signed
@@ -1373,33 +1370,39 @@ seq_fits_integer64 = function(start, step, n_steps) {
 
 #' @export
 `:.integer64` <- function(from, to) {
-  len_from = length(from)
-  len_to = length(to)
-  if (!len_from || !len_to)
-    stop("argument of length 0", domain="R")
-  if (len_from > 1L) {
-    warning(gettextf("numerical expression has %d elements: only the first used", len_from, domain="R"), domain=NA)
-    from = from[1L]
-  }
-  if (len_to > 1L) {
-    warning(gettextf("numerical expression has %d elements: only the first used", len_to, domain="R"), domain=NA)
-    to = to[1L]
-  }
   withCallingHandlers_and_choose_call({
+    len_from = length(from)
+    len_to = length(to)
+    if (!len_from || !len_to)
+      stop("argument of length 0", domain="R")
+    if (len_from > 1L) {
+      warning(
+        gettextf("numerical expression has %d elements: only the first used", len_from, domain="R"),
+        domain=NA
+      )
+      from = from[1L]
+    }
+    if (len_to > 1L) {
+      warning(
+        gettextf("numerical expression has %d elements: only the first used", len_to, domain="R"),
+        domain=NA
+      )
+      to = to[1L]
+    }
     from = coerce_seq_arg(from)
     to = coerce_seq_arg(to)
+    if (is.na(from) || is.na(to))
+      stop("NA/NaN argument", domain="R")
+    delta = suppressWarnings(to - from)
+    if (!is.finite(delta) || abs(delta) >= .Machine$integer.max)
+      stop("sequence generation would be too long")
+    ret = .Call(
+      C_seq_integer64, from, if (delta < 0L) as.integer64(-1L) else as.integer64(1L),
+      double(as.integer(abs(delta)) + 1L)
+    )
+    oldClass(ret) = "integer64"
+    ret
   }, c(":", ":.integer64"))
-  if (is.na(from) || is.na(to))
-    stop("NA/NaN argument", domain="R")
-  delta = suppressWarnings(to - from)
-  if (!is.finite(delta) || abs(delta) >= .Machine$integer.max)
-    stop("sequence generation would be too long")
-  ret = .Call(
-    C_seq_integer64, from, if (delta < 0L) as.integer64(-1L) else as.integer64(1L),
-    double(as.integer(abs(delta)) + 1L)
-  )
-  oldClass(ret) = "integer64"
-  ret
 }
 
 #' Generating sequence of integer64 values
@@ -1490,22 +1493,22 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
       if (!is.finite(by))
         stop("'by' must be a finite number", domain="R-base")
     }
+    if (!missing(along.with)) {
+      length.out = length(along.with)
+    } else if (!missing(length.out)) {
+      len = length(length.out)
+      if (!len)
+        stop(gettextf("'%s' must be of length 1", "length.out", domain="R"), domain=NA)
+      if (len > 1L)
+        warning("first element used of 'length.out' argument", domain="R-base")
+      length.out = ceiling(length.out[1L])
+      if (!is.finite(length.out) || length.out < 0L)
+        stop("'length.out' must be a non-negative number", domain="R-base")
+      if (length.out > .Machine$integer.max)
+        stop("sequence generation would be too long")
+      length.out = as.integer(length.out)
+    }
   }, c("seq", "seq.integer64"))
-  if (!missing(along.with)) {
-    length.out = length(along.with)
-  } else if (!missing(length.out)) {
-    len = length(length.out)
-    if (!len)
-      stop(gettextf("'%s' must be of length 1", "length.out", domain="R"), domain=NA)
-    if (len > 1L)
-      warning("first element used of 'length.out' argument", domain="R-base")
-    length.out = ceiling(length.out[1L])
-    if (!is.finite(length.out) || length.out < 0L)
-      stop("'length.out' must be a non-negative number", domain="R-base")
-    if (length.out > .Machine$integer.max)
-      stop("sequence generation would be too long")
-    length.out = as.integer(length.out)
-  }
   chkDots(...)
 
   from = as.integer64(from)
@@ -1514,7 +1517,7 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
 
   if (miss_len) {
     if (from == to)
-      return(from)
+      return(return_value(from=from, by=0L, len=1L))
     if (miss_by)
       by = if (from <= to) as.integer64(1L) else as.integer64(-1L)
     if (by == 0L)
@@ -1531,7 +1534,7 @@ seq.integer64 = function(from=1L, to=1L, by=1L, length.out=NULL, along.with=NULL
   if (length.out == 0L)
     return(integer64())
   if (length.out == 1L)
-    return(if (miss_from) to else from)
+    return(return_value(from=if (miss_from) to else from, by=0L, len=1L))
 
   n_steps = as.integer64(length.out - 1L)
   if (n_args == 3L && miss_by) {

@@ -1114,8 +1114,8 @@ test_that("seq error if result does not fit in integer64", {
 })
 
 test_that("seq maintains precision above exact double integer range", {
-  max_exact_dbl = .Machine$double.base^.Machine$double.digits
-  lim_max = lim.integer64()[2L]
+  max_exact_dbl = .Machine64$dbl_contiguous_max
+  lim_max = .Machine64$int64_max
   skip_if(
     max_exact_dbl >= 2.0^62.0,
     "double exact integer range covers integer64"
@@ -1158,9 +1158,36 @@ test_that("seq warns only on lossy coercion and validates before coercing", {
   expect_no_warning(
     expect_identical(seq(as.integer64(1L), "5"), as.integer64(1:5))
   )
+  expect_no_warning(
+    expect_identical(seq(as.integer64(1L), "05"), as.integer64(1:5))
+  )
+  expect_no_warning(
+    expect_identical(seq(as.integer64(1L), "+5"), as.integer64(1:5))
+  )
+  expect_no_warning(
+    expect_identical(seq(as.integer64(1L), "-0"), as.integer64(c(1L, 0L)))
+  )
+  expect_no_warning(
+    expect_identical(seq(as.integer64(1L), "0x10"), as.integer64(1:16))
+  )
   expect_warning(
     expect_identical(seq(as.integer64(1L), 5L, by="2"), as.integer64(c(1L, 3L, 5L))),
     "argument 'by' is coerced to integer64",
+    fixed=TRUE
+  )
+  expect_warning(
+    expect_identical(seq(as.integer64(1L), as.Date("1970-01-05")), as.integer64(1:4)),
+    "argument 'to' is coerced to integer64",
+    fixed=TRUE
+  )
+  expect_warning(
+    expect_identical(seq(as.integer64(1L), as.POSIXct(5.0, origin="1970-01-01", tz="UTC")), as.integer64(1:5)),
+    "argument 'to' is coerced to integer64",
+    fixed=TRUE
+  )
+  expect_warning(
+    expect_identical(seq(as.integer64(1L), as.difftime(5.0, units="mins")), as.integer64(1:5)),
+    "argument 'to' is coerced to integer64",
     fixed=TRUE
   )
   expect_no_warning(
@@ -1169,6 +1196,30 @@ test_that("seq warns only on lossy coercion and validates before coercing", {
   expect_no_warning(
     expect_same_error(seq(as.integer64(2L), NA), seq(2L, NA))
   )
+  expect_no_warning(
+    expect_error(seq(as.integer64(1L), list(5L)), "no applicable method", fixed=TRUE)
+  )
+  expect_warning(
+    expect_error(seq(as.integer64(1L), 1e300), "'to' must be a finite number", fixed=TRUE),
+    "NAs produced by integer64 overflow",
+    fixed=TRUE
+  )
+  expect_warning(
+    expect_error(seq(as.integer64(1L), 5L, by="a"), "'by' must be a finite number", fixed=TRUE),
+    "NAs introduced by coercion to integer64 range",
+    fixed=TRUE
+  )
+
+  # Cached scalar input returns an uncached result
+  xc = as.integer64(5L)
+  sortcache(xc)
+  expect_null(attr(seq(xc, xc), "cache"))
+  expect_null(attr(seq(xc, length.out=1L), "cache"))
+  remcache(xc)
+
+  # Condition call attribution uses the public generic
+  err_len = tryCatch(seq(as.integer64(1L), length.out="5"), error=identity)
+  expect_identical(conditionCall(err_len)[[1L]], as.name("seq"))
 })
 
 test_that(": works analogously to integer", {
@@ -1209,11 +1260,18 @@ test_that(": handles integer64-specific edge cases", {
     "argument 'to' is coerced to integer64",
     fixed=TRUE
   )
+  expect_warning(
+    expect_identical(as.integer64(1L):as.Date("1970-01-05"), as.integer64(1:4)),
+    "argument 'to' is coerced to integer64",
+    fixed=TRUE
+  )
   expect_error(
     lim.integer64()[1L]:lim.integer64()[2L],
     "sequence generation would be too long",
     fixed=TRUE
   )
+  err_colon = tryCatch(as.integer64(1L):NA, error=identity)
+  expect_identical(conditionCall(err_colon)[[1L]], as.name(":"))
 })
 
 # These tests were previously kept as tests under \examples{\dontshow{...}}.
