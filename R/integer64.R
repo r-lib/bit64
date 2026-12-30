@@ -1327,8 +1327,7 @@ rep.integer64 = function(x, ...) {
 }
 
 is_lossless_seq_arg = function(arg, allow_char=TRUE) {
-  if (is.integer64(arg)) return(TRUE)
-  if (is.object(arg)) return(FALSE)
+  if (is.object(arg)) return(is.integer64(arg))
   if (is.integer(arg)) return(TRUE)
   if (is.double(arg)) {
     return(abs(arg) <= .Machine$double.base^.Machine$double.digits && trunc(arg) == arg)
