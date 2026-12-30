@@ -964,7 +964,8 @@ position_args_with_int64_to_int_coercion = function(sys_call, eval_frame, skipLa
     if (!missing_or_dots(coerced_args[[1L]])) {
       arg1Value = coerced_args[[1L]]
       if (is.logical(arg1Value)) {
-        ret[is.na(arg1Value[arg1Value])] = NA_integer64_real
+        if (anyNA(arg1Value))
+          ret[rep_len(is.na(arg1Value[arg1Value]), length(ret))] = NA_integer64_real
       } else if (is.character(arg1Value)) {
         ret[is.na(arg1Value) | !nzchar(arg1Value) | !arg1Value %in% names(x)] = NA_integer64_real
       } else if (anyNA(arg1Value) || suppressWarnings(max(arg1Value, na.rm=TRUE)) > length(x)) {
@@ -979,7 +980,8 @@ position_args_with_int64_to_int_coercion = function(sys_call, eval_frame, skipLa
       if (missing_or_dots(dimSelect[[ii]])) next
       dsValue = dimSelect[[ii]]
       if (is.logical(dsValue) && anyNA(dsValue)) {
-        naIndex = which(is.na(seq_len(dim(x)[ii])[dsValue]))
+        dsRecycled = rep_len(dsValue, dim(x)[ii])
+        naIndex = which(is.na(dsRecycled[dsRecycled]))
       } else {
         naIndex = which(is.na(dsValue[dsValue != 0L]))
       }

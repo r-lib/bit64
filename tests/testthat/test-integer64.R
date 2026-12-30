@@ -1003,7 +1003,10 @@ test_that("extraction works consistent to integer: vector[", {
 
   expect_identical(y[drop=FALSE], y)
 
-  sel = c(TRUE, FALSE, NA, TRUE)
+  sel = c(TRUE, FALSE)
+  expect_identical(y[sel], setNames(as.integer64(x[sel]), names(x)[sel]))
+
+  sel = c(TRUE, FALSE, NA, TRUE, FALSE)
   expect_identical(y[sel], setNames(as.integer64(x[sel]), names(x)[sel]))
 
   sel = c(1L, NA, 3L, 11L)
@@ -1328,10 +1331,9 @@ test_that("extraction consistent to integer: array[", {
   expect_identical(a32[c(1L, 0L, 7L, NA, 27L, 28L), drop=FALSE], c(1L, 7L, NA, 27L, NA))
   expect_identical(a64[c(1L, 0L, 7L, NA, 27L, 28L), drop=FALSE], as.integer64(c(1L, 7L, NA, 27L, NA)))
 
-  expected =
-    c(1L, NA, 4L, 5L, NA, 8L, 9L, NA, 12L, 13L, NA, 16L, 17L, NA, 20L, 21L, NA, 24L, 25L, NA)
-  expect_identical(a32[c(TRUE, FALSE, NA, TRUE), drop=FALSE], expected)
-  expect_identical(a64[c(TRUE, FALSE, NA, TRUE), drop=FALSE], as.integer64(expected))
+  expected = c(1L, NA, 4L, NA, 7L, NA, 10L, NA, 13L, NA, 16L, NA, 19L, NA, 22L, NA, 25L, NA)
+  expect_identical(a32[c(TRUE, FALSE, NA), drop=FALSE], expected)
+  expect_identical(a64[c(TRUE, FALSE, NA), drop=FALSE], as.integer64(expected))
 
   expect_identical(
     a32[-1L, , -c(0L, 2:3), drop=FALSE],
@@ -1347,6 +1349,51 @@ test_that("extraction consistent to integer: array[", {
 
   expect_identical(a32[-1L, 2L, -c(0L, 2:3), drop=TRUE], 5:6)
   expect_identical(a64[-1L, 2L, -c(0L, 2:3), drop=TRUE], as.integer64(5:6))
+})
+
+test_that("extraction with fractionally recycled logical subscript matches integer", {
+  # R >= 4.7.0 (r90528, PR#19155) warns when logical subscripts are fractionally recycled.
+  if (getRversion() >= "4.7.0") {
+    expect_maybe_recycle_warning = function(expr, msg) expect_warning(expr, msg, fixed=TRUE)
+  } else {
+    expect_maybe_recycle_warning = function(expr, msg) expr
+  }
+
+  vec_msg = "object length is not a multiple of subscript length"
+  dim1_msg = "length of dimension 1 is not a multiple of logical subscript length"
+  sel = c(TRUE, FALSE, NA, TRUE)
+
+  x = setNames(1:10, letters[1:10])
+  y = setNames(as.integer64(x), names(x))
+  expected_vec = setNames(c(1L, NA, 4L, 5L, NA, 8L, 9L), c("a", NA, "d", "e", NA, "h", "i"))
+  expect_maybe_recycle_warning(expect_identical(x[sel], expected_vec), vec_msg)
+  expect_maybe_recycle_warning(
+    expect_identical(y[sel], setNames(as.integer64(expected_vec), names(expected_vec))),
+    vec_msg
+  )
+
+  a32 = array(1:27, c(3L, 3L, 3L))
+  a64 = array64(1:27, c(3L, 3L, 3L))
+  expected_arr_1d =
+    c(1L, NA, 4L, 5L, NA, 8L, 9L, NA, 12L, 13L, NA, 16L, 17L, NA, 20L, 21L, NA, 24L, 25L, NA)
+  expect_maybe_recycle_warning(
+    expect_identical(a32[sel, drop=FALSE], expected_arr_1d),
+    vec_msg
+  )
+  expect_maybe_recycle_warning(
+    expect_identical(a64[sel, drop=FALSE], as.integer64(expected_arr_1d)),
+    vec_msg
+  )
+
+  expected_arr_dim = a32[c(1L, NA, 3L), , ]
+  expect_maybe_recycle_warning(
+    expect_identical(a32[c(TRUE, NA), , ], expected_arr_dim),
+    dim1_msg
+  )
+  expect_maybe_recycle_warning(
+    expect_identical(a64[c(TRUE, NA), , ], array64(expected_arr_dim, dim=dim(expected_arr_dim))),
+    dim1_msg
+  )
 })
 
 test_that("extraction from subclass retains inheritance structure", {
@@ -2024,16 +2071,15 @@ with_parameters_test_that("rbind deparse.level works consistent to R", {
 }, deparse.level = -1:3)
 
 test_that("seq.integer64 works with S4 subclasses inheriting from integer64", {
-  # Use a unique class name to avoid conflicts
-  className <- "test64_seq_regression"
-  if (!methods::isClass(className)) {
-    methods::setClass(className, contains = "integer64")
-    withr::defer(methods::removeClass(className))
-  }
+  # Use a local environment and unique class name to avoid polluting global state or warning under covr
+  s4_env = new.env(parent = globalenv())
+  className = "test64_seq_regression"
+  cls = methods::setClass(className, contains = "integer64", where = s4_env)
+  withr::defer(methods::removeClass(className, where = s4_env))
 
   from <- as.integer64(1L)
   to <- as.integer64(10L)
-  by <- methods::new(className, as.integer64(2L))
+  by <- cls(as.integer64(2L))
 
   expect_identical(seq(from=from, to=to, by=by), as.integer64(c(1L, 3L, 5L, 7L, 9L)))
   expect_identical(seq(to=to, by=by, length.out=5L), as.integer64(c(2L, 4L, 6L, 8L, 10L)))
