@@ -88,8 +88,12 @@ methods for
 - `is.double()` returns `FALSE` for
   [`integer64`](https://bit64.r-lib.org/reference/bit64-package.md)
 
-- `:` currently only dispatches at its first argument, thus
-  `as.integer64(1):9` works but `1:as.integer64(9)` doesn't
+- `:` dispatches to
+  [`integer64`](https://bit64.r-lib.org/reference/bit64-package.md) when
+  either argument is
+  [`integer64`](https://bit64.r-lib.org/reference/bit64-package.md), so
+  both `as.integer64(1):9` and `1:as.integer64(9)` work when `bit64` is
+  attached
 
 - `match()` currently only dispatches at its first argument and expects
   its second argument also to be integer64, otherwise throws an error.
@@ -112,6 +116,9 @@ methods for
 is.double(as.integer64(1))
 #> [1] FALSE
 as.integer64(1):9
+#> integer64
+#> [1] 1 2 3 4 5 6 7 8 9
+1:as.integer64(9)
 #> integer64
 #> [1] 1 2 3 4 5 6 7 8 9
 match(as.integer64(2), as.integer64(0:3))

@@ -113,8 +113,8 @@ methods for <code><a href="bit64-package.html">integer64()</a></code>:</p><ul><l
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
 
 <ul><li><p><code>is.double()</code> returns <code>FALSE</code> for <code><a href="bit64-package.html">integer64</a></code></p></li>
-<li><p><code>:</code> currently only dispatches at its first argument, thus
-<code>as.integer64(1):9</code> works but <code>1:as.integer64(9)</code> doesn't</p></li>
+<li><p><code>:</code> dispatches to <code><a href="bit64-package.html">integer64</a></code> when either argument is <code><a href="bit64-package.html">integer64</a></code>,
+so both <code>as.integer64(1):9</code> and <code>1:as.integer64(9)</code> work when <code>bit64</code> is attached</p></li>
 <li><p><code>match()</code> currently only dispatches at its first argument and expects
 its second argument also to be integer64, otherwise throws an error.
 Beware of something like <code>match(2, as.integer64(0:3))</code></p></li>
@@ -134,6 +134,9 @@ one raises an error</p></li>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">is.double</span><span class="op">(</span><span class="fu"><a href="as.integer64.character.html">as.integer64</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
 <span class="r-in"><span><span class="fu"><a href="as.integer64.character.html">as.integer64</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">:</span><span class="fl">9</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> integer64</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 2 3 4 5 6 7 8 9</span>
+<span class="r-in"><span><span class="fl">1</span><span class="op">:</span><span class="fu"><a href="as.integer64.character.html">as.integer64</a></span><span class="op">(</span><span class="fl">9</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> integer64</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 2 3 4 5 6 7 8 9</span>
 <span class="r-in"><span><span class="fu">match</span><span class="op">(</span><span class="fu"><a href="as.integer64.character.html">as.integer64</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="as.integer64.character.html">as.integer64</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>

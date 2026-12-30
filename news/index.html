@@ -54,6 +54,13 @@
 <li>
 <code><a href="../reference/complete.cases.html">complete.cases()</a></code> gets a <code>bit64</code> wrapper so <code>NA_integer64_</code> is properly recognized in vectors, matrices, lists, and <code>data.frame</code> columns (<a href="https://github.com/r-lib/bit64/issues/122" class="external-link">#122</a>).</li>
 <li>The result of <code><a href="../reference/table.html">table()</a></code> with multiple inputs including <code>integer64</code> is now ordered according to <code>integer64</code> values for the corresponding input (<a href="https://github.com/r-lib/bit64/issues/236" class="external-link">#236</a>). Thanks <a href="https://github.com/hcirellu" class="external-link">@hcirellu</a>.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq()</a></code> and <code>:</code> for <code>integer64</code> match base R more closely on argument validation, edge cases, and warnings (<a href="https://github.com/r-lib/bit64/issues/211" class="external-link">#211</a>). Thanks <a href="https://github.com/hcirellu" class="external-link">@hcirellu</a>.
+<ul><li>Lossy coercions of <code>from</code>, <code>to</code>, or <code>by</code> to <code>integer64</code> and non-integer <code>by</code> truncation under <code>length.out=</code> / <code>along.with=</code> now emit warnings.</li>
+<li>Sequences that would overflow <code>integer64</code> or exceed R’s 32-bit length limit now error cleanly instead of overflowing.</li>
+</ul></li>
+<li>
+<code>:</code> now dispatches to <code>integer64</code> when only the second argument is <code>integer64</code> (e.g., <code>1:as.integer64(9)</code>).</li>
 </ol></div>
 <div class="section level3">
 <h3 id="bug-fixes-4-8-99">BUG FIXES<a class="anchor" aria-label="anchor" href="#bug-fixes-4-8-99"></a></h3>

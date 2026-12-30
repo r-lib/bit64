@@ -41,14 +41,7 @@
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'integer64'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span></span>
-<span>  from <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  to <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  length.out <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  along.with <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span>from <span class="op">=</span> <span class="fl">1L</span>, to <span class="op">=</span> <span class="fl">1L</span>, by <span class="op">=</span> <span class="fl">1L</span>, length.out <span class="op">=</span> <span class="cn">NULL</span>, along.with <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -56,7 +49,7 @@
 
 
 <dl><dt id="arg-from">from<a class="anchor" aria-label="anchor" href="#arg-from"></a></dt>
-<dd><p>integer64 scalar (in order to dispatch the integer64 method of <code><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq()</a></code>)</p></dd>
+<dd><p>integer64 (in order to dispatch the integer64 method of <code><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq()</a></code>)</p></dd>
 
 
 <dt id="arg-to">to<a class="anchor" aria-label="anchor" href="#arg-to"></a></dt>
@@ -72,7 +65,7 @@
 
 
 <dt id="arg-along-with">along.with<a class="anchor" aria-label="anchor" href="#arg-along-with"></a></dt>
-<dd><p>scalar</p></dd>
+<dd><p>R object</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -85,11 +78,17 @@
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>seq.integer64</code> coerces its arguments <code>from</code>, <code>to</code>, and <code>by</code> to <code>integer64</code>. Consistency
-with <code><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq()</a></code> is typically maintained, though results may differ when mixing <code>integer64</code> and
-<code>double</code> inputs, for the same reason that any arithmetic with these mixed types can be
-ambiguous. Whereas <code>seq(1L, 10L, length.out=8L)</code> can back up to double storage to give an
-exact result, this not possible for generic inputs <code>seq(i64, dbl, length.out=n)</code>.</p>
+    <p><code>seq.integer64</code> coerces its arguments <code>from</code>, <code>to</code>, and <code>by</code> to <code>integer64</code>,
+warning when coercion may lose information, such as fractional <code>double</code>
+values, <code>double</code> values exceeding <code>2^53</code> (consult <code><a href="https://rdrr.io/r/base/zMachine.html" class="external-link">.Machine</a></code> for exact
+machine values), or non-numeric inputs other than exact integer strings
+for <code>from</code>/<code>to</code>. Consistency with <code><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq()</a></code> is typically
+maintained, though results may differ when mixing <code>integer64</code> and <code>double</code>
+inputs, for the same reason that any arithmetic with these mixed types can
+be ambiguous. Whereas <code>seq(1L, 10L, length.out=8L)</code> can back up to double
+storage to give an exact result, <code>seq.integer64</code> truncates the computed
+step <code>by</code> toward zero with a warning. If the resulting sequence would
+exceed <code><a href="sum.integer64.html">lim.integer64()</a></code>, an error is raised rather than overflowing.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -108,9 +107,11 @@ exact result, this not possible for generic inputs <code>seq(i64, dbl, length.ou
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># truncation rules</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="as.integer64.character.html">as.integer64</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="fl">10</span>, by<span class="op">=</span><span class="fl">1.5</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>argument 'by' is coerced to integer64</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> integer64</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1  2  3  4  5  6  7  8  9  10</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="as.integer64.character.html">as.integer64</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="fl">10</span>, length.out<span class="op">=</span><span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>the resulting 'by' is truncated to integer64</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> integer64</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 3 5 7 9</span>
 </code></pre></div>

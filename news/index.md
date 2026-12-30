@@ -48,6 +48,17 @@
     `integer64` values for the corresponding input
     ([\#236](https://github.com/r-lib/bit64/issues/236)). Thanks
     [@hcirellu](https://github.com/hcirellu).
+6.  [`seq()`](https://rdrr.io/r/base/seq.html) and `:` for `integer64`
+    match base R more closely on argument validation, edge cases, and
+    warnings ([\#211](https://github.com/r-lib/bit64/issues/211)).
+    Thanks [@hcirellu](https://github.com/hcirellu).
+    - Lossy coercions of `from`, `to`, or `by` to `integer64` and
+      non-integer `by` truncation under `length.out=` / `along.with=`
+      now emit warnings.
+    - Sequences that would overflow `integer64` or exceed R’s 32-bit
+      length limit now error cleanly instead of overflowing.
+7.  `:` now dispatches to `integer64` when only the second argument is
+    `integer64` (e.g., `1:as.integer64(9)`).
 
 ### BUG FIXES
 
