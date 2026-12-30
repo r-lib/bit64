@@ -159,12 +159,12 @@ can do some more interesting things.</p>
 <span><span class="fu">sortqtl</span><span class="op">(</span><span class="va">sorted</span>, <span class="va">na.count</span>, <span class="va">probs</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'integer64'</span></span>
-<span><span class="fu">sortqtl</span><span class="op">(</span><span class="va">sorted</span>, <span class="va">na.count</span>, <span class="va">probs</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">sortqtl</span><span class="op">(</span><span class="va">sorted</span>, <span class="va">na.count</span>, <span class="va">probs</span>, type <span class="op">=</span> <span class="fl">7L</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">orderqtl</span><span class="op">(</span><span class="va">table</span>, <span class="va">order</span>, <span class="va">na.count</span>, <span class="va">probs</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'integer64'</span></span>
-<span><span class="fu">orderqtl</span><span class="op">(</span><span class="va">table</span>, <span class="va">order</span>, <span class="va">na.count</span>, <span class="va">probs</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">orderqtl</span><span class="op">(</span><span class="va">table</span>, <span class="va">order</span>, <span class="va">na.count</span>, <span class="va">probs</span>, type <span class="op">=</span> <span class="fl">7L</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -231,6 +231,13 @@ with the number of <code>NA</code>s, these are coded with <code>NA</code></p></d
 
 <dt id="arg-probs">probs<a class="anchor" aria-label="anchor" href="#arg-probs"></a></dt>
 <dd><p>vector of probabilities in <code>[0..1]</code> for which we seek quantiles</p></dd>
+
+
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>An integer between <code>0</code> and <code>9</code> selecting the quantile algorithm:
+<code>1</code> through <code>9</code> match <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code> (with default <code>7</code>, rounding
+non-integer interpolated values to even <code>integer64</code>), and <code>0</code> selects the
+legacy non-interpolating index rounding.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -967,10 +974,10 @@ algorithm.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 "sortqtl", "orderqtl", "sort.cache", "order.cache"), </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 c("prep", "both", "use"))</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             tim["quantile", "both"] = timefun({</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 p = quantile(x, type = 1L, na.rm = TRUE)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 p = quantile(x, type = 7L, na.rm = TRUE)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             })[3L]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             p2 = p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             p = as.integer64(p2)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             p = as.integer64(round(p2))</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             names(p) = names(p2)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             x = as.integer64(x)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             tim["quantile.64", "both"] = timefun({</span>
@@ -1057,7 +1064,7 @@ algorithm.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     }</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     ret</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> }</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;bytecode: 0x55ff14de48d0&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;bytecode: 0x5654d0027ca8&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: namespace:bit64&gt;</span>
 </code></pre></div>
     </div>

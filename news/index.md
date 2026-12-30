@@ -26,6 +26,33 @@
     `c("1", "a")`. See the release notes for 4.8.0. In the next release,
     it will be a warning to use `FALSE` for this option.
 
+4.  [`median()`](https://rdrr.io/r/stats/median.html),
+    [`quantile()`](https://rdrr.io/r/stats/quantile.html),
+    [`summary()`](https://rdrr.io/r/base/summary.html),
+    [`qtile()`](https://bit64.r-lib.org/reference/qtile.md),
+    [`sortqtl()`](https://bit64.r-lib.org/reference/sortnut.md), and
+    [`orderqtl()`](https://bit64.r-lib.org/reference/sortnut.md) now use
+    `type=7` linear interpolation by default (matching
+    [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html),
+    rounded to even `integer64`) instead of non-interpolating index
+    rounding ([\#247](https://github.com/r-lib/bit64/issues/247)). For
+    example, `median(as.integer64(c(1, 3)))` now returns `2` (previously
+    `3`), and `quantile(as.integer64(100 * (1:100)))` returns exact
+    quartiles `100, 2575, 5050, 7525, 10000` (previously
+    `100, 2600, 5000, 7500, 10000`). Pass `type=0` to
+    [`quantile()`](https://rdrr.io/r/stats/quantile.html),
+    [`qtile()`](https://bit64.r-lib.org/reference/qtile.md),
+    [`sortqtl()`](https://bit64.r-lib.org/reference/sortnut.md), or
+    [`orderqtl()`](https://bit64.r-lib.org/reference/sortnut.md) for the
+    previous non-interpolating behavior
+    ([`median()`](https://rdrr.io/r/stats/median.html) and
+    [`summary()`](https://rdrr.io/r/base/summary.html) always use
+    `type=7`). Also fixed
+    [`quantile()`](https://rdrr.io/r/stats/quantile.html) /
+    [`qtile()`](https://bit64.r-lib.org/reference/qtile.md) on empty
+    vectors, empty `probs`, and `NA` entries in `probs`. Thanks
+    [@hcirellu](https://github.com/hcirellu).
+
 ### NEW FEATURES
 
 1.  [`rowsum()`](https://rdrr.io/r/base/rowsum.html) gets an `integer64`
@@ -59,6 +86,18 @@
       length limit now error cleanly instead of overflowing.
 7.  `:` now dispatches to `integer64` when only the second argument is
     `integer64` (e.g., `1:as.integer64(9)`).
+8.  [`quantile()`](https://rdrr.io/r/stats/quantile.html),
+    [`qtile()`](https://bit64.r-lib.org/reference/qtile.md),
+    [`sortqtl()`](https://bit64.r-lib.org/reference/sortnut.md), and
+    [`orderqtl()`](https://bit64.r-lib.org/reference/sortnut.md) now
+    support all nine quantile algorithms (`type=1` through `type=9`)
+    from [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html),
+    in addition to the legacy `type=0`.
+    [`quantile()`](https://rdrr.io/r/stats/quantile.html) and
+    [`qtile()`](https://bit64.r-lib.org/reference/qtile.md) also support
+    the `digits` argument (default `7`) for percentage name formatting,
+    matching
+    [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html).
 
 ### BUG FIXES
 

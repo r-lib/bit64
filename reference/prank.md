@@ -4,7 +4,8 @@ Function `prank.integer64` projects the values `[min..max]` via ranks
 `[1..n]` to `[0..1]`.
 [`qtile.integer64()`](https://bit64.r-lib.org/reference/qtile.md) is the
 inverse function of 'prank.integer64' and projects `[0..1]` to
-`[min..max]`.
+`[min..max]` (pass `type=0` for exact inversion when values span more
+than `2^53`, since `prank` returns double-precision ranks).
 
 ## Usage
 

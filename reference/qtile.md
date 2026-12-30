@@ -10,7 +10,15 @@ projects the values `[min..max]` via ranks `[1..n]` to `[0..1]`.
 qtile(x, probs = seq(0, 1, 0.25), ...)
 
 # S3 method for class 'integer64'
-qtile(x, probs = seq(0, 1, 0.25), names = TRUE, method = NULL, ...)
+qtile(
+  x,
+  probs = seq(0, 1, 0.25),
+  names = TRUE,
+  method = NULL,
+  type = 7L,
+  digits = 7L,
+  ...
+)
 
 # S3 method for class 'integer64'
 quantile(
@@ -18,7 +26,8 @@ quantile(
   probs = seq(0, 1, 0.25),
   na.rm = FALSE,
   names = TRUE,
-  type = 0L,
+  type = 7L,
+  digits = 7L,
   ...
 )
 
@@ -57,15 +66,24 @@ summary(object, ...)
   NULL for automatic method selection or a suitable low-level method,
   see details
 
+- type:
+
+  An integer between `0` and `9` selecting the quantile algorithm: `1`
+  through `9` match
+  [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html) (default
+  `7`, rounding non-integer interpolated results to even `integer64`),
+  and `0` selects the legacy non-interpolating index rounding.
+
+- digits:
+
+  Used only when `names` is `TRUE`: the precision to use when formatting
+  the percentages (matching
+  [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html)).
+
 - na.rm:
 
   logical; if `TRUE`, any `NA` and `NaN`'s are removed from `x` before
   the quantiles are computed.
-
-- type:
-
-  an integer selecting the quantile algorithm, currently only 0 is
-  supported, see details
 
 - object:
 
@@ -75,24 +93,45 @@ summary(object, ...)
 
 `prank` returns a numeric vector of the same length as `x`.
 
-`qtile` returns a vector with elements from `x` at the relative
+`qtile` returns an `integer64` vector of quantiles at the relative
 positions specified by `probs`.
 
 ## Details
 
 `qtile.integer64` is the inverse function of 'prank.integer64' and
-projects `[0..1]` to `[min..max]`.
+projects `[0..1]` to `[min..max]` (pass `type=0` for exact inversion
+when values span more than `2^53`, since `prank` returns
+double-precision ranks).
 
-Functions `quantile.integer64` with `type=0` and `median.integer64` are
-convenience wrappers to `qtile`.
+Functions `quantile.integer64` and `median.integer64` are convenience
+wrappers to `qtile`.
 
-Function `qtile` behaves very similar to `quantile.default` with
-`type=1` in that it only returns existing values, it is mostly symmetric
-but it is using 'round' rather than 'floor'.
+By default (`type=7`), `qtile`, `quantile.integer64`, and
+`median.integer64` linearly interpolate between adjacent order
+statistics like
+[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html)'s default
+`type=7`, rounding non-integer results to the nearest `integer64` using
+IEC 60559 round-to-even (matching
+[`round()`](https://rdrr.io/r/base/Round.html)). All nine Hyndman & Fan
+algorithms (`type=1` through `type=9`) from
+[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html) are
+supported.
 
-Note that this implies that `median.integer64` does not interpolate for
-even number of values (interpolation would create values that could not
-be represented as 64-bit integers).
+Pass `type=0` to `qtile()`, `quantile.integer64()`,
+[`sortqtl()`](https://bit64.r-lib.org/reference/sortnut.md), or
+[`orderqtl()`](https://bit64.r-lib.org/reference/sortnut.md) for the
+legacy non-interpolating algorithm, which selects existing elements from
+`x` at `round(1 + probs * (n - 1))`. `median.integer64()` and
+`summary.integer64()` always use `type=7`.
+
+Midpoint interpolation (including `median.integer64`) is exact across
+the full 64-bit range. Other fractional weights scale the gap between
+adjacent order statistics in double precision, admitting up to ~1 ULP of
+double rounding error on the step (relative error at most `2^-52` on the
+gap) when the scaled step exceeds `2^52` or adjacent order statistics
+differ by more than `2^53` (consult
+[`.Machine`](https://rdrr.io/r/base/zMachine.html) for exact machine
+values).
 
 This function automatically chooses from several low-level functions
 considering the size of `x` and the availability of a cache.

@@ -46,7 +46,15 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">qtile</span><span class="op">(</span><span class="va">x</span>, probs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0.25</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'integer64'</span></span>
-<span><span class="fu">qtile</span><span class="op">(</span><span class="va">x</span>, probs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0.25</span><span class="op">)</span>, names <span class="op">=</span> <span class="cn">TRUE</span>, method <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">qtile</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  probs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0.25</span><span class="op">)</span>,</span>
+<span>  names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  method <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  type <span class="op">=</span> <span class="fl">7L</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">7L</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'integer64'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span></span>
@@ -54,7 +62,8 @@
 <span>  probs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0.25</span><span class="op">)</span>,</span>
 <span>  na.rm <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  type <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  type <span class="op">=</span> <span class="fl">7L</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">7L</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -92,14 +101,21 @@
 <dd><p>NULL for automatic method selection or a suitable low-level method, see details</p></dd>
 
 
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>An integer between <code>0</code> and <code>9</code> selecting the quantile algorithm:
+<code>1</code> through <code>9</code> match <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code> (default <code>7</code>, rounding non-integer
+interpolated results to even <code>integer64</code>), and <code>0</code> selects the legacy
+non-interpolating index rounding.</p></dd>
+
+
+<dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
+<dd><p>Used only when <code>names</code> is <code>TRUE</code>: the precision to use when
+formatting the percentages (matching <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code>).</p></dd>
+
+
 <dt id="arg-na-rm">na.rm<a class="anchor" aria-label="anchor" href="#arg-na-rm"></a></dt>
 <dd><p>logical; if <code>TRUE</code>, any <code>NA</code> and <code>NaN</code>'s are removed from
 <code>x</code> before the quantiles are computed.</p></dd>
-
-
-<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
-<dd><p>an integer selecting the quantile algorithm, currently only
-0 is supported, see details</p></dd>
 
 
 <dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
@@ -109,21 +125,32 @@
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>prank</code> returns a numeric vector of the same length as <code>x</code>.</p>
-<p><code>qtile</code> returns a vector with elements from <code>x</code>
-at the relative positions specified by <code>probs</code>.</p>
+<p><code>qtile</code> returns an <code>integer64</code> vector of quantiles at the relative positions
+specified by <code>probs</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code>qtile.integer64</code> is the inverse function of 'prank.integer64' and projects
-<code>[0..1]</code> to <code>[min..max]</code>.</p>
-<p>Functions <code>quantile.integer64</code> with <code>type=0</code> and <code>median.integer64</code> are
-convenience wrappers to <code>qtile</code>.</p>
-<p>Function <code>qtile</code> behaves very similar to <code>quantile.default</code> with <code>type=1</code>
-in that it only returns existing values, it is mostly symmetric but it is
-using 'round' rather than 'floor'.</p>
-<p>Note that this implies that <code>median.integer64</code> does not interpolate for even
-number of values (interpolation would create values that could not be
-represented as 64-bit integers).</p>
+<code>[0..1]</code> to <code>[min..max]</code> (pass <code>type=0</code> for exact inversion when values
+span more than <code>2^53</code>, since <code>prank</code> returns double-precision ranks).</p>
+<p>Functions <code>quantile.integer64</code> and <code>median.integer64</code> are convenience wrappers
+to <code>qtile</code>.</p>
+<p>By default (<code>type=7</code>), <code>qtile</code>, <code>quantile.integer64</code>, and <code>median.integer64</code>
+linearly interpolate between adjacent order statistics like
+<code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code>'s default <code>type=7</code>, rounding non-integer results to the
+nearest <code>integer64</code> using IEC 60559 round-to-even (matching <code><a href="https://rdrr.io/r/base/Round.html" class="external-link">round()</a></code>).
+All nine Hyndman &amp; Fan algorithms (<code>type=1</code> through <code>type=9</code>) from
+<code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code> are supported.</p>
+<p>Pass <code>type=0</code> to <code>qtile()</code>, <code>quantile.integer64()</code>, <code><a href="sortnut.html">sortqtl()</a></code>, or
+<code><a href="sortnut.html">orderqtl()</a></code> for the legacy non-interpolating algorithm, which selects
+existing elements from <code>x</code> at <code>round(1 + probs * (n - 1))</code>.
+<code>median.integer64()</code> and <code>summary.integer64()</code> always use <code>type=7</code>.</p>
+<p>Midpoint interpolation (including <code>median.integer64</code>) is exact across the
+full 64-bit range. Other fractional weights scale the gap between adjacent
+order statistics in double precision, admitting up to ~1 ULP of double
+rounding error on the step (relative error at most <code>2^-52</code> on the gap) when
+the scaled step exceeds <code>2^52</code> or adjacent order statistics differ by more
+than <code>2^53</code> (consult <code><a href="https://rdrr.io/r/base/zMachine.html" class="external-link">.Machine</a></code> for exact machine values).</p>
 <p>This function automatically chooses from several low-level functions
 considering the size of <code>x</code> and the availability of a cache.</p>
 <p>Suitable methods are</p><ul><li><p><code><a href="sortnut.html">sortqtl</a></code> (fast sorting)</p></li>

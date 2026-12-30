@@ -120,12 +120,12 @@ sortorderrnk(sorted, order, na.count, ...)
 sortqtl(sorted, na.count, probs, ...)
 
 # S3 method for class 'integer64'
-sortqtl(sorted, na.count, probs, ...)
+sortqtl(sorted, na.count, probs, type = 7L, ...)
 
 orderqtl(table, order, na.count, probs, ...)
 
 # S3 method for class 'integer64'
-orderqtl(table, order, na.count, probs, ...)
+orderqtl(table, order, na.count, probs, type = 7L, ...)
 ```
 
 ## Arguments
@@ -195,6 +195,15 @@ orderqtl(table, order, na.count, probs, ...)
 - probs:
 
   vector of probabilities in `[0..1]` for which we seek quantiles
+
+- type:
+
+  An integer between `0` and `9` selecting the quantile algorithm: `1`
+  through `9` match
+  [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html) (with
+  default `7`, rounding non-integer interpolated values to even
+  `integer64`), and `0` selects the legacy non-interpolating index
+  rounding.
 
 ## Value
 
@@ -952,10 +961,10 @@ fastest algorithm.
 #>                 "sortqtl", "orderqtl", "sort.cache", "order.cache"), 
 #>                 c("prep", "both", "use"))
 #>             tim["quantile", "both"] = timefun({
-#>                 p = quantile(x, type = 1L, na.rm = TRUE)
+#>                 p = quantile(x, type = 7L, na.rm = TRUE)
 #>             })[3L]
 #>             p2 = p
-#>             p = as.integer64(p2)
+#>             p = as.integer64(round(p2))
 #>             names(p) = names(p2)
 #>             x = as.integer64(x)
 #>             tim["quantile.64", "both"] = timefun({
@@ -1042,6 +1051,6 @@ fastest algorithm.
 #>     }
 #>     ret
 #> }
-#> <bytecode: 0x55ff14de48d0>
+#> <bytecode: 0x5654d0027ca8>
 #> <environment: namespace:bit64>
 ```
