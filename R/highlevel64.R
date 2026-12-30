@@ -2027,9 +2027,17 @@ unipos.integer64 = function(x,
 #' @param deparse.level controls how the default `dnn` is constructed. See Details.
 #'
 #' @details
-#' If at least one argument of `...` is integer64 and the remaining arguments of `...`
-#' are integer64 or integer the `table.integer64` method is used. Only this method
-#' supports the arguments `return`, `order`, `nunique`, and `method`.
+#' If at least one argument of `...` is `integer64`, `table.integer64` is used.
+#'   When all arguments are `integer64` or `integer`, the fast 64-bit tabulation
+#'   implementation is used and supports `return`, `order`, `nunique`, and
+#'   `method`. When other types (e.g., `character`, `factor`, `logical`,
+#'   `double`) are mixed with `integer64`, `integer64` inputs are coerced to
+#'   `factor` (preserving numeric `integer64` ordering) and delegated to
+#'   [base::table()]. In this mixed-type path, `return = "data.frame"` returns
+#'   observed combinations (`Freq > 0`) via `as.data.frame()` with factor
+#'   columns (and is subject to `base::table()`'s `2^31` cell limit),
+#'   `return = "list"` is an error, and `nunique`, `method`, and
+#'   `order = "counts"` (with `return = "table"`) are ignored with a warning.
 #'
 #' This function automatically chooses from several low-level functions considering
 #'   the size of `x` and the availability of a cache.
@@ -2127,9 +2135,6 @@ table = function(
   else
     sel = !names(dots) %in% c("return", "order", "nunique", "method")
   is_int64 = vapply(dots[sel], is.integer64, logical(1L), USE.NAMES=FALSE)
-  is_int = vapply(dots[sel], is.integer, logical(1L), USE.NAMES=FALSE)
-  # TODO(#236): avoid this workaround to hack S3 dispatch. For now,
-  #   we only use table.integer64() when we are sure there is no information loss (coercion).
   sys_call = match.call()
   sel = which(vapply(sys_call[seq_along(dots) + 1L], is.symbol, FALSE)) + 1L
   if (length(sel)) {
@@ -2147,12 +2152,12 @@ table = function(
   }
   for (ii in which(vapply(dots, Negate(is.null), logical(1L))))
     sys_call[[ii + 1L]] = dots[[ii]]
-  if (!missing(useNA)) sys_call$useNA = useNA
-  if (!missing(exclude)) sys_call$exclude = exclude
+  if (!missing(useNA)) sys_call["useNA"] = list(useNA)
+  if (!missing(exclude)) sys_call["exclude"] = list(exclude)
   parent = parent.frame()
   # add unused function `list.names` to eliminate CMD check NOTE about missing function definition.
   list.names = function(...) {}
-  if (length(dots) && any(is_int64) && all(is_int64 | is_int)) {
+  if (length(dots) && any(is_int64)) {
     sys_call[[1L]] = table.integer64
     withCallingHandlers_and_choose_call(eval(sys_call, envir=parent), c("table", "table.default"), "table.integer64")
   } else {
@@ -2215,20 +2220,27 @@ table.integer64 = function(...,
   if (!N)
     stop("nothing to tabulate", domain="R-base")
 
-
-
-
+  # table(as.integer64(1L), "a") is dispatched to table.integer64,
+  #   but should be handled by base::table with integer64 already as factor
+  args_val = lapply(seq_len(N), A)
+  is_integerish = vapply(args_val, function(elem) is.integer64(elem) || is.integer(elem), logical(1L))
+  if (!all(is_integerish)) {
+    has_exclude = !missing(exclude)
+    return(table_mixed_types(
+      args_val,
+      return=return, order=order, nunique=nunique, method=method,
+      dnn=dnn, deparse.level=deparse.level,
+      has_exclude=has_exclude,
+      exclude=if (has_exclude) exclude,
+      useNA=if (!missing(useNA)) match.arg(useNA)
+    ))
+  }
   force(dnn)
 
   if (N == 1L) {
-    x = A(1L)
-    if (!is.integer64(x)) {
-      if (!is.integer(x))
-        warning("coercing first argument to integer64")
-      x = as.integer64(x)
-    }
+    x = args_val[[1L]]
   } else {
-    a = A(1L)
+    a = args_val[[1L]]
     n = length(a)
     nu = integer(N)
     d = integer64(N + 1L)
@@ -2236,14 +2248,11 @@ table.integer64 = function(...,
     dims = vector("list", N)
     names(dims) = dnn
     for (i in seq_len(N)) {
-      a = A(i)
+      a = args_val[[i]]
       if (length(a) != n)
         stop("all arguments must have the same length", domain="R-base")
-      if (!is.integer64(a)) {
-        if (!is.integer(a))
-          warning("coercing argument ", i, " to integer64")
+      if (!is.integer64(a))
         a = as.integer64(a)
-      }
       cache_env = cache(a)
       if (is.null(cache_env$order)) {
         s = clone(a)
@@ -2408,6 +2417,37 @@ table.integer64 = function(...,
     }
   )
   cnt
+}
+
+table_mixed_types = function(args_val, return, order, nunique, method, dnn, deparse.level,
+                             has_exclude, exclude, useNA) {
+  if (return == "list")
+    stop("`return = 'list'` is not supported for mixed types")
+  if (!is.null(nunique))
+    warning("`nunique` is ignored for mixed types")
+  if (!is.null(method))
+    warning("`method` is ignored for mixed types")
+  if (return == "table" && order == "counts")
+    warning("`order = 'counts'` is ignored for mixed-type tables")
+
+  is_i64 = vapply(args_val, is.integer64, logical(1L))
+  args_val[is_i64] = lapply(args_val[is_i64], factor, exclude=if (has_exclude) NULL else NA)
+  base_args = c(
+    args_val,
+    list(dnn=dnn, deparse.level=deparse.level),
+    if (has_exclude) list(exclude=exclude),
+    if (!is.null(useNA)) list(useNA=useNA)
+  )
+  ret = do.call(base::table, base_args)
+  if (return == "table") return(ret)
+
+  ret = as.data.frame(ret)
+  freq_col = ncol(ret)
+  ret = ret[ret[[freq_col]] > 0L, , drop=FALSE]
+  if (order == "counts")
+    ret = ret[order(ret[[freq_col]]), , drop=FALSE]
+  row.names(ret) = NULL
+  ret
 }
 
 as.integer64.factor = function(x, ...) as.integer64(unclass(x))
