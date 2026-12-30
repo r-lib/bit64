@@ -1114,24 +1114,28 @@ test_that("seq error if result does not fit in integer64", {
 })
 
 test_that("seq maintains precision above exact double integer range", {
-  max_exact_dbl = .Machine64$dbl_contiguous_max
-  lim_max = .Machine64$int64_max
   skip_if(
-    max_exact_dbl >= 2.0^62.0,
+    .Machine64$dbl_contiguous_max >= 2.0^62.0,
     "double exact integer range covers integer64"
   )
 
-  big = lim_max - 5L
-  expect_identical(seq(big, lim_max, by=1L), big + 0:5)
-  expect_error(seq(big, lim_max, by=-1L), "wrong sign in 'by' argument", fixed=TRUE)
+  big = .Machine64$int64_max - 5L
+  expect_identical(seq(big, .Machine64$int64_max, by=1L), big + 0:5)
+  expect_error(
+    seq(big, .Machine64$int64_max, by=-1L),
+    "wrong sign in 'by' argument", fixed=TRUE
+  )
 
   expect_no_warning(
-    expect_identical(seq(as.integer64(1L), max_exact_dbl, length.out=2L), as.integer64(c(1L, max_exact_dbl)))
+    expect_identical(
+      seq(as.integer64(1L), .Machine64$dbl_contiguous_max, length.out=2L),
+      as.integer64(c(1L, .Machine64$dbl_contiguous_max))
+    )
   )
   expect_warning(
     expect_identical(
-      seq(as.integer64(1L), 2.0 * max_exact_dbl, length.out=2L),
-      as.integer64(c(1L, 2.0 * max_exact_dbl))
+      seq(as.integer64(1L), 2.0 * .Machine64$dbl_contiguous_max, length.out=2L),
+      as.integer64(c(1L, 2.0 * .Machine64$dbl_contiguous_max))
     ),
     "argument 'to' is coerced to integer64",
     fixed=TRUE
