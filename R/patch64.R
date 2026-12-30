@@ -85,7 +85,7 @@ NULL
 `:` <- function(from, to) UseMethod(":")
 #' @export
 `:.default` <- function(from, to) {
-  if (is.integer64(to)) {
+  if (is.object(to) && is.integer64(to)) {
     withCallingHandlers_and_choose_call(`:.integer64`(from, to), c(":", ":.default"))
   } else {
     base::`:`(from, to)

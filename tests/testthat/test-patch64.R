@@ -93,6 +93,16 @@ test_that(": dispatches to integer64 when only the second argument is integer64"
     "argument 'from' is coerced to integer64",
     fixed=TRUE
   )
+  expect_warning(
+    expect_identical(c(1L, 99L):as.integer64(3L), as.integer64(1:3)),
+    "numerical expression has 2 elements: only the first used",
+    fixed=TRUE
+  )
+  expect_warning(
+    expect_identical(as.Date("1970-01-01"):as.integer64(3L), as.integer64(0:3)),
+    "argument 'from' is coerced to integer64",
+    fixed=TRUE
+  )
   expect_same_error(NA:as.integer64(5L), NA:5L)
   expect_same_error(integer():as.integer64(5L), integer():5L)
 
