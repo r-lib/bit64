@@ -317,14 +317,107 @@ test_that("non-numeric empty/NA probs match stats::quantile() errors on R >= 4.0
   expect_same_error(quantile(integer64(), probs=NA_character_), quantile(integer(), probs=NA_character_))
 })
 
-test_that("quantile strips S4 integer64 subclasses", {
+test_that("qtile, quantile, and median preserve S3 integer64 subclasses", {
+  mk_s3 = function(v) {
+    ret = as.integer64(v)
+    class(ret) = c("my64", "integer64")
+    ret
+  }
+  x = mk_s3(1:5)
+
+  expect_identical(quantile(x, names=FALSE), mk_s3(1:5))
+  expect_identical(quantile(x), setNames(mk_s3(1:5), c("0%", "25%", "50%", "75%", "100%")))
+  expect_identical(quantile(x, probs=numeric()), mk_s3(integer()))
+  expect_identical(quantile(x, probs=c(0.5, NA_real_), names=FALSE), mk_s3(c(3L, NA_integer_)))
+  expect_identical(median(x), mk_s3(3L))
+  expect_identical(median(mk_s3(integer())), mk_s3(NA_integer_))
+  expect_identical(median(mk_s3(c(1:5, NA_integer_))), mk_s3(NA_integer_))
+  expect_identical(quantile(mk_s3(rep(NA_integer_, 3L)), na.rm=TRUE, names=FALSE), mk_s3(rep(NA_integer_, 5L)))
+  expect_identical(quantile(mk_s3(integer()), names=FALSE), mk_s3(rep(NA_integer_, 5L)))
+  expect_identical(qtile(x, method="orderqtl", names=FALSE), mk_s3(1:5))
+})
+
+test_that("summary preserves S3 integer64 subclasses with a c() method", {
+  mk_s3 = function(v) {
+    ret = as.integer64(v)
+    class(ret) = c("my64_c", "integer64")
+    ret
+  }
+  registerS3method("c", "my64_c", function(...) {
+    ret = c(integer64(), ...)
+    class(ret) = c("my64_c", "integer64")
+    ret
+  })
+
+  s = summary(mk_s3(1:5))
+  expect_identical(
+    s,
+    setNames(mk_s3(c(1L, 2L, 3L, 3L, 4L, 5L)), c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max."))
+  )
+
+  s_na = summary(mk_s3(c(1:5, NA_integer_)))
+  expect_identical(
+    s_na,
+    setNames(mk_s3(c(1L, 2L, 3L, 3L, 4L, 5L, 1L)), c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.", "NA's"))
+  )
+
+  # Without a subclass c() method, summary() falls back to plain integer64
+  x_plain = as.integer64(1:5)
+  class(x_plain) = c("my64_noc", "integer64")
+  expect_s3_class(summary(x_plain), "integer64", exact=TRUE)
+})
+
+test_that("qtile, quantile, and median preserve S4 integer64 subclasses and slots", {
   s4_env = new.env(parent=globalenv())
   className = "bit64_qtl_s4_test"
-  cls = methods::setClass(className, contains="integer64", where=s4_env)
+  cls = methods::setClass(className, contains="integer64", slots=c(tz="character"), where=s4_env)
   withr::defer(methods::removeClass(className, where=s4_env))
-  x_s4 = cls(as.integer64(1:5))
-  expect_identical(quantile(x_s4, c(0.25, 0.75), names=FALSE, type=0L), as.integer64(c(2L, 4L)))
-  expect_identical(quantile(x_s4, c(0.25, 0.75), names=FALSE, type=7L), as.integer64(c(2L, 4L)))
+
+  x_s4 = cls(as.integer64(1:5), tz="UTC")
+  expect_identical(quantile(x_s4, c(0.25, 0.75), names=FALSE, type=0L), cls(as.integer64(c(2L, 4L)), tz="UTC"))
+  expect_identical(quantile(x_s4, c(0.25, 0.75), names=FALSE, type=7L), cls(as.integer64(c(2L, 4L)), tz="UTC"))
+  expect_identical(qtile(x_s4, c(0.25, 0.75), names=FALSE, method="orderqtl"), cls(as.integer64(c(2L, 4L)), tz="UTC"))
+  expect_identical(quantile(x_s4, probs=numeric()), cls(integer64(), tz="UTC"))
+  expect_identical(quantile(x_s4, probs=c(0.5, NA_real_), names=FALSE), cls(as.integer64(c(3L, NA_integer_)), tz="UTC"))
+  expect_identical(median(x_s4), cls(as.integer64(3L), tz="UTC"))
+  expect_identical(median(cls(integer64(), tz="UTC")), cls(NA_integer64_, tz="UTC"))
+  expect_identical(median(cls(as.integer64(c(1:5, NA_integer_)), tz="UTC")), cls(NA_integer64_, tz="UTC"))
+  expect_identical(
+    quantile(cls(as.integer64(rep(NA_integer_, 3L)), tz="UTC"), na.rm=TRUE, names=FALSE),
+    cls(rep(NA_integer64_, 5L), tz="UTC")
+  )
+
+  # Names on input are stripped when names=FALSE, and quantile names are kept when names=TRUE
+  x_s4_named = x_s4
+  names(x_s4_named) = letters[1:5]
+  expect_identical(quantile(x_s4_named, c(0.25, 0.75), names=FALSE, type=0L), cls(as.integer64(c(2L, 4L)), tz="UTC"))
+  expect_identical(quantile(x_s4_named, c(0.25, 0.75), names=FALSE, type=7L), cls(as.integer64(c(2L, 4L)), tz="UTC"))
+  q_named = quantile(x_s4_named, c(0.25, 0.75))
+  expect_true(isS4(q_named))
+  expect_named(q_named, c("25%", "75%"))
+  expect_identical(q_named@tz, "UTC")
+})
+
+test_that("summary preserves S4 integer64 subclasses with [ and c methods", {
+  s4_env = new.env(parent=globalenv())
+  className = "bit64_qtl_s4_summary_test"
+  cls = methods::setClass(className, contains="integer64", where=s4_env)
+  methods::setMethod("[", c(className, "numeric"), function(x, i, j, ..., drop=FALSE) {
+    methods::new(class(x), methods::S3Part(x, strictS3=TRUE)[i])
+  }, where=s4_env)
+  withr::defer({
+    methods::removeMethod("[", c(className, "numeric"), where=s4_env)
+    methods::removeClass(className, where=s4_env)
+  })
+  registerS3method("c", className, function(...) methods::new(class(..1), c(integer64(), ...)))
+
+  expected = cls(as.integer64(c(1L, 2L, 3L, 3L, 4L, 5L)))
+  names(expected) = c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.")
+  expect_identical(summary(cls(as.integer64(1:5))), expected)
+
+  expected_na = cls(as.integer64(c(1L, 2L, 3L, 3L, 4L, 5L, 1L)))
+  names(expected_na) = c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.", "NA's")
+  expect_identical(summary(cls(as.integer64(c(1:5, NA_integer_)))), expected_na)
 })
 
 test_that("quantile, median, qtile, sortqtl, and orderqtl attribute conditions to the public call", {
@@ -411,7 +504,7 @@ with_parameters_test_that(
 )
 
 with_parameters_test_that(
-  "quantile, qtile, sortqtl, and orderqtl strip names, dim, and S3 subclasses across type={type}",
+  "quantile, qtile, sortqtl, and orderqtl strip names and dim and preserve S3 subclasses across type={type}",
   {
     if (type == 0L) {
       q_expected = as.integer64(1:5)
@@ -433,7 +526,13 @@ with_parameters_test_that(
 
     x_s3 = as.integer64(1:5)
     class(x_s3) = c("my64", "integer64")
-    expect_identical(quantile(x_s3, names=FALSE, type=type), q_expected)
+    q_s3 = q_expected
+    class(q_s3) = c("my64", "integer64")
+    expect_identical(quantile(x_s3, names=FALSE, type=type), q_s3)
+    expect_identical(qtile(x_s3, names=FALSE, type=type), q_s3)
+    expect_identical(sortqtl(x_s3, 0L, seq(0.0, 1.0, 0.25), type=type), q_s3)
+    expect_identical(orderqtl(x_s3, 1:5, 0L, seq(0.0, 1.0, 0.25), type=type), q_s3)
+    expect_identical(quantile(setNames(x_s3, letters[1:5]), names=FALSE, type=type), q_s3)
   },
   type = 0:9
 )

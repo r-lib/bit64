@@ -2860,8 +2860,8 @@ quantile.integer64 = function(
 #' @export
 median.integer64 = function(x, na.rm=FALSE, ...) {
   withCallingHandlers_and_choose_call({
-    if (!na.rm && na.count(x)>0L) return(NA_integer64_)
-    if (!length(x)) return(NA_integer64_)
+    if ((!na.rm && na.count(x) > 0L) || !length(x))
+      return(restore_qtl_class(NA_integer64_, x))
     qtile(x, probs = 0.5, names = FALSE, type = 7L)
   }, c("median", "median.integer64"))
 }
