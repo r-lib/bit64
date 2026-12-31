@@ -2880,9 +2880,23 @@ mean.integer64 = function(x, na.rm=FALSE, ...) {
 summary.integer64 = function(object, ...) {
     nas = na.count(object)
     qq = quantile(object, na.rm=TRUE)
-    qq = c(qq[1L:3L], mean(object, na.rm=TRUE), qq[4L:5L])
-    names(qq) <- c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.")
-    if (any(nas))
-        c(qq, "NA's" = nas)
-    else qq
+    if (isS4(qq)) {
+      # Combine as plain integer64 so S4 subclasses whose c() method calls the
+      # unexported c.integer64() still summarise; restore the S4 class afterwards.
+      vals = c(as.integer64(qq[1L:3L]), as.integer64(mean(object, na.rm=TRUE)), as.integer64(qq[4L:5L]))
+      names(vals) = c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.")
+      if (any(nas))
+          vals = c(vals, "NA's" = nas)
+      nms = names(vals)
+      vals = methods::as(as.integer64(vals), class(qq)[1L])
+      names(vals) = nms
+      vals
+    } else {
+      # Keep the original c() path so an S3 subclass c() method still runs.
+      qq = c(qq[1L:3L], mean(object, na.rm=TRUE), qq[4L:5L])
+      names(qq) <- c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.")
+      if (any(nas))
+          c(qq, "NA's" = nas)
+      else qq
+    }
 }

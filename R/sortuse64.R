@@ -560,6 +560,25 @@ validate_qtl_na_count = function(na.count, nx) {
   as.integer(na.count)
 }
 
+# Use a subset as the class prototype: `[` keeps S3 subclasses and S4 classes
+# whose methods preserve them (e.g. nanotime), while oldClass() on an S4
+# integer64 object is only "integer64".
+qtl_class_prototype = function(x) {
+  if (length(x))
+    x[1L]
+  else
+    x[integer()]
+}
+
+restore_qtl_class = function(ret, prototype) {
+  # `ret` may be a raw REALSXP payload from C; set integer64 without as.integer64()
+  oldClass(ret) = "integer64"
+  if (isS4(prototype))
+    return(methods::as(ret, class(prototype)[1L]))
+  oldClass(ret) = oldClass(prototype)
+  ret
+}
+
 compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
   type = validate_qtl_type(type)
   probs = validate_qtl_probs(probs)
@@ -567,12 +586,13 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
   na.count = validate_qtl_na_count(na.count, nx)
   if (!is.null(order) && (!is.numeric(order) || is.object(order) || length(order) != nx))
     stop("'order' must be an integer vector of length length(x)")
+  prototype = qtl_class_prototype(x)
   np = length(probs)
   if (!np)
-    return(integer64())
+    return(restore_qtl_class(integer64(), prototype))
   n = nx - na.count # nvalid
   if (n <= 0L)
-    return(rep(NA_integer64_, np))
+    return(restore_qtl_class(rep(NA_integer64_, np), prototype))
   fetch = function(idx) {
     pos = na.count + idx
     if (!is.null(order)) {
@@ -580,7 +600,8 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
       if (any(pos < 1L | pos > nx, na.rm=TRUE))
         stop("'order' must contain valid 1-based indices")
     }
-    as.integer64(x[pos])
+    sampled = x[pos]
+    restore_qtl_class(as.integer64(sampled), sampled)
   }
   if (type == 0L) {
     return(fetch(round(1L + probs * (n - 1L))))
@@ -614,9 +635,8 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
     lo_idx = pmin(pmax(j, 1L), n)
     hi_idx = pmin(pmax(j + 1L, 1L), n)
   }
-  ret = .Call(C_interp_integer64, fetch(lo_idx), fetch(hi_idx), h)
-  oldClass(ret) = "integer64"
-  ret
+  ret = .Call(C_interp_integer64, as.integer64(fetch(lo_idx)), as.integer64(fetch(hi_idx)), h)
+  restore_qtl_class(ret, prototype)
 }
 
 #' @rdname sortnut
