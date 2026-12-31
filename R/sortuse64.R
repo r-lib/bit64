@@ -563,7 +563,9 @@ validate_qtl_na_count = function(na.count, nx) {
 restore_qtl_class = function(ret, x) {
   attributes(ret) = NULL
   oldClass(ret) = oldClass(x)
-  if (isS4(x)) methods::`S3Part<-`(x, value = ret) else ret
+  if (!isS4(x)) return(ret)
+  S3Part(x) = ret
+  x
 }
 
 compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
