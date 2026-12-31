@@ -65,8 +65,6 @@
   [`clone(`*`<integer64>`*`)`](https://bit64.r-lib.org/reference/cache.md)
   [`print(`*`<cache>`*`)`](https://bit64.r-lib.org/reference/cache.md) :
   Atomic Caching
-- [`complete.cases()`](https://bit64.r-lib.org/reference/complete.cases.md)
-  : Find Complete Cases
 - [`diff(`*`<integer64>`*`)`](https://bit64.r-lib.org/reference/cumsum.integer64.md)
   [`cummin(`*`<integer64>`*`)`](https://bit64.r-lib.org/reference/cumsum.integer64.md)
   [`cummax(`*`<integer64>`*`)`](https://bit64.r-lib.org/reference/cumsum.integer64.md)

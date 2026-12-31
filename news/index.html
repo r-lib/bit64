@@ -52,8 +52,6 @@
 <li>
 <code>bitwNot</code>, <code>bitwAnd</code>, <code>bitwOr</code>, <code>bitwXor</code>, <code>bitwShiftL</code> and <code>bitwShiftR</code> get an overload to work correctly with <code>integer64</code> (<a href="https://github.com/r-lib/bit64/issues/33" class="external-link">#33</a>).</li>
 <li>Downstream packages using <code>LinkingTo: bit64</code> can now <code>#include &lt;bit64.h&gt;</code> for <code>INTEGER64()</code>, <code>INTEGER64_RO()</code>, <code>NA_INTEGER64</code>, and <code>ISNA_INTEGER64()</code> C/C++ accessors (<a href="https://github.com/r-lib/bit64/issues/312" class="external-link">#312</a>).</li>
-<li>
-<code><a href="../reference/complete.cases.html">complete.cases()</a></code> gets a <code>bit64</code> wrapper so <code>NA_integer64_</code> is properly recognized in vectors, matrices, lists, and <code>data.frame</code> columns (<a href="https://github.com/r-lib/bit64/issues/122" class="external-link">#122</a>).</li>
 <li>The result of <code><a href="../reference/table.html">table()</a></code> with multiple inputs including <code>integer64</code> is now ordered according to <code>integer64</code> values for the corresponding input (<a href="https://github.com/r-lib/bit64/issues/236" class="external-link">#236</a>). Thanks <a href="https://github.com/hcirellu" class="external-link">@hcirellu</a>.</li>
 <li>
 <code><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq()</a></code> and <code>:</code> for <code>integer64</code> match base R more closely on argument validation, edge cases, and warnings (<a href="https://github.com/r-lib/bit64/issues/211" class="external-link">#211</a>). Thanks <a href="https://github.com/hcirellu" class="external-link">@hcirellu</a>.

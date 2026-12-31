@@ -25,9 +25,6 @@ library(bit64)
 #> *************************************************
 #> 
 #> Attaching package: 'bit64'
-#> The following object is masked from 'package:stats':
-#> 
-#>     complete.cases
 #> The following object is masked from 'package:utils':
 #> 
 #>     hashtab
@@ -352,7 +349,7 @@ class `"integer64"`, tested with
 - **Math, missingness, & cumulative:**
   [`is.na()`](https://rdrr.io/r/base/NA.html),
   [`anyNA()`](https://rdrr.io/r/base/NA.html),
-  [`complete.cases()`](https://bit64.r-lib.org/reference/complete.cases.md),
+  [`complete.cases()`](https://rdrr.io/r/stats/complete.cases.html),
   [`is.finite()`](https://rdrr.io/r/base/is.finite.html),
   [`is.infinite()`](https://rdrr.io/r/base/is.finite.html),
   [`is.nan()`](https://rdrr.io/r/base/is.finite.html),

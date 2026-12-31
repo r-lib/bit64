@@ -65,17 +65,13 @@
     `#include <bit64.h>` for `INTEGER64()`, `INTEGER64_RO()`,
     `NA_INTEGER64`, and `ISNA_INTEGER64()` C/C++ accessors
     ([\#312](https://github.com/r-lib/bit64/issues/312)).
-4.  [`complete.cases()`](https://bit64.r-lib.org/reference/complete.cases.md)
-    gets a `bit64` wrapper so `NA_integer64_` is properly recognized in
-    vectors, matrices, lists, and `data.frame` columns
-    ([\#122](https://github.com/r-lib/bit64/issues/122)).
-5.  The result of
+4.  The result of
     [`table()`](https://bit64.r-lib.org/reference/table.md) with
     multiple inputs including `integer64` is now ordered according to
     `integer64` values for the corresponding input
     ([\#236](https://github.com/r-lib/bit64/issues/236)). Thanks
     [@hcirellu](https://github.com/hcirellu).
-6.  [`seq()`](https://rdrr.io/r/base/seq.html) and `:` for `integer64`
+5.  [`seq()`](https://rdrr.io/r/base/seq.html) and `:` for `integer64`
     match base R more closely on argument validation, edge cases, and
     warnings ([\#211](https://github.com/r-lib/bit64/issues/211)).
     Thanks [@hcirellu](https://github.com/hcirellu).
@@ -84,9 +80,9 @@
       now emit warnings.
     - Sequences that would overflow `integer64` or exceed R’s 32-bit
       length limit now error cleanly instead of overflowing.
-7.  `:` now dispatches to `integer64` when only the second argument is
+6.  `:` now dispatches to `integer64` when only the second argument is
     `integer64` (e.g., `1:as.integer64(9)`).
-8.  [`quantile()`](https://rdrr.io/r/stats/quantile.html),
+7.  [`quantile()`](https://rdrr.io/r/stats/quantile.html),
     [`qtile()`](https://bit64.r-lib.org/reference/qtile.md),
     [`sortqtl()`](https://bit64.r-lib.org/reference/sortnut.md), and
     [`orderqtl()`](https://bit64.r-lib.org/reference/sortnut.md) now
