@@ -248,7 +248,7 @@
 #' @importFrom bit ramsort ramsortorder repeat.time setattr shellorder shellsort
 #' @importFrom bit shellsortorder still.identical
 #' @importFrom graphics barplot par title
-#' @importFrom methods as is
+#' @importFrom methods "S3Part<-" as is
 #' @importFrom stats cor median quantile
 #' @importFrom utils head packageDescription strOptions tail getS3method
 #' @export : %in% is.double match order print.cache rank

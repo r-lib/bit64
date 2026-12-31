@@ -560,6 +560,14 @@ validate_qtl_na_count = function(na.count, nx) {
   as.integer(na.count)
 }
 
+restore_qtl_class = function(ret, x) {
+  attributes(ret) = NULL
+  oldClass(ret) = oldClass(x)
+  if (!isS4(x)) return(ret)
+  S3Part(x) = ret
+  x
+}
+
 compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
   type = validate_qtl_type(type)
   probs = validate_qtl_probs(probs)
@@ -569,10 +577,10 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
     stop("'order' must be an integer vector of length length(x)")
   np = length(probs)
   if (!np)
-    return(integer64())
+    return(restore_qtl_class(integer64(), x))
   n = nx - na.count # nvalid
   if (n <= 0L)
-    return(rep(NA_integer64_, np))
+    return(restore_qtl_class(rep(NA_integer64_, np), x))
   fetch = function(idx) {
     pos = na.count + idx
     if (!is.null(order)) {
@@ -583,17 +591,17 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
     as.integer64(x[pos])
   }
   if (type == 0L) {
-    return(fetch(round(1L + probs * (n - 1L))))
+    return(restore_qtl_class(fetch(round(1L + probs * (n - 1L))), x))
   }
   if (type <= 3L) {
     fuzz = 4.0 * .Machine$double.eps
     nppm = if (type == 3L) n * probs - 0.5 else n * probs
     j = floor(nppm * (1.0 + fuzz))
     if (type == 1L) {
-      return(fetch(pmin(pmax(j + as.integer(nppm > j), 1L), n)))
+      return(restore_qtl_class(fetch(pmin(pmax(j + as.integer(nppm > j), 1L), n)), x))
     }
     if (type == 3L) {
-      return(fetch(pmin(pmax(j + as.integer(nppm != j | (j %% 2L) == 1L), 1L), n)))
+      return(restore_qtl_class(fetch(pmin(pmax(j + as.integer(nppm != j | (j %% 2L) == 1L), 1L), n)), x))
     }
     above_j = nppm > j
     lo_idx = pmin(pmax(j + as.integer(above_j), 1L), n)
@@ -615,8 +623,7 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
     hi_idx = pmin(pmax(j + 1L, 1L), n)
   }
   ret = .Call(C_interp_integer64, fetch(lo_idx), fetch(hi_idx), h)
-  oldClass(ret) = "integer64"
-  ret
+  restore_qtl_class(ret, x)
 }
 
 #' @rdname sortnut
