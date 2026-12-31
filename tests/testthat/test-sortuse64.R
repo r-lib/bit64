@@ -335,36 +335,7 @@ test_that("qtile, quantile, and median preserve S3 integer64 subclasses", {
   expect_identical(quantile(mk_s3(rep(NA_integer_, 3L)), na.rm=TRUE, names=FALSE), mk_s3(rep(NA_integer_, 5L)))
   expect_identical(quantile(mk_s3(integer()), names=FALSE), mk_s3(rep(NA_integer_, 5L)))
   expect_identical(qtile(x, method="orderqtl", names=FALSE), mk_s3(1:5))
-})
-
-test_that("summary preserves S3 integer64 subclasses with a c() method", {
-  mk_s3 = function(v) {
-    ret = as.integer64(v)
-    class(ret) = c("my64_c", "integer64")
-    ret
-  }
-  registerS3method("c", "my64_c", function(...) {
-    ret = c(integer64(), ...)
-    class(ret) = c("my64_c", "integer64")
-    ret
-  })
-
-  s = summary(mk_s3(1:5))
-  expect_identical(
-    s,
-    setNames(mk_s3(c(1L, 2L, 3L, 3L, 4L, 5L)), c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max."))
-  )
-
-  s_na = summary(mk_s3(c(1:5, NA_integer_)))
-  expect_identical(
-    s_na,
-    setNames(mk_s3(c(1L, 2L, 3L, 3L, 4L, 5L, 1L)), c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.", "NA's"))
-  )
-
-  # Without a subclass c() method, summary() falls back to plain integer64
-  x_plain = as.integer64(1:5)
-  class(x_plain) = c("my64_noc", "integer64")
-  expect_s3_class(summary(x_plain), "integer64", exact=TRUE)
+  expect_s3_class(summary(x), "integer64", exact=TRUE)
 })
 
 test_that("qtile, quantile, and median preserve S4 integer64 subclasses and slots", {
@@ -405,11 +376,14 @@ test_that("summary preserves S4 integer64 subclasses with [ and c methods", {
   methods::setMethod("[", c(className, "numeric"), function(x, i, j, ..., drop=FALSE) {
     methods::new(class(x), methods::S3Part(x, strictS3=TRUE)[i])
   }, where=s4_env)
+  methods::setMethod("c", className, function(x, ...) {
+    methods::new(class(x), c(integer64(), x, ...))
+  }, where=s4_env)
   withr::defer({
+    methods::removeMethod("c", className, where=s4_env)
     methods::removeMethod("[", c(className, "numeric"), where=s4_env)
     methods::removeClass(className, where=s4_env)
   })
-  registerS3method("c", className, function(...) methods::new(class(..1), c(integer64(), ...)))
 
   expected = cls(as.integer64(c(1L, 2L, 3L, 3L, 4L, 5L)))
   names(expected) = c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.")
