@@ -138,6 +138,10 @@ expect_s3_class = function(x, kls, exact = FALSE) {
   }
   cat(".")
 }
+expect_s4_class = function(x, kls) {
+  stopifnot(isS4(x), inherits(x, kls))
+  cat(".")
+}
 expect_length = function(x, l) expect_identical(length(x), l)
 
 expect_output = function(expr, str, ...) {

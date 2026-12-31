@@ -2888,7 +2888,7 @@ summary.integer64 = function(object, ...) {
       if (any(nas))
           vals = c(vals, "NA's" = nas)
       nms = names(vals)
-      vals = methods::as(as.integer64(vals), class(qq)[1L])
+      vals = as(as.integer64(vals), class(qq)[1L])
       names(vals) = nms
       vals
     } else {

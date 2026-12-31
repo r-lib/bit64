@@ -570,12 +570,12 @@ qtl_class_prototype = function(x) {
     x[integer()]
 }
 
-restore_qtl_class = function(ret, prototype) {
+restore_qtl_class = function(ret, class_proto) {
   # `ret` may be a raw REALSXP payload from C; set integer64 without as.integer64()
   oldClass(ret) = "integer64"
-  if (isS4(prototype))
-    return(methods::as(ret, class(prototype)[1L]))
-  oldClass(ret) = oldClass(prototype)
+  if (isS4(class_proto))
+    return(as(ret, class(class_proto)[1L]))
+  oldClass(ret) = oldClass(class_proto)
   ret
 }
 
@@ -586,13 +586,13 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
   na.count = validate_qtl_na_count(na.count, nx)
   if (!is.null(order) && (!is.numeric(order) || is.object(order) || length(order) != nx))
     stop("'order' must be an integer vector of length length(x)")
-  prototype = qtl_class_prototype(x)
+  class_proto = qtl_class_prototype(x)
   np = length(probs)
   if (!np)
-    return(restore_qtl_class(integer64(), prototype))
+    return(restore_qtl_class(integer64(), class_proto))
   n = nx - na.count # nvalid
   if (n <= 0L)
-    return(restore_qtl_class(rep(NA_integer64_, np), prototype))
+    return(restore_qtl_class(rep(NA_integer64_, np), class_proto))
   fetch = function(idx) {
     pos = na.count + idx
     if (!is.null(order)) {
@@ -636,7 +636,7 @@ compute_qtl = function(x, na.count, probs, type=7L, order=NULL) {
     hi_idx = pmin(pmax(j + 1L, 1L), n)
   }
   ret = .Call(C_interp_integer64, as.integer64(fetch(lo_idx)), as.integer64(fetch(hi_idx)), h)
-  restore_qtl_class(ret, prototype)
+  restore_qtl_class(ret, class_proto)
 }
 
 #' @rdname sortnut

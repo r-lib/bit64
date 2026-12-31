@@ -434,7 +434,7 @@ with_parameters_test_that(
     x_s3 = as.integer64(1:5)
     class(x_s3) = c("my64", "integer64")
     q_s3 = quantile(x_s3, names=FALSE, type=type)
-    expect_identical(class(q_s3), c("my64", "integer64"))
+    expect_s3_class(q_s3, c("my64", "integer64"), exact=TRUE)
     expect_identical(as.integer64(q_s3), q_expected)
   },
   type = 0:9
@@ -445,30 +445,30 @@ test_that("qtile, quantile, and median preserve S3 subclasses of integer64", {
   class(x) = c("my_i64", "integer64")
   expected_class = c("my_i64", "integer64")
 
-  expect_identical(class(quantile(x)), expected_class)
-  expect_identical(class(quantile(x, type=0L)), expected_class)
-  expect_identical(class(median(x)), expected_class)
-  expect_identical(class(qtile(x, type=0L)), expected_class)
-  expect_identical(class(qtile(x, type=7L)), expected_class)
-  expect_identical(class(qtile(x, method="orderqtl")), expected_class)
+  expect_s3_class(quantile(x), expected_class, exact=TRUE)
+  expect_s3_class(quantile(x, type=0L), expected_class, exact=TRUE)
+  expect_s3_class(median(x), expected_class, exact=TRUE)
+  expect_s3_class(qtile(x, type=0L), expected_class, exact=TRUE)
+  expect_s3_class(qtile(x, type=7L), expected_class, exact=TRUE)
+  expect_s3_class(qtile(x, method="orderqtl"), expected_class, exact=TRUE)
   expect_identical(as.integer64(quantile(x, names=FALSE)), as.integer64(1:5))
   expect_identical(as.integer64(median(x)), as.integer64(3L))
 
   # Names and dimensions stay stripped, matching stats::quantile()
   x_named = x
   names(x_named) = letters[1:5]
-  expect_identical(class(quantile(x_named, names=FALSE)), expected_class)
+  expect_s3_class(quantile(x_named, names=FALSE), expected_class, exact=TRUE)
   expect_null(names(quantile(x_named, names=FALSE)))
-  expect_identical(names(quantile(x_named)), c("0%", "25%", "50%", "75%", "100%"))
+  expect_named(quantile(x_named), c("0%", "25%", "50%", "75%", "100%"))
 
-  expect_identical(class(quantile(x, probs=numeric())), expected_class)
-  expect_identical(class(quantile(x, probs=c(0.5, NA_real_))), expected_class)
+  expect_s3_class(quantile(x, probs=numeric()), expected_class, exact=TRUE)
+  expect_s3_class(quantile(x, probs=c(0.5, NA_real_)), expected_class, exact=TRUE)
   x_na = as.integer64(rep(NA, 3L))
   class(x_na) = expected_class
-  expect_identical(class(quantile(x_na, na.rm=TRUE, names=FALSE)), expected_class)
+  expect_s3_class(quantile(x_na, na.rm=TRUE, names=FALSE), expected_class, exact=TRUE)
   x_empty = as.integer64(integer())
   class(x_empty) = expected_class
-  expect_identical(class(quantile(x_empty, names=FALSE)), expected_class)
+  expect_s3_class(quantile(x_empty, names=FALSE), expected_class, exact=TRUE)
 })
 
 test_that("quantile, median, and summary preserve nanotime S4 class", {
@@ -478,16 +478,22 @@ test_that("quantile, median, and summary preserve nanotime S4 class", {
   m = median(y)
   s = summary(y)
 
-  expect_identical(class(q), class(y))
+  expect_s4_class(q, "nanotime")
   expect_true(isS4(q))
-  expect_identical(class(m), class(y))
+  expect_identical(unclass(class(q)), unclass(class(y)))
+  expect_identical(attr(class(q), "package"), attr(class(y), "package"))
+  expect_s4_class(m, "nanotime")
   expect_true(isS4(m))
-  expect_identical(class(s), class(y))
+  expect_identical(unclass(class(m)), unclass(class(y)))
+  expect_identical(attr(class(m), "package"), attr(class(y), "package"))
+  expect_s4_class(s, "nanotime")
   expect_true(isS4(s))
+  expect_identical(unclass(class(s)), unclass(class(y)))
+  expect_identical(attr(class(s), "package"), attr(class(y), "package"))
   expect_identical(unname(as.integer64(q)), as.integer64(1:5))
   expect_identical(as.integer64(m), as.integer64(3L))
   expect_identical(unname(as.integer64(s)), as.integer64(c(1L, 2L, 3L, 3L, 4L, 5L)))
-  expect_identical(names(s), c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max."))
+  expect_named(s, c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max."))
 })
 
 test_that("summary() dispatches an S3 subclass c() method", {
@@ -495,26 +501,34 @@ test_that("summary() dispatches an S3 subclass c() method", {
   class(x) = c("my_i64_c", "integer64")
   expected_class = c("my_i64_c", "integer64")
   c.my_i64_c = function(...) {
-    ret = bit64:::c.integer64(...)
+    dots = list(...)
+    vals = lapply(dots, function(x) {
+      nms = names(x)
+      x = unclass(as.integer64(x))
+      names(x) = nms
+      x
+    })
+    names(vals) = names(dots)
+    ret = do.call(c, vals)
     oldClass(ret) = expected_class
     ret
   }
   registerS3method("c", "my_i64_c", c.my_i64_c)
 
   s = summary(x)
-  expect_identical(class(s), expected_class)
+  expect_s3_class(s, expected_class, exact=TRUE)
   expect_identical(as.integer64(s), as.integer64(c(1L, 2L, 3L, 3L, 4L, 5L)))
-  expect_identical(names(s), c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max."))
+  expect_named(s, c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max."))
 
   x_na = as.integer64(c(1:5, NA))
   class(x_na) = expected_class
   s_na = summary(x_na)
-  expect_identical(class(s_na), expected_class)
+  expect_s3_class(s_na, expected_class, exact=TRUE)
   expect_identical(as.integer64(s_na), as.integer64(c(1L, 2L, 3L, 3L, 4L, 5L, 1L)))
-  expect_identical(names(s_na), c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.", "NA's"))
+  expect_named(s_na, c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.", "NA's"))
 
   # Without a subclass c() method, summary() still returns plain integer64
   y = as.integer64(1:5)
   class(y) = c("my_i64", "integer64")
-  expect_identical(class(summary(y)), "integer64")
+  expect_s3_class(summary(y), "integer64", exact=TRUE)
 })
