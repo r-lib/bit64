@@ -279,45 +279,55 @@ export(unipos)
 if (getRversion() < "4.6.0") S3method(print,bitstring)
 if (getRversion() >= "4.2.0") S3method(mtfrm,integer64)
 if (getRversion() >= "4.3.0") S3method(chooseOpsMethod,integer64)
-importFrom(bit,clone)
-importFrom(bit,is.sorted)
-importFrom(bit,keyorder)
-importFrom(bit,keysort)
-importFrom(bit,keysortorder)
-importFrom(bit,mergeorder)
-importFrom(bit,mergesort)
-importFrom(bit,mergesortorder)
-importFrom(bit,na.count)
-importFrom(bit,nties)
-importFrom(bit,nunique)
-importFrom(bit,nvalid)
-importFrom(bit,quickorder)
-importFrom(bit,quicksort)
-importFrom(bit,quicksortorder)
-importFrom(bit,radixorder)
-importFrom(bit,radixsort)
-importFrom(bit,radixsortorder)
-importFrom(bit,ramorder)
-importFrom(bit,ramsort)
-importFrom(bit,ramsortorder)
-importFrom(bit,repeat.time)
-importFrom(bit,setattr)
-importFrom(bit,shellorder)
-importFrom(bit,shellsort)
-importFrom(bit,shellsortorder)
-importFrom(bit,still.identical)
-importFrom(graphics,barplot)
-importFrom(graphics,par)
-importFrom(graphics,title)
-importFrom(methods,"S3Part<-")
-importFrom(methods,as)
-importFrom(methods,is)
-importFrom(stats,cor)
-importFrom(stats,median)
-importFrom(stats,quantile)
-importFrom(utils,getS3method)
-importFrom(utils,head)
-importFrom(utils,packageDescription)
-importFrom(utils,strOptions)
-importFrom(utils,tail)
+importFrom(bit,
+  clone,
+  is.sorted,
+  keyorder,
+  keysort,
+  keysortorder,
+  mergeorder,
+  mergesort,
+  mergesortorder,
+  na.count,
+  nties,
+  nunique,
+  nvalid,
+  quickorder,
+  quicksort,
+  quicksortorder,
+  radixorder,
+  radixsort,
+  radixsortorder,
+  ramorder,
+  ramsort,
+  ramsortorder,
+  repeat.time,
+  setattr,
+  shellorder,
+  shellsort,
+  shellsortorder,
+  still.identical
+)
+importFrom(graphics,
+  barplot,
+  par,
+  title
+)
+importFrom(methods,
+  "S3Part<-",
+  as,
+  is
+)
+importFrom(stats,
+  cor,
+  median,
+  quantile
+)
+importFrom(utils,
+  getS3method,
+  head,
+  packageDescription,
+  strOptions,
+  tail
+)
 useDynLib(bit64, .registration = TRUE, .fixes = "C_")

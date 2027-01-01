@@ -104,9 +104,9 @@ optimizer64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFir
 , plot=FALSE
 )
 \dontrun{
-message("for real measurement of sufficiently large datasets run this on your machine")
-benchmark64()
-optimizer64()
+  message("for real measurement of sufficiently large datasets run this on your machine")
+  benchmark64()
+  optimizer64()
 }
 message("let's look at the performance results on Core i7 Lenovo T410 with 8 GB RAM")
 data(benchmark64.data)
