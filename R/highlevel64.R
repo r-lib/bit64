@@ -76,11 +76,11 @@
 #' optimizer64(nsmall=2^7, nbig=2^13, timefun=function(expr)system.time(expr, gcFirst=FALSE)
 #' , plot=FALSE
 #' )
-#'\dontrun{
-#' message("for real measurement of sufficiently large datasets run this on your machine")
-#' benchmark64()
-#' optimizer64()
-#'}
+#' \dontrun{
+#'   message("for real measurement of sufficiently large datasets run this on your machine")
+#'   benchmark64()
+#'   optimizer64()
+#' }
 #' message("let's look at the performance results on Core i7 Lenovo T410 with 8 GB RAM")
 #' data(benchmark64.data)
 #' print(benchmark64.data)
@@ -353,7 +353,7 @@ benchmark64 = function(nsmall=2L^16L, nbig=2L^25L, timefun=repeat.time) {
     remcache(b2)
 
     tim3 = rbind(tim2, SESSION=tim1)
-    #tim2 = tim2[, 1]/tim2
+    # tim2 = tim2[, 1]/tim2
 
     cat("seconds")
     print(round(tim3, 3L))
