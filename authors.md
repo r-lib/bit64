@@ -17,14 +17,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/r-lib/bit64/blob/main/DESCRIPTION)
 
-Chirico M, Oehlschlägel J (2026). *bit64: A S3 Class for Vectors of
+Chirico M, Oehlschlägel J (2027). *bit64: A S3 Class for Vectors of
 64bit Integers*. R package version 4.8.99,
 <https://github.com/r-lib/bit64>.
 
     @Manual{,
       title = {bit64: A S3 Class for Vectors of 64bit Integers},
       author = {Michael Chirico and Jens Oehlschlägel},
-      year = {2026},
+      year = {2027},
       note = {R package version 4.8.99},
       url = {https://github.com/r-lib/bit64},
     }
