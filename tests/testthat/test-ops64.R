@@ -35,6 +35,104 @@ test_that("basic math ops works", {
   expect_identical(1:5 * as.integer64(1L), as.integer64(1:5))
 })
 
+with_parameters_test_that(
+  "integer division and modulo handle boundary and NA values without overflow ({.test_name})",
+  {
+    x = as.integer64(e1)
+    y = as.integer64(e2)
+    expect_identical(x %/% y, as.integer64(expected_div))
+    expect_identical(x %% y, as.integer64(expected_mod))
+  },
+  .cases = data.frame(
+    .test_name = c(
+      "min, +5 (opposite sign)",
+      "max, -5 (opposite sign)",
+      "min, -5 (same sign)",
+      "max, +5 (same sign)",
+      "min, +2 (opposite sign)",
+      "max, -2 (opposite sign)",
+      "min, +1",
+      "min, -1",
+      "max, +1",
+      "max, -1",
+      "min, +7 (exact divisor)",
+      "max, -7 (exact divisor)",
+      "min, max",
+      "max, min",
+      "min + 1, max",
+      "max - 1, min",
+      "+1, min",
+      "-1, max",
+      "2^62 + 1, -2^62",
+      "-2^62 - 2, 2^62 + 1",
+      "0, min",
+      "0, max",
+      "NA, 1",
+      "NA, 0",
+      "1, NA",
+      "0, NA",
+      "NA, NA"
+    ),
+    e1 = c(
+      as.character(.Machine64$int64_min), as.character(.Machine64$int64_max),
+      as.character(.Machine64$int64_min), as.character(.Machine64$int64_max),
+      as.character(.Machine64$int64_min), as.character(.Machine64$int64_max),
+      as.character(.Machine64$int64_min), as.character(.Machine64$int64_min),
+      as.character(.Machine64$int64_max), as.character(.Machine64$int64_max),
+      as.character(.Machine64$int64_min), as.character(.Machine64$int64_max),
+      as.character(.Machine64$int64_min), as.character(.Machine64$int64_max),
+      as.character(.Machine64$int64_min + 1L), as.character(.Machine64$int64_max - 1L),
+      "1", "-1",
+      "4611686018427387905", "-4611686018427387906",
+      "0", "0",
+      NA_character_, NA_character_, "1", "0", NA_character_
+    ),
+    e2 = c(
+      "5", "-5",
+      "-5", "5",
+      "2", "-2",
+      "1", "-1",
+      "1", "-1",
+      "7", "-7",
+      as.character(.Machine64$int64_max), as.character(.Machine64$int64_min),
+      as.character(.Machine64$int64_max), as.character(.Machine64$int64_min),
+      as.character(.Machine64$int64_min), as.character(.Machine64$int64_max),
+      "-4611686018427387904", "4611686018427387905",
+      as.character(.Machine64$int64_min), as.character(.Machine64$int64_max),
+      "1", "0", NA_character_, NA_character_, NA_character_
+    ),
+    expected_div = c(
+      "-1844674407370955162", "-1844674407370955162",
+      "1844674407370955161", "1844674407370955161",
+      "-4611686018427387904", "-4611686018427387904",
+      as.character(.Machine64$int64_min), as.character(.Machine64$int64_max),
+      as.character(.Machine64$int64_max), as.character(.Machine64$int64_min),
+      "-1317624576693539401", "-1317624576693539401",
+      "-1", "-1",
+      "-1", "-1",
+      "-1", "-1",
+      "-2", "-2",
+      "0", "0",
+      NA_character_, NA_character_, NA_character_, NA_character_, NA_character_
+    ),
+    expected_mod = c(
+      "3", "-3",
+      "-2", "2",
+      "1", "-1",
+      "0", "0",
+      "0", "0",
+      "0", "0",
+      "0", "0",
+      "1", "-1",
+      as.character(.Machine64$int64_min + 1L), as.character(.Machine64$int64_max - 1L),
+      "-4611686018427387903", "4611686018427387904",
+      "0", "0",
+      NA_character_, NA_character_, NA_character_, NA_character_, NA_character_
+    ),
+    stringsAsFactors = FALSE
+  )
+)
+
 test_that("empty inputs give empty outputs for ops", {
   x = integer64(1L)
   empty = integer64(0L)
