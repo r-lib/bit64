@@ -1,3 +1,7 @@
+# Copyright (c) 2011-2024 Jens Oehlschlägel
+# Copyright (c) 2024-2025 Michael Chirico
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+
 #' Results of performance measurement on a Core i7 Lenovo T410 8 GB RAM under Windows 7 64bit
 #'
 #' These are the results of calling [benchmark64()]

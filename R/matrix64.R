@@ -1,3 +1,6 @@
+# Copyright (c) 2024-2026 Michael Chirico
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+
 #' Working with integer64 arrays and matrices
 #'
 #' These functions and methods facilitate working with integer64

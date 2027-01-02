@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Michael Chirico
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+
 #ifndef BIT64_SRC_HASH64_H_
 #define BIT64_SRC_HASH64_H_
 

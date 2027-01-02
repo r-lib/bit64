@@ -1,3 +1,7 @@
+# Copyright (c) 2011-2024 Jens Oehlschlägel
+# Copyright (c) 2024-2026 Michael Chirico
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+
 #' A S3 class for vectors of 64bit integers
 #'
 #' @description

@@ -1,10 +1,5 @@
-/*
-# C-Code
-# S3 atomic 64bit integers for R
-# (c) 2026 Michael Chirico
-# Licence: GPL2
-# Provided 'as is', use at your own risk
-#*/
+// Copyright (c) 2026 Michael Chirico
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
 
 #include <stdbool.h>
 
