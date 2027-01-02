@@ -1,11 +1,6 @@
-/*
-# C-Code for searching and merging
-# S3 atomic 64bit integers for R
-# (c) 2011-2024 Jens Oehlschägel
-# (c) 2025-2026 Michael Chirico
-# Licence: GPL2
-# Provided 'as is', use at your own risk
-*/
+// Copyright (c) 2011-2024 Jens Oehlschlägel
+// Copyright (c) 2025-2026 Michael Chirico
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
 
 #include <math.h>
 

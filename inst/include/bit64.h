@@ -1,4 +1,7 @@
 /*
+ * Copyright (c) 2026 Michael Chirico
+ * SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+ *
  * Public C API for bit64::integer64 vectors.
  */
 

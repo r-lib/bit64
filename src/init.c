@@ -1,3 +1,7 @@
+// Copyright (c) 2017-2024 Jens Oehlschlägel
+// Copyright (c) 2025-2026 Michael Chirico
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+
 #include <stdlib.h> // for NULL
 
 #include <R.h>

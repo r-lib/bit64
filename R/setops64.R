@@ -1,11 +1,5 @@
-# /*
-# R-Code
-# S3 atomic 64bit integers for R
-# (c) 2026 Michael Chirico
-# Licence: GPL2
-# Provided 'as is', use at your own risk
-# Created: 2026-01-14
-#*/
+# Copyright (c) 2026 Michael Chirico
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
 
 coerce_for_setop = function(x, target_class) {
   class_x = class(x)[1L]
