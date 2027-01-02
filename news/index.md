@@ -127,6 +127,10 @@
     when given an ALTREP index such as `seq_along(x)`, whose in-place
     changes may be lost during serialization. Thanks
     [@yucheng-du](https://github.com/yucheng-du).
+6.  `%%` on `integer64` no longer triggers signed integer overflow
+    (undefined behavior) when computing floored remainders of
+    opposite-sign operands near
+    [`lim.integer64()`](https://bit64.r-lib.org/reference/sum.integer64.md).
 
 ### BUG FIXES
 
