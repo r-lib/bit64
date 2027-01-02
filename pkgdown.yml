@@ -3,7 +3,7 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   articles/bit64: bit64.html
-last_built: 2027-01-01T08:57Z
+last_built: 2027-01-02T07:40Z
 urls:
   reference: https://bit64.r-lib.org/reference
   article: https://bit64.r-lib.org/articles
