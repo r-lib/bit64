@@ -285,7 +285,9 @@ static inline double divide64(long long e1, long long e2, Rboolean *naflag) {
   return ret;
 }
 
-/* int division truncate to lower */
+// Floored integer division (truncates toward -infinity).
+// Since e1 != NA_INTEGER64 (LLONG_MIN) and e2 != 0, neither e1 / e2 nor the
+// opposite-sign adjustment (only taken when |e2| >= 2) can overflow or yield NA_INTEGER64.
 static inline long long intdiv64(long long e1, long long e2, Rboolean *naflag) {
   if (is_na64(e1) || is_na64(e2)) {
     return NA_INTEGER64;
@@ -295,15 +297,17 @@ static inline long long intdiv64(long long e1, long long e2, Rboolean *naflag) {
     return NA_INTEGER64;
   }
   long long ret = e1 / e2;
-  if (is_na64(ret)) {
-    *naflag = TRUE;
-  } else if ((e1 ^ e2) < 0 && ret * e2 != e1) {
+  long long rem = e1 % e2;
+  if (rem != 0 && (rem < 0) != (e2 < 0)) {
     ret -= 1;
   }
   return ret;
 }
 
-/* int division truncate to lower */
+// Floored remainder (0, or shares the sign of e2 with |rem| < |e2|).
+// Computed via % + adjustment rather than e1 - e2 * floor(e1 / e2), because
+// e2 * floor(e1 / e2) overflows signed long long near MIN_INTEGER64 / MAX_INTEGER64
+// (e.g. MIN_INTEGER64 = -2^63 + 1, e2 = 5 -> floor = -1844674407370955162, 5 * floor < LLONG_MIN).
 static inline long long mod64(long long e1, long long e2, Rboolean *naflag) {
   if (is_na64(e1) || is_na64(e2)) {
     return NA_INTEGER64;
@@ -312,15 +316,11 @@ static inline long long mod64(long long e1, long long e2, Rboolean *naflag) {
     *naflag = TRUE;
     return NA_INTEGER64;
   }
-  long long ret = e1 / e2;
-  if (is_na64(ret)) {
-    *naflag = TRUE;
-    return NA_INTEGER64;
+  long long rem = e1 % e2;
+  if (rem != 0 && (rem < 0) != (e2 < 0)) {
+    rem += e2;
   }
-  if ((e1 ^ e2) < 0 && ret * e2 != e1) {
-    ret -= 1;
-  }
-  return e1 - e2 * ret;
+  return rem;
 }
 
 static inline long long min64(long long e1, long long e2) {

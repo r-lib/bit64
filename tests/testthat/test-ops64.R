@@ -35,6 +35,89 @@ test_that("basic math ops works", {
   expect_identical(1:5 * as.integer64(1L), as.integer64(1:5))
 })
 
+with_parameters_test_that(
+  "integer division and modulo handle boundary and NA values without overflow ({.test_name})",
+  {
+    expect_identical(e1 %/% e2, expected_div)
+    expect_identical(e1 %% e2, expected_mod)
+  },
+  .cases = data.frame(
+    .test_name = c(
+      "min, +5 (opposite sign)", "max, -5 (opposite sign)",
+      "min, -5 (same sign)", "max, +5 (same sign)",
+      "min, +2 (opposite sign)", "max, -2 (opposite sign)",
+      "min, +1", "min, -1",
+      "max, +1", "max, -1",
+      "min, +7 (exact divisor)", "max, -7 (exact divisor)",
+      "min, max", "max, min",
+      "min + 1, max", "max - 1, min",
+      "+1, min", "-1, max",
+      "2^62 + 1, -2^62", "-2^62 - 2, 2^62 + 1",
+      "0, min", "0, max",
+      "NA, 1", "NA, 0", "1, NA", "0, NA", "NA, NA"
+    ),
+    e1 = c(
+      .Machine64$int64_min, .Machine64$int64_max,
+      .Machine64$int64_min, .Machine64$int64_max,
+      .Machine64$int64_min, .Machine64$int64_max,
+      .Machine64$int64_min, .Machine64$int64_min,
+      .Machine64$int64_max, .Machine64$int64_max,
+      .Machine64$int64_min, .Machine64$int64_max,
+      .Machine64$int64_min, .Machine64$int64_max,
+      .Machine64$int64_min + 1L, .Machine64$int64_max - 1L,
+      1L, -1L,
+      as.integer64(c("4611686018427387905", "-4611686018427387906")),
+      0L, 0L,
+      NA, NA, 1L, 0L, NA
+    ),
+    e2 = c(
+      as.integer64(5L), -5L,
+      -5L, 5L,
+      2L, -2L,
+      1L, -1L,
+      1L, -1L,
+      7L, -7L,
+      .Machine64$int64_max, .Machine64$int64_min,
+      .Machine64$int64_max, .Machine64$int64_min,
+      .Machine64$int64_min, .Machine64$int64_max,
+      as.integer64(c("-4611686018427387904", "4611686018427387905")),
+      .Machine64$int64_min, .Machine64$int64_max,
+      1L, 0L, NA, NA, NA
+    ),
+    expected_div = c(
+      as.integer64(c(
+        "-1844674407370955162", "-1844674407370955162",
+        "1844674407370955161", "1844674407370955161",
+        "-4611686018427387904", "-4611686018427387904"
+      )),
+      .Machine64$int64_min, .Machine64$int64_max,
+      .Machine64$int64_max, .Machine64$int64_min,
+      as.integer64(c("-1317624576693539401", "-1317624576693539401")),
+      -1L, -1L,
+      -1L, -1L,
+      -1L, -1L,
+      -2L, -2L,
+      0L, 0L,
+      NA, NA, NA, NA, NA
+    ),
+    expected_mod = c(
+      as.integer64(3L), -3L,
+      -2L, 2L,
+      1L, -1L,
+      0L, 0L,
+      0L, 0L,
+      0L, 0L,
+      0L, 0L,
+      1L, -1L,
+      .Machine64$int64_min + 1L, .Machine64$int64_max - 1L,
+      as.integer64(c("-4611686018427387903", "4611686018427387904")),
+      0L, 0L,
+      NA, NA, NA, NA, NA
+    ),
+    stringsAsFactors = FALSE
+  )
+)
+
 test_that("empty inputs give empty outputs for ops", {
   x = integer64(1L)
   empty = integer64(0L)
